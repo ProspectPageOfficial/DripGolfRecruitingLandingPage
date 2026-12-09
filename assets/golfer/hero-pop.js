@@ -193,7 +193,8 @@
 
     Reveal.init(hero);
 
-    var stats = hero.querySelector(".quick-stats");
+    // The stat cards sit just below the hero, straddling its bottom edge.
+    var stats = document.querySelector(".quick-stats");
     if (stats) CountUp.init(stats);
 
     document.querySelectorAll(".hero-chart-wrap").forEach(function (wrap) {

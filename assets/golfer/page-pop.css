@@ -1,355 +1,503 @@
 /* ======================================================================
-   page-pop.css — extend the hero's "Broadcast Leaderboard" bed to the
-   entire page, so the whole site pops instead of dying into an ivory
-   half below the hero.
+   page-pop.css — the golfer page below the hero: site nav, tabs, the
+   Overview card grid and the light card skin every tab shares.
 
-   Loaded AFTER hero-pop.css. Additive skin only — no colour is
-   hardcoded, everything derives from the same --green / --sand tokens
-   the Theme Editor already writes to. Change a token, change the whole
-   page. (DRY over the base sheet AND over hero-pop.css.)
-
-   Layers, top to bottom:
-     1. Body bed        — the page-wide popping gradient
-     2. Hero seam kill  — remove the fade-into-ivory pseudo
-     3. Content polish  — cards get a little extra shadow so they lift
-                          off the darker backdrop instead of drowning
-     4. Bottom rail     — symmetry with the hero's top brand rail
+   Loaded AFTER hero-pop.css (it uses the tokens defined there). No
+   brand colour is hardcoded: everything reads --green / --green-deep /
+   --green-soft / --sand, which the Theme Editor writes.
    ====================================================================== */
 
-/* ---------- 1. One continuous stage ----------
-   The previous approach painted a gradient bed on <body> AND left the
-   hero painting its OWN gradient bed inside .hero. Two independent
-   beds meeting at the hero's bottom edge = a visible seam, no matter
-   how carefully you match the colours (different angles, different
-   stops, different radial spotlights — one of them always leaks a
-   band of the wrong shade at the boundary).
-
-   The DRY fix: one shared stage on <html> spanning the whole document.
-   <body> is transparent. .hero drops its own base linear-gradient and
-   keeps only its decorative spotlights + brand rail, so it now paints
-   ON TOP of the shared stage instead of next to it. One source of
-   truth for the bed, one continuous surface from the top of the page
-   to the bottom, no seam.
-
-   The stage itself is tuned so its natural progression (dark → green
-   → dark) reads as a single cinematic frame: the hero sits in the
-   dark cinematic top, the tab panels sit in the green middle, and
-   the bottom rail closes on a dark cinematic bottom. */
-html {
-  background:
-    radial-gradient(90% 50% at 50% 100%,
-      color-mix(in srgb, var(--green-soft) 28%, transparent) 0%, transparent 60%),
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--green-deep) 88%, #000) 0%,
-      var(--green-deep) 18%,
-      color-mix(in srgb, var(--green-deep) 80%, var(--green)) 42%,
-      var(--green) 72%,
-      color-mix(in srgb, var(--green-deep) 78%, #000) 100%);
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  min-height: 100vh;
-}
+html { background: var(--page); }
 body {
-  background: transparent;
-  color: var(--charcoal);
-  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- 2. Hero paints on the shared stage ----------
-   Strip .hero's own linear-gradient base (defined in hero-pop.css) so
-   the html stage shows through. Keep the two decorative spotlights
-   that give the hero its warm-highlight character — those still make
-   sense as an overlay on the shared bed.
-
-   Also kill:
-     - .hero::after (the old ivory-fade band — already dead, kept for
-       safety in case the base sheet changes)
-     - the trailing bottom padding that was reserving room for that
-       fade — the container's -2.5rem pull-up now feels intentional. */
-.hero {
-  background:
-    radial-gradient(120% 90% at 78% 8%,
-      color-mix(in srgb, var(--green-soft) 55%, transparent) 0%, transparent 55%),
-    radial-gradient(90% 70% at 12% 0%,
-      color-mix(in srgb, var(--sand) 22%, transparent) 0%, transparent 50%);
-  background-color: transparent;
-  padding-bottom: 3.5rem;
+/* ---------- Site nav ---------- */
+.site-nav {
+  position: relative;
+  z-index: 20;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
 }
-.hero::after { display: none; }
+.site-nav-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.site-brand {
+  flex: 0 0 auto;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.site-brand strong { font-weight: 700; color: var(--green-deep); }
 
-/* ---------- 3. Content polish ----------
-   The tab strip and tab panels are white cards. On ivory they read as
-   "same-ish, slightly framed". On the new dark bed they already pop;
-   we just give them a beefier shadow so the lift looks deliberate and
-   not accidental. Border radius + specificity match the base sheet. */
-.tabs,
-.tab-panel {
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.35) inset,
-    0 18px 44px rgba(0, 0, 0, 0.28),
-    0 4px 12px rgba(0, 0, 0, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+.site-links {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-links a {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-links a:hover { color: var(--green); }
+.site-links .caret { font-size: 0.7em; color: var(--ink-faint); margin-left: 0.15rem; }
+
+.site-nav-toggle {
+  display: none;
+  margin-left: auto;
+  width: 40px; height: 40px;
+  padding: 9px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.site-nav-toggle span { display: block; height: 2px; border-radius: 2px; background: var(--ink); }
+
+/* The mode switcher (#mode-pill, driven by OwnerGate). */
+.site-nav .mode-pill {
+  position: static;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.site-nav .mode-pill[hidden] { display: none; }
+.site-nav .mode-pill.is-visitor { background: none; }
+.site-nav .mode-pill-dashboard {
+  color: var(--ink-dim);
+  border: none;
+  padding: 0;
+  margin: 0 0.2rem 0 0;
+  font-weight: 500;
+}
+/* Current mode: outlined. Switch: filled green. */
+.site-nav .mode-current,
+.site-nav .mode-pill button.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1.05rem;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.site-nav .mode-current {
+  border: 1.5px solid var(--green-deep);
+  color: var(--green-deep);
+  background: #fff;
+}
+.site-nav .mode-pill button.mode-switch {
+  border: 1.5px solid var(--green-deep);
+  background: var(--green-deep);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.site-nav .mode-pill button.mode-switch:hover { background: var(--green); transform: translateY(-1px); }
+.site-nav .mode-pill button.mode-switch:focus-visible { outline: 3px solid color-mix(in srgb, var(--green) 40%, transparent); outline-offset: 2px; }
+/* Owner mode flips the emphasis: the current mode is the filled one. */
+.site-nav .mode-pill:not(.is-visitor) .mode-current {
+  background: var(--green-deep);
+  color: #fff;
+}
+.site-nav .mode-pill:not(.is-visitor) button.mode-switch {
+  background: #fff;
+  color: var(--green-deep);
+}
+.site-nav .mode-pill:not(.is-visitor) button.mode-switch:hover { background: var(--page); }
+
+@media (max-width: 980px) {
+  .site-links { gap: 1.2rem; }
+}
+@media (max-width: 860px) {
+  .site-nav-inner { flex-wrap: wrap; gap: 0.75rem; padding: 0.7rem 1rem; }
+  .site-nav-toggle { display: flex; order: 2; }
+  .site-links {
+    order: 4;
+    flex-basis: 100%;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.3rem 0 0.4rem;
+  }
+  .site-nav.is-open .site-links { display: flex; }
+  .site-links a { display: block; padding: 0.6rem 0.2rem; }
+  .site-nav .mode-pill { order: 3; flex-basis: 100%; justify-content: flex-end; }
+}
+@media (max-width: 420px) {
+  .site-nav .mode-current,
+  .site-nav .mode-pill button.mode-switch { padding: 0.45rem 0.75rem; font-size: 0.8rem; }
 }
 
-/* Container gets a wider max-width sibling of a "stage floor" — a very
-   soft halo behind the cards to marry them to the bed. Pure decoration,
-   so it's a pseudo-element on .container (which is already position:
-   relative in the base sheet). */
-.container::before {
+/* ---------- Layout ---------- */
+.container {
+  max-width: 1180px;
+  margin: 2.2rem auto 4rem;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+.container::before { content: none; }
+body::after { content: none; display: none; }
+
+/* ---------- Tabs: centred, underline style ---------- */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 2.4rem;
+  flex-wrap: wrap;
+  background: none;
+  padding: 0;
+  margin: 0 0 1.8rem;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 1rem;
+}
+.tab {
+  flex: 0 0 auto;
+  position: relative;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0.8rem 0.2rem 0.95rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+  box-shadow: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.tab::after {
   content: "";
   position: absolute;
-  inset: -1.5rem -1.5rem auto -1.5rem;
-  height: 60%;
-  background: radial-gradient(60% 100% at 50% 0%,
-    rgba(0, 0, 0, 0.28) 0%, transparent 70%);
-  filter: blur(20px);
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* ---------- 4. Bottom rail ----------
-   Mirror the animated tri-tone rail the hero has at the top of the
-   page. Attached to <body> so it lives under everything, fixed to the
-   viewport bottom so it's the last thing your eye lands on. Same
-   4px height + gradient recipe as .hero::before for visual rhyme. */
-body::after {
-  content: "";
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: linear-gradient(90deg,
-    var(--sand) 0%,
-    var(--green-soft) 38%,
-    var(--sand) 62%,
-    var(--green-soft) 100%);
-  background-size: 200% 100%;
-  animation: hero-rail 9s linear infinite; /* reuse the hero's keyframes */
-  z-index: 5;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::after { animation: none; }
-}
-
-/* ======================================================================
-   5. Broadcast bottom-half
-   ----------------------------------------------------------------------
-   The hero already speaks "sports broadcast": dark emerald stage, sand
-   accents, glassy stat tiles. Everything below it used to speak
-   "wedding RSVP form": bright white cards, beige input fields, green-
-   deep headings. Same page, two visual languages — jarring.
-
-   This block re-skins the tab strip, tab panels, and their common
-   inner components in the same glass idiom the hero uses. Nothing
-   here forks the base sheet; it just overrides colours and adds the
-   broadcast garnish (glass fill, edge, sand accents). Every value
-   derives from the existing --green* / --sand tokens the Theme Editor
-   already writes to. (DRY + Open/Closed: change a token, change the
-   whole page.)
-
-   Tokens mirror the ones hero-pop.css defines scoped to .hero, promoted
-   to :root here so the same names are available outside the hero. The
-   .hero-scoped declarations still win inside the hero (nearer ancestor),
-   so this is additive — not competing.
-   ====================================================================== */
-
-:root {
-  --pg-ink:       #f2ede0;                              /* cream body text     */
-  --pg-ink-dim:   rgba(242, 237, 224, 0.72);            /* de-emphasised copy  */
-  --pg-ink-faint: rgba(242, 237, 224, 0.58);            /* labels, meta        */
-  --pg-glass:     rgba(6, 24, 14, 0.42);                /* dark glass base     */
-  --pg-glass-hi:  rgba(255, 255, 255, 0.09);            /* sheen highlight     */
-  --pg-edge:      rgba(255, 255, 255, 0.18);            /* card edge           */
-  --pg-edge-hot:  color-mix(in srgb, var(--sand) 55%, transparent);
-  --pg-card-r:    16px;
-}
-
-/* ---------- 5a. Tab strip ----------
-   Was a flat white pill bar. Now a dark glass rail, same recipe as
-   .hero-analytics-tiles li. The active tab lights up with a sand-
-   tinted lens instead of the flat green-deep block, which read as
-   "off" against the dark bed. */
-.tabs {
-  background:
-    linear-gradient(160deg, var(--pg-glass-hi), transparent 60%),
-    var(--pg-glass);
-  border: 1px solid var(--pg-edge);
-  border-radius: var(--pg-card-r);
-  padding: 0.45rem;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.14) inset,
-    0 18px 44px rgba(0, 0, 0, 0.32),
-    0 4px 12px rgba(0, 0, 0, 0.18);
-}
-
-.tab {
-  color: var(--pg-ink-dim);
-  border: 1px solid transparent;
-}
-.tab:hover {
-  color: var(--sand);
-  background: rgba(255, 255, 255, 0.05);
-}
-.tab.active {
-  background:
-    linear-gradient(160deg,
-      color-mix(in srgb, var(--sand) 22%, transparent),
-      transparent 65%),
-    color-mix(in srgb, var(--green-deep) 88%, #000);
-  color: var(--sand);
-  border-color: var(--pg-edge-hot);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.18) inset,
-    0 6px 16px rgba(0, 0, 0, 0.45);
-}
-
-/* ---------- 5b. Tab panels ----------
-   The big white slab problem. Same glass recipe as the hero-analytics
-   surround so the tab body reads as another panel in the same
-   broadcast, not a document that fell out of the sky. */
-.tab-panel {
-  background:
-    linear-gradient(160deg, var(--pg-glass-hi), transparent 55%),
-    var(--pg-glass);
-  border: 1px solid var(--pg-edge);
-  color: var(--pg-ink);
-  padding: 2rem;
-}
-
-/* Headings inside the panels used to be --green-deep. On a dark green
-   bed that's practically invisible. Sand is the hero's accent colour,
-   so panel titles now rhyme with the hero name/eyebrow instead of
-   fighting the backdrop. */
-.tab-panel h2,
-.tab-panel h3 { color: var(--sand); }
-
-/* .muted was designed for grey-on-white. Rebind it inside panels to
-   the dim cream so it reads as intentionally quiet, not broken. */
-.tab-panel .muted { color: var(--pg-ink-dim); }
-
-/* ---------- 5c. Bio field tiles ----------
-   .profile-list li was an ivory tile with a green-soft left rail —
-   classic "form field on a beige form". Same tile, dark glass fill,
-   sand left rail = a stat card that belongs next to the hero's
-   scoring-avg tile. */
-.tab-panel .profile-list li {
-  background:
-    linear-gradient(160deg, var(--pg-glass-hi), transparent 65%),
-    var(--pg-glass);
-  border: 1px solid var(--pg-edge);
-  border-left: 3px solid var(--pg-edge-hot);
-  color: var(--pg-ink);
-}
-.tab-panel .profile-list .label { color: var(--pg-ink-faint); }
-
-/* ---------- 5d. Social pills ----------
-   Cream-on-glass pills instead of green-deep-on-ivory. Hover swaps to
-   a sand-tinted lens for that same "active leaderboard tab" feel. */
-.tab-panel .social-link {
-  background: var(--pg-glass);
-  border-color: var(--pg-edge);
-  color: var(--pg-ink);
-}
-.tab-panel .social-link:hover {
-  background: color-mix(in srgb, var(--sand) 14%, var(--pg-glass));
-  border-color: var(--pg-edge-hot);
-  color: var(--sand);
-}
-
-/* ---------- 5e. Coach card ----------
-   Reuses the same glass recipe. No hardcoded #fff. */
-.tab-panel .coach-card {
-  background:
-    linear-gradient(160deg, var(--pg-glass-hi), transparent 60%),
-    var(--pg-glass);
-  border: 1px solid var(--pg-edge);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.10) inset,
-    0 14px 36px rgba(0, 0, 0, 0.28);
-}
-
-/* ---------- 5f. Season-history year buttons ----------
-   Same tab language as the top strip, half-size. Kept as its own
-   ruleset only because the base sheet gave .year-btn its own colours;
-   we're overriding, not restyling from scratch. */
-.tab-panel .year-btn {
-  background: var(--pg-glass);
-  border: 1px solid var(--pg-edge);
-  color: var(--pg-ink-dim);
-}
-.tab-panel .year-btn:hover { color: var(--sand); }
-.tab-panel .year-btn.active {
-  background:
-    linear-gradient(160deg,
-      color-mix(in srgb, var(--sand) 22%, transparent),
-      transparent 65%),
-    color-mix(in srgb, var(--green-deep) 88%, #000);
-  color: var(--sand);
-  border-color: var(--pg-edge-hot);
-}
-
-/* ---------- 5g. Tournament cards ----------
-   Was an ivory brick per event. Now a glass card matching the hero's
-   recent-form leaderboard rows in hero-pop.css. Text switches to
-   cream, meta to dim cream, name to sand — same hierarchy the base
-   sheet used, just retuned for a dark surface. */
-.tab-panel .tournament {
-  background:
-    linear-gradient(160deg, var(--pg-glass-hi), transparent 65%),
-    var(--pg-glass);
-  border: 1px solid var(--pg-edge);
-  color: var(--pg-ink);
-}
-.tab-panel .tournament:hover {
-  border-color: var(--pg-edge-hot);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
-}
-.tab-panel .tnmt-name { color: var(--sand); }
-.tab-panel .tnmt-meta { color: var(--pg-ink-faint); }
-
-/* Position pill: keep the sand ring the base sheet gave it, but let
-   the inside be dark glass with a sand number instead of a white pill
-   with a green number — same visual DNA as the hero's stat tile
-   trend indicators. */
-.tab-panel .tnmt-place {
-  background: color-mix(in srgb, var(--green-deep) 82%, #000);
-  color: var(--sand);
-  border-color: var(--pg-edge-hot);
-}
-
-/* Delete: the base sheet's dark red was for a white card. */
-.tab-panel .btn-delete {
-  color: #ffb3b3;
-  border-color: rgba(255, 143, 143, 0.5);
-  opacity: 1;
-}
-.tab-panel .btn-delete:hover {
-  color: #fff;
-  background: rgba(255, 143, 143, 0.25);
-}
-
-/* Round line-items: base sheet hardcoded #fff. Rebind to glass so
-   they don't punch bright holes in the card. */
-.tab-panel .rounds-list li {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--pg-ink);
-}
-.tab-panel .round-label { color: var(--sand); }
-.tab-panel .round-course { color: var(--pg-ink-dim); }
-
-/* ---------- 5h. Panel headers + edit buttons ----------
-   The pencil-edit ghost buttons on Personal/Coach were designed for
-   a white card. Give them cream ink so they don't vanish. */
-.tab-panel .swing-ghost-btn {
-  color: var(--pg-ink-dim);
-  border-color: var(--pg-edge);
+  left: 0; right: 0; bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
   background: transparent;
+  transition: background 0.15s ease;
 }
-.tab-panel .swing-ghost-btn:hover {
-  color: var(--sand);
-  border-color: var(--pg-edge-hot);
-  background: rgba(255, 255, 255, 0.05);
+.tab:hover { color: var(--green-deep); background: none; }
+.tab.active {
+  color: var(--green-deep);
+  background: none;
+  box-shadow: none;
+}
+.tab.active::after { background: var(--green); }
+.tab:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 520px) {
+  .tabs { gap: 1.3rem; }
+  .tab { font-size: 0.92rem; }
+}
+
+/* ---------- Panels: transparent; the cards inside carry the surface ---------- */
+.tab-panel {
+  display: none;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  color: var(--ink);
+}
+.tab-panel.active { display: grid; gap: 1.5rem; }
+.tab-panel .muted { color: var(--ink-dim); }
+
+/* ---------- Cards ---------- */
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--card-r);
+  box-shadow: var(--card-shadow);
+  padding: 1.6rem 1.7rem 1.7rem;
+  min-width: 0;
+}
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+/* The short gold accent under every card title. */
+.card-title::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 3px;
+  margin-top: 0.55rem;
+  border-radius: 3px;
+  background: var(--gold);
+}
+.card-badge {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green-soft) 14%, #fff);
+  color: var(--green-deep);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.card-link {
+  padding: 0.3rem 0;
+  border: none;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.card-link:hover { text-decoration: underline; }
+.card-empty { margin: 0; color: var(--ink-faint); font-size: 0.95rem; list-style: none; }
+.card h3 { color: var(--green-deep); }
+
+/* Edit buttons in card headers. */
+.card .swing-ghost-btn {
+  border-radius: 10px;
+  border-color: var(--line);
+  color: var(--green-deep);
+  background: #fff;
+}
+.card .swing-ghost-btn:hover { border-color: var(--green); background: var(--page); }
+
+/* ---------- Overview grid ---------- */
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.overview-col { display: grid; gap: 1.5rem; min-width: 0; }
+@media (max-width: 900px) {
+  .overview-grid { grid-template-columns: 1fr; }
+}
+
+/* About card */
+.about-bio {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #34433a;
+}
+.academic-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  margin-top: 1.3rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+.academic-row[hidden] { display: none; }
+.academic-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  color: var(--green);
+}
+.academic-facts { display: inline-flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; color: var(--ink); font-weight: 500; }
+.academic-facts span + span { padding-left: 1.2rem; border-left: 1px solid var(--line); }
+
+.about-details { margin-top: 1.2rem; }
+.about-details:empty { display: none; }
+.tab-panel .profile-list li {
+  background: var(--page);
+  border: none;
+  border-left: 3px solid var(--green-soft);
+  color: var(--ink);
+}
+.tab-panel .profile-list .label { color: var(--ink-faint); }
+.tab-panel .social-link {
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--green-deep);
+}
+.tab-panel .social-link:hover { border-color: var(--green); }
+
+/* Recent Results table */
+.results-table-wrap { overflow-x: auto; }
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.results-table th {
+  padding: 0 0.6rem 0.7rem;
+  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.results-table td {
+  padding: 0.8rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.results-table tr:last-child td { border-bottom: none; }
+.results-table th:first-child,
+.results-table td:first-child { padding-left: 0; }
+.results-table th:last-child,
+.results-table td:last-child { padding-right: 0; text-align: right; }
+.rt-name { min-width: 9rem; }
+.rt-event { display: block; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.rt-date { display: block; font-size: 0.75rem; color: var(--ink-faint); margin-top: 0.1rem; }
+.rt-finish { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.rt-scores { color: var(--ink-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rt-pill {
+  display: inline-block;
+  min-width: 2.6rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green-soft) 16%, #fff);
+  color: var(--green-deep);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Upcoming Schedule list */
+.schedule-list { list-style: none; margin: 0; padding: 0; }
+.sl-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.sl-row:first-child { padding-top: 0; }
+.sl-row:last-child { border-bottom: none; padding-bottom: 0; }
+.sl-icon {
+  box-sizing: content-box;
+  padding: 0.45rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--green-soft) 14%, #fff);
+  color: var(--green);
+}
+.sl-name { font-weight: 600; color: var(--ink); line-height: 1.3; min-width: 0; }
+.sl-name small { display: block; font-weight: 400; font-size: 0.78rem; color: var(--ink-faint); margin-top: 0.1rem; }
+.sl-date { color: var(--ink-dim); font-size: 0.85rem; white-space: nowrap; text-align: right; }
+@media (max-width: 420px) {
+  .sl-row { grid-template-columns: auto minmax(0, 1fr); }
+  .sl-date { grid-column: 2; text-align: left; }
+}
+
+/* Featured swing video */
+.feat-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f1f16;
+}
+.feat-media video,
+.feat-media iframe {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  border: 0;
+  object-fit: cover;
+  display: block;
+}
+.feat-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 72px; height: 72px;
+  display: grid; place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--green-deep);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.feat-play svg { margin-left: 4px; }
+.feat-play:hover { transform: scale(1.06); }
+.feat-play:focus-visible { outline: 3px solid var(--sand); outline-offset: 3px; }
+.feat-play[hidden] { display: none; }
+.feat-title { margin: 0.7rem 0 0; font-weight: 600; color: var(--ink); }
+
+/* ---------- Results tab ---------- */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 760px) { .results-grid { grid-template-columns: 1fr; } }
+/* The coach card is a regular card now. */
+.tab-panel .coach-card {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--card-shadow);
+  padding: 1.6rem 1.7rem 1.7rem;
+}
+.scoring-source { margin-top: -0.6rem; }
+
+.tab-panel .year-btn { color: var(--ink-dim); }
+.tab-panel .year-btn.active { color: #fff; }
+.tab-panel .tournament { background: var(--page); border-color: var(--line); }
+.tab-panel .tournament:hover { box-shadow: var(--card-shadow); }
+.tab-panel .tnmt-name { color: var(--ink); }
+.tab-panel .tnmt-place { border-color: var(--gold); }
+
+/* ---------- Schedule + Video tabs ---------- */
+.upcoming-empty,
+.swing-empty { color: var(--ink-faint); }
+
+/* Phones: drop the round-by-round scores so finish and to-par still fit. */
+@media (max-width: 480px) {
+  .card { padding: 1.3rem 1.2rem 1.4rem; }
+  .results-table th:nth-child(3),
+  .results-table td:nth-child(3) { display: none; }
 }

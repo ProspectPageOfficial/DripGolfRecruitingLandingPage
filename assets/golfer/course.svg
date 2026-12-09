@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice">
+  <!-- Golf-course backdrop for the golfer-page hero: evening sky, a tree
+       line, rolling fairway and a putting green with the flagstick.
+       Drawn for this site; no third-party artwork. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe3d6"/>
+      <stop offset="0.55" stop-color="#e9efd9"/>
+      <stop offset="1" stop-color="#f3ecd2"/>
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f7d5c"/>
+      <stop offset="1" stop-color="#3d6a4a"/>
+    </linearGradient>
+    <linearGradient id="fairway" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fa86a"/>
+      <stop offset="1" stop-color="#3f7a45"/>
+    </linearGradient>
+    <radialGradient id="green" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#9fd18a"/>
+      <stop offset="0.7" stop-color="#7cbc6c"/>
+      <stop offset="1" stop-color="#5f9f57"/>
+    </radialGradient>
+    <pattern id="mow" width="80" height="520" patternUnits="userSpaceOnUse" patternTransform="skewX(-28)">
+      <rect width="40" height="520" fill="#ffffff" opacity="0.06"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="520" fill="url(#sky)"/>
+  <circle cx="930" cy="120" r="70" fill="#fff6dc" opacity="0.7"/>
+
+  <!-- Distant tree line -->
+  <g fill="url(#far)">
+    <path d="M0 250 Q40 190 90 228 Q120 170 175 214 Q210 160 262 206 Q300 176 340 214 Q380 150 432 204 Q470 178 512 212
+             Q556 140 612 200 Q650 170 690 206 Q736 150 790 196 Q830 166 872 204 Q920 140 978 196 Q1020 168 1062 206
+             Q1108 150 1160 198 Q1182 182 1200 196 L1200 300 L0 300 Z"/>
+  </g>
+  <!-- Nearer trees, darker -->
+  <g fill="#2f5c3c">
+    <path d="M560 268 Q590 196 640 236 Q664 186 712 228 Q744 198 778 240 Q800 260 820 270 Z"/>
+    <path d="M1010 262 Q1040 180 1096 228 Q1124 176 1176 222 Q1192 236 1200 240 L1200 280 L1000 280 Z"/>
+    <rect x="636" y="238" width="6" height="34" fill="#2a4a32"/>
+    <rect x="1094" y="226" width="7" height="46" fill="#2a4a32"/>
+  </g>
+
+  <!-- Fairway -->
+  <path d="M0 300 Q300 262 600 286 Q900 312 1200 270 L1200 520 L0 520 Z" fill="url(#fairway)"/>
+  <path d="M0 300 Q300 262 600 286 Q900 312 1200 270 L1200 520 L0 520 Z" fill="url(#mow)"/>
+
+  <!-- Bunker -->
+  <path d="M640 402 Q700 380 770 396 Q800 410 760 424 Q690 440 640 424 Q616 414 640 402 Z" fill="#efe2b8"/>
+
+  <!-- Putting green -->
+  <ellipse cx="900" cy="372" rx="250" ry="62" fill="url(#green)"/>
+  <ellipse cx="900" cy="372" rx="250" ry="62" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3"/>
+
+  <!-- Cup + flagstick -->
+  <ellipse cx="930" cy="378" rx="9" ry="3.5" fill="#1d2f22"/>
+  <rect x="928" y="214" width="4" height="164" rx="2" fill="#f4f4f0"/>
+  <path d="M932 216 L1002 236 L932 258 Z" fill="#d8b24a"/>
+  <path d="M932 216 L1002 236 L990 240 L932 226 Z" fill="#ffffff" opacity="0.18"/>
+  <ellipse cx="960" cy="380" rx="34" ry="5" fill="#000" opacity="0.08"/>
+</svg>
