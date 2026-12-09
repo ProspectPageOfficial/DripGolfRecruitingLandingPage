@@ -1,371 +1,292 @@
 /* ======================================================================
-   hero-pop.css — "Broadcast Leaderboard" treatment for the hero.
+   hero-pop.css — golfer-page hero, stat cards and event charts.
 
    Loaded AFTER the inline <style> block, so equal-specificity rules here
-   win. That's deliberate: this file is an additive skin, not a fork of
-   the base sheet. Nothing in here hardcodes a brand colour — everything
-   derives from the --green / --sand custom properties so the owner-facing
-   Theme Editor keeps working exactly as before.
+   win. Every colour derives from the --green / --green-deep / --green-soft
+   / --sand custom properties the Theme Editor writes, so an owner's theme
+   still recolours the whole page.
 
-   Layers, top to bottom:
-     1. Tokens          — design tokens for the hero and analytics panel
-     2. Stage           — hero backdrop, aurora, rails, fade-out
-     3. Identity        — avatar, name, meta chips
-     4. Stat cards      — the old .quick-stats, promoted to real cards
-     5. Analytics panel — chart + tiles + recent-form leaderboard
-                          (shown in the Personal and Golf Bio tabs)
-     6. Motion / a11y   — reveal animation + reduced-motion opt-out
+   Layers:
+     1. Tokens       — shared by the hero, stat cards and charts
+     2. Hero banner  — dark-green band fading into a golf-course scene
+     3. Identity     — avatar, eyebrow, name, meta line, download button
+     4. Owner tools  — theme / resume / rankings buttons (owner mode only)
+     5. Stat cards   — six cards straddling the hero's bottom edge
+     6. Charts       — light-card analytics (Overview + Results)
+     7. Motion       — reveal + reduced-motion opt-out
    ====================================================================== */
 
-/* ---------- 1. Tokens ----------
-   .hero-analytics too: those panels live in the tabs, not the hero. */
-.hero,
-.hero-analytics {
-  /* Derived once, consumed everywhere below. Change a token, change the
-     whole hero — no find-and-replace archaeology. */
-  --h-ink:        #ffffff;
-  --h-ink-dim:    rgba(255, 255, 255, 0.72);
-  --h-ink-faint:  rgba(255, 255, 255, 0.62);
-  /* Glass tints need a DARK component, not just white-on-green — a pure
-     white wash over mid-green reads as "slightly lighter green" and the
-     card edges vanish. The dark base is what gives the panels depth. */
-  --h-glass:      rgba(6, 24, 14, 0.30);
-  --h-glass-hi:   rgba(255, 255, 255, 0.10);
-  --h-edge:       rgba(255, 255, 255, 0.22);
-  --h-edge-hot:   color-mix(in srgb, var(--sand) 45%, transparent);
-  --h-under:      #7ff0a8;  /* under par  — good */
-  --h-over:       #ff8f8f;  /* over par   — bad  */
-  --h-card-r:     16px;
+/* ---------- 1. Tokens ---------- */
+:root {
+  /* The design's gold: the owner's accent, deepened so it reads on white. */
+  --gold:        color-mix(in srgb, var(--sand) 55%, #a8801f);
+  --ink:         #17241c;
+  --ink-dim:     #5d6b63;
+  --ink-faint:   #8a968f;
+  --line:        #e3e8e2;
+  --page:        #f5f7f4;
+  --card-r:      16px;
+  --card-shadow: 0 1px 2px rgba(20, 40, 28, 0.04), 0 8px 24px rgba(20, 40, 28, 0.07);
+  --font-display: "Poppins", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* ---------- 2. Stage ---------- */
+/* ---------- 2. Hero banner ---------- */
 .hero {
-  min-height: unset;
-  align-items: stretch;
-  padding: 0 0 5.5rem;
-  /* Deeper, moodier bed than the original 3-stop gradient. The dark
-     anchor at the bottom is what makes the sand accents actually pop. */
+  position: relative;
+  display: block;
+  min-height: 300px;
+  padding: 2.6rem 1.5rem 5.2rem;   /* bottom room for the stat cards */
+  text-align: left;
+  color: #fff;
+  overflow: hidden;
+  border-radius: 0 0 28px 28px;
+  /* Solid theme green on the left, fading to clear over the course on
+     the right. The course is an illustration (assets/golfer/course.svg). */
   background:
-    radial-gradient(120% 90% at 78% 8%,
-      color-mix(in srgb, var(--green-soft) 55%, transparent) 0%, transparent 55%),
-    radial-gradient(90% 70% at 12% 0%,
-      color-mix(in srgb, var(--sand) 22%, transparent) 0%, transparent 50%),
-    linear-gradient(168deg,
-      color-mix(in srgb, var(--green-deep) 88%, #000) 0%,
-      var(--green-deep) 32%,
-      var(--green) 72%,
-      color-mix(in srgb, var(--green-deep) 70%, #000) 100%);
+    linear-gradient(90deg,
+      var(--green-deep) 0%,
+      var(--green-deep) 38%,
+      color-mix(in srgb, var(--green-deep) 80%, transparent) 55%,
+      color-mix(in srgb, var(--green-deep) 25%, transparent) 78%,
+      transparent 100%),
+    url("/assets/golfer/course.svg") right center / cover no-repeat,
+    var(--green-deep);
 }
+.hero::before,
+.hero::after { content: none; display: none; }
 
-/* Brand rail — the thin tri-tone stripe every sports broadcast has. */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: linear-gradient(90deg,
-    var(--sand) 0%,
-    var(--green-soft) 38%,
-    var(--sand) 62%,
-    var(--green-soft) 100%);
-  background-size: 200% 100%;
-  animation: hero-rail 9s linear infinite;
-  z-index: 3;
-}
-@keyframes hero-rail { to { background-position: 200% 0; } }
-
-/* Soft fade into the page background so the hero doesn't end in a
-   hard seam above the tab strip. */
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 160px;
-  background: linear-gradient(to bottom,
-    transparent, color-mix(in srgb, var(--ivory) 92%, transparent));
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Texture: fairway mow-stripes + a faint contour wash. Reuses the
-   existing .hero-overlay element — no extra markup needed. */
+/* A whisper of texture over the solid half, so it isn't a flat slab. */
 .hero-overlay {
-  background-image:
-    repeating-linear-gradient(102deg,
-      rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 26px),
-    repeating-linear-gradient(-14deg,
-      rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 60px);
-  opacity: 0.9;
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.07), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 12px);
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 75%);
+          mask-image: linear-gradient(90deg, #000 40%, transparent 75%);
 }
 
 .hero-content {
-  max-width: 1120px;
-  width: 100%;
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 3.4rem 1.5rem 0;
-  z-index: 2;
 }
 
 /* ---------- 3. Identity ---------- */
 .hero-identity {
   display: flex;
   align-items: center;
-  gap: clamp(1.1rem, 3vw, 2.2rem);
-  text-align: left;
-  margin-bottom: 2rem;
+  gap: 2.2rem;
 }
 
 .hero-avatar {
   position: relative;
   flex: 0 0 auto;
-  display: grid;
-  place-items: center;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
 }
-/* No photo on file → fall back to a monogram instead of collapsing the
-   slot. An empty left column makes the whole identity row look broken,
-   and the halo pseudo-element would otherwise linger as a glowing pea.
-   Initials come from data-initials, set by renderHero(). */
+.hero .player-photo {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 6px solid #fff;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+  background: #dfe7e0;
+}
+/* No photo: a monogram in the same white ring. */
 .hero-avatar.is-empty .player-photo { display: none; }
 .hero-avatar.is-empty::after {
   content: attr(data-initials);
-  display: grid;
-  place-items: center;
-  position: relative;
-  z-index: 1;
-  width: clamp(104px, 15vw, 150px);
-  height: clamp(104px, 15vw, 150px);
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
   border-radius: 50%;
-  border: 5px solid color-mix(in srgb, var(--green-deep) 85%, #000);
-  background: linear-gradient(150deg,
-    color-mix(in srgb, var(--green-deep) 92%, #000),
-    color-mix(in srgb, var(--green) 70%, #000));
-  box-shadow: 0 0 0 1px var(--h-edge-hot), 0 18px 40px rgba(0, 0, 0, 0.45);
-  font-size: clamp(2.1rem, 4.4vw, 3rem);
-  font-weight: 800;
+  border: 6px solid #fff;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+  background: linear-gradient(135deg, var(--green), var(--green-soft));
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--sand);
 }
-/* Nothing to show at all (no photo AND no name) — drop the slot. */
-.hero-avatar.is-empty[data-initials=""] { display: none; }
-/* Rotating conic halo. Sits behind the photo; the photo's own border
-   masks the inner edge so it reads as a ring, not a disc. */
-.hero-avatar::before {
-  content: "";
-  position: absolute;
-  inset: -7px;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg,
-    var(--sand), var(--green-soft), var(--sand), var(--green-soft), var(--sand));
-  filter: blur(1px);
-  opacity: 0.85;
-  animation: hero-halo 7s linear infinite;
-}
-@keyframes hero-halo { to { transform: rotate(360deg); } }
-
-.hero .player-photo {
-  position: relative;
-  z-index: 1;
-  width: clamp(104px, 15vw, 150px);
-  height: clamp(104px, 15vw, 150px);
-  margin: 0;
-  border-width: 5px;
-  border-color: color-mix(in srgb, var(--green-deep) 85%, #000);
-  box-shadow:
-    0 0 0 1px var(--h-edge-hot),
-    0 18px 40px rgba(0, 0, 0, 0.45);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.hero .player-photo:hover { transform: scale(1.05) rotate(-1.5deg); }
+.hero-avatar.is-empty[data-initials=""]::after { content: "⛳"; font-size: 3rem; }
 
 .hero-identity-text { min-width: 0; }
 
 .hero .eyebrow {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
   margin: 0 0 0.55rem;
-  padding: 0.28rem 0.75rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  border-radius: 999px;
-  background: var(--h-glass-hi);
-  border: 1px solid var(--h-edge-hot);
-  backdrop-filter: blur(4px);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--sand) 85%, #fff);
+  opacity: 1;
 }
-/* Live-scoring blip. Pure decoration, so it's a pseudo-element rather
-   than a span the JS would have to remember to re-create. */
 .hero .eyebrow::before {
   content: "";
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--sand);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--sand) 70%, transparent);
-  animation: hero-blip 2.2s ease-out infinite;
-}
-@keyframes hero-blip {
-  70%  { box-shadow: 0 0 0 9px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
+  width: 38px;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--sand) 70%, #b8902f);
 }
 
 .hero h1 {
-  font-size: clamp(2.1rem, 5.6vw, 4.1rem);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  background: linear-gradient(178deg, #fff 30%,
-    color-mix(in srgb, var(--sand) 90%, #fff) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.6vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.18);
+  overflow-wrap: anywhere;
 }
 
-/* Meta chips. renderHero() emits one <span> per fact; styling lives
-   here so the JS stays a dumb data-to-DOM mapper. */
 .hero .tagline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0.85rem 0 0;
+  margin: 0.55rem 0 0;
+  font-size: 1.12rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
   opacity: 1;
 }
-.hero .tagline span {
-  padding: 0.26rem 0.7rem;
+.hero .tagline:empty { display: none; }
+
+.hero-download {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.25rem;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--green-deep);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.hero-download:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22); }
+.hero-download:focus-visible { outline: 3px solid var(--sand); outline-offset: 3px; }
+.hero-download:disabled { opacity: 0.75; cursor: progress; transform: none; }
+
+/* ---------- 4. Owner tools (owner mode only) ---------- */
+.hero-tools {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 3;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 60%;
+}
+body.is-owner .hero-tools.owner-only { display: flex !important; }
+.hero-tool {
+  padding: 0.42rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(10, 30, 18, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+  color: #fff;
+  font: inherit;
   font-size: 0.78rem;
   font-weight: 600;
-  border-radius: 999px;
-  background: var(--h-glass);
-  border: 1px solid var(--h-edge);
-  color: var(--h-ink-dim);
+  cursor: pointer;
+  transition: background 0.15s ease;
 }
+.hero-tool:hover { background: rgba(10, 30, 18, 0.7); }
+.hero-tool:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
 
-/* ---------- 4. Stat cards ---------- */
-.hero .quick-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
-  margin-bottom: 1.6rem;
-}
-
-.hero .stat {
+/* ---------- 5. Stat cards ---------- */
+.quick-stats {
   position: relative;
-  align-items: flex-start;
-  gap: 0.15rem;
-  padding: 0.95rem 1rem 0.9rem;
+  z-index: 2;
+  max-width: 1180px;
+  margin: -3.6rem auto 0;
+  padding: 0 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+}
+.quick-stats .stat {
   min-width: 0;
-  border-radius: var(--h-card-r);
-  background:
-    linear-gradient(160deg, var(--h-glass-hi), transparent 60%),
-    var(--h-glass);
-  border: 1px solid var(--h-edge);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  overflow: hidden;
-  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-              border-color 0.28s, box-shadow 0.28s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 1.25rem 0.6rem 1.1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--card-r);
+  box-shadow: 0 10px 30px rgba(20, 40, 28, 0.10);
+  text-align: center;
 }
-/* Accent cap — the leaderboard "position marker" cue. */
-.hero .stat::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--sand), transparent 85%);
-  opacity: 0.75;
-}
-/* Sheen that sweeps across on hover. transform-only = cheap to animate. */
-.hero .stat::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%,
-    rgba(255, 255, 255, 0.16) 50%, transparent 65%);
-  transform: translateX(-120%);
-  transition: transform 0.65s ease;
-}
-.hero .stat:hover {
-  transform: translateY(-4px);
-  border-color: var(--h-edge-hot);
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.3);
-}
-.hero .stat:hover::after { transform: translateX(120%); }
-
-.hero .stat-num {
-  font-size: clamp(1.7rem, 3.4vw, 2.35rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #fff, var(--sand));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.hero .stat-label {
-  font-size: 0.63rem;
-  letter-spacing: 0.18em;
-  color: var(--h-ink-faint);
+.quick-stats .stat-num {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
   font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.quick-stats .stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  opacity: 1;
 }
 
-/* ---------- 5. Analytics panel ---------- */
+/* ---------- 6. Charts ---------- */
 .hero-analytics {
   max-width: none;
-  margin-top: 0;
-  padding: 1.35rem 1.4rem 1.5rem;
-  background:
-    linear-gradient(155deg, var(--h-glass-hi), transparent 55%),
-    rgba(6, 24, 14, 0.34);
-  border-color: var(--h-edge);
-  border-radius: calc(var(--h-card-r) + 4px);
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  box-shadow: none;
+  text-align: left;
 }
-
 .hero-analytics-body { gap: 1rem; }
 
 .hero-chart-wrap {
-  position: relative;           /* tooltip anchor */
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.12));
-  border: 1px solid var(--h-edge);
-  border-radius: 12px;
-  padding: 0.7rem 0.8rem 0.6rem;
-  min-height: 210px;
+  position: relative;            /* tooltip anchor */
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  min-height: 220px;
 }
-.hero-chart { height: 210px; }
+.hero-chart { height: 230px; }
 
-/* Hover readout, built by ChartTip. translateX(-50%) keeps it centred
-   on the point while `left` stays a plain pixel value the JS can clamp. */
-.hc-tip {
-  position: absolute;
-  z-index: 4;
-  transform: translateX(-50%);
-  display: grid;
-  gap: 0.05rem;
-  padding: 0.4rem 0.6rem;
-  border-radius: 9px;
-  pointer-events: none;
-  width: max-content;
-  max-width: min(240px, calc(100% - 8px));
-  background: color-mix(in srgb, var(--green-deep) 88%, #000);
-  border: 1px solid var(--h-edge-hot);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-}
-.hc-tip[hidden] { display: none; }
-.hc-tip-label {
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--h-ink-faint);
-}
-.hc-tip-value {
-  font-size: 1rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--sand);
-}
+.hero-chart .hc-grid        { stroke: #e6ebe5; stroke-width: 1; }
+.hero-chart .hc-axis-label  { fill: var(--ink-faint); font-size: 11px; font-weight: 500; }
+.hero-chart .hc-line        { fill: none; stroke-width: 2.75; stroke-linejoin: round; stroke-linecap: round; }
+.hero-chart .hc-area        { stroke: none; }
+.hero-chart .hc-point       { fill: #fff; stroke: var(--green); stroke-width: 2.5; }
+.hero-chart .hc-point-halo  { fill: color-mix(in srgb, var(--green-soft) 22%, transparent); }
+.hero-chart .hc-point-label { fill: var(--ink); font-size: 12px; font-weight: 600; text-anchor: middle; }
+.hero-chart .hc-x-label     { fill: var(--ink-dim); font-size: 11px; font-weight: 500; text-anchor: middle; }
 
-/* Active point grows; its halo blooms. */
+/* Active point grows; its halo blooms (ChartTip in hero-pop.js). */
 .hero-chart .hc-pt-g { transition: opacity 0.2s; }
 .hero-chart .hc-pt-g .hc-point,
 .hero-chart .hc-pt-g .hc-point-halo { transition: r 0.18s ease, opacity 0.18s ease; }
@@ -373,236 +294,152 @@
 .hero-chart .hc-pt-g.is-active .hc-point-halo { opacity: 1; }
 .hero-chart .hc-pt-g.is-active .hc-point { r: 6.5; }
 
-/* SVG skin. The gradient/glow <defs> are injected by drawHeroChart(). */
-.hero-chart .hc-grid        { stroke: rgba(255, 255, 255, 0.09); stroke-dasharray: 3 5; }
-.hero-chart .hc-axis-label  { fill: var(--h-ink-faint); font-size: 9.5px; font-weight: 600; }
-.hero-chart .hc-line        { stroke-width: 3.25; }  /* stroke, glow: set by drawHeroChart() */
-.hero-chart .hc-point       { fill: #fff; stroke: var(--sand); stroke-width: 3; }
-.hero-chart .hc-point-halo  { fill: color-mix(in srgb, var(--sand) 30%, transparent); }
-.hero-chart .hc-point-label {
-  font-size: 11px;
-  font-weight: 800;
-  /* Dark outline keeps a score readable where it crosses the line. */
-  paint-order: stroke;
-  stroke: color-mix(in srgb, var(--green-deep) 60%, #000);
-  stroke-width: 3px;
-  stroke-linejoin: round;
+.hc-tip {
+  position: absolute;
+  z-index: 4;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 9px;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(240px, calc(100% - 8px));
+  background: var(--green-deep);
+  box-shadow: 0 10px 24px rgba(20, 40, 28, 0.25);
 }
-.hero-chart .hc-x-label     { fill: var(--h-ink-faint); font-size: 9.5px; font-weight: 600; }
+.hc-tip[hidden] { display: none; }
+.hc-tip-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+.hc-tip-value {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
 
-/* Draw-in animation. --hc-len is set per-path by the renderer so the
-   dash offset matches the real path length at any point count. */
+/* Line draws in, then area and points fade up. */
 .hero-chart .hc-line {
-  stroke-dasharray: var(--hc-len);
-  stroke-dashoffset: var(--hc-len);
-  animation: hc-draw 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  stroke-dasharray: var(--hc-len, 1);
+  stroke-dashoffset: var(--hc-len, 1);
+  animation: hc-draw 1.1s 0.15s cubic-bezier(0.33, 1, 0.68, 1) forwards;
 }
 @keyframes hc-draw { to { stroke-dashoffset: 0; } }
-.hero-chart .hc-area  { animation: hc-fade 0.9s 0.5s ease both; }
-.hero-chart .hc-pt-g  { animation: hc-fade 0.45s ease both; }
+.hero-chart .hc-area { animation: hc-fade 0.9s 0.5s ease both; }
+.hero-chart .hc-pt-g { animation: hc-fade 0.45s ease both; }
 @keyframes hc-fade { from { opacity: 0; } to { opacity: 1; } }
 
-/* Tiles — same data, more presence. */
+/* Headline tiles beside the season chart (Results tab). */
 .hero-analytics-tiles { gap: 0.6rem; }
 .hero-analytics-tiles li {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--h-edge);
-  background:
-    linear-gradient(160deg, var(--h-glass-hi), transparent 65%),
-    var(--h-glass);
-  transition: transform 0.25s, border-color 0.25s;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
 }
-.hero-analytics-tiles li:hover {
-  transform: translateX(3px);
-  border-color: var(--h-edge-hot);
+.hero-analytics-tiles .tile-label { color: var(--ink-faint); }
+.hero-analytics-tiles .tile-value {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--ink);
 }
-.hero-analytics-tiles .tile-value { font-size: 1.5rem; letter-spacing: -0.02em; }
-.hero-analytics-tiles .tile-value.trend-up   { color: var(--h-over); }
-.hero-analytics-tiles .tile-value.trend-down { color: var(--h-under); }
+.hero-analytics-tiles .tile-value.trend-up   { color: #b4383f; }   /* higher = worse */
+.hero-analytics-tiles .tile-value.trend-down { color: #1f7a44; }   /* lower = better */
+.hero-analytics-tiles .tile-value.trend-flat { color: var(--ink-dim); }
 
-/* ---------- 5b. Recent-form leaderboard ---------- */
+/* Overview's Recent Performance shows the chart alone. */
+.hero-analytics.is-compact .hero-analytics-body { grid-template-columns: 1fr; }
+.hero-analytics.is-compact .hero-analytics-tiles,
+.hero-analytics.is-compact .hero-form { display: none; }
+
+/* Event leaderboard under the season chart (Results tab). */
 .hero-form {
-  margin-top: 1rem;
-  border: 1px solid var(--h-edge);
+  margin-top: 1.1rem;
+  border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.16);
 }
 .hero-form[hidden] { display: none; }
-
-/* One shared grid template for the header and every row — the whole
-   point of a leaderboard is that the columns line up. Defined once. */
 .hero-form .fs-head,
 .hero-form .fs-row {
   display: grid;
-  grid-template-columns: 3.4rem minmax(0, 1fr) auto 4.2rem 3.6rem;
+  grid-template-columns: 3.2rem minmax(0, 1fr) auto 3.2rem 3.6rem;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.55rem 0.9rem;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
 }
 .hero-form .fs-head {
-  background: rgba(0, 0, 0, 0.3);
-  border-bottom: 1px solid var(--h-edge);
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
+  background: var(--page);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--h-ink-faint);
+  color: var(--ink-faint);
 }
 .hero-form .fs-rows { list-style: none; margin: 0; padding: 0; }
-.hero-form .fs-row {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  transition: background 0.2s;
-}
-.hero-form .fs-rows li:first-child .fs-row,
-.hero-form .fs-rows .fs-row:first-child { border-top: 0; }
-.hero-form .fs-row:hover { background: var(--h-glass); }
-
-.hero-form .fs-pos {
-  justify-self: start;
-  min-width: 2.5rem;
-  text-align: center;
-  padding: 0.22rem 0.4rem;
-  border-radius: 7px;
-  font-size: 0.82rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  background: var(--h-glass-hi);
-  border: 1px solid var(--h-edge);
-  color: var(--h-ink);
-}
-/* Podium finishes get the trophy treatment. */
-.hero-form .fs-pos.is-podium {
-  background: linear-gradient(160deg, var(--sand),
-    color-mix(in srgb, var(--sand) 60%, #b8952f));
-  border-color: var(--sand);
-  color: var(--green-deep);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--sand) 35%, transparent);
-}
-
+.hero-form .fs-row { border-top: 1px solid var(--line); }
+.hero-form .fs-pos { font-weight: 700; color: var(--ink-dim); }
+.hero-form .fs-pos.is-podium { color: var(--gold); }
 .hero-form .fs-event { min-width: 0; display: grid; gap: 0.1rem; }
 .hero-form .fs-name {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--h-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: 600; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.hero-form .fs-meta {
-  font-size: 0.66rem;
-  color: var(--h-ink-faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
+.hero-form .fs-meta { font-size: 0.78rem; color: var(--ink-faint); }
 .hero-form .fs-rounds { display: flex; gap: 0.28rem; }
 .hero-form .fs-rounds i {
-  font-style: normal;
-  min-width: 1.9rem;
-  text-align: center;
-  padding: 0.16rem 0.3rem;
-  border-radius: 5px;
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-style: normal; font-size: 0.8rem; font-weight: 600;
+  padding: 0.1rem 0.4rem; border-radius: 6px;
+  background: var(--page); color: var(--ink-dim);
   font-variant-numeric: tabular-nums;
-  background: rgba(255, 255, 255, 0.09);
-  color: var(--h-ink-dim);
 }
-
-.hero-form .fs-total {
-  text-align: right;
-  font-size: 1rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--h-ink);
-}
-
-/* Re-skin of the shared diffClass() output for the dark hero. Same
-   class names as the light cards below the fold — one classifier
-   function, two skins. */
+.hero-form .fs-total { text-align: right; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .hero-form .fs-par {
-  justify-self: end;
-  min-width: 3rem;
-  text-align: center;
-  padding: 0.22rem 0.4rem;
-  border-radius: 7px;
-  font-size: 0.82rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  background: transparent;
-}
-.hero-form .fs-par.diff-under { color: var(--h-under); background: color-mix(in srgb, var(--h-under) 16%, transparent); }
-.hero-form .fs-par.diff-even  { color: var(--sand);    background: color-mix(in srgb, var(--sand)    16%, transparent); }
-.hero-form .fs-par.diff-over  { color: var(--h-over);  background: color-mix(in srgb, var(--h-over)  14%, transparent); }
-
-/* ---------- 6. Motion & responsive ---------- */
-/* Staggered entrance. JS only toggles .is-in on the hero; the delays
-   are declarative so adding a 6th stat card needs zero JS changes. */
-.hero [data-reveal] {
-  opacity: 0;
-  transform: translateY(18px);
-}
-.hero.is-in [data-reveal] {
-  animation: hero-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  animation-delay: calc(var(--reveal-i, 0) * 80ms);
-}
-@keyframes hero-rise {
-  to { opacity: 1; transform: none; }
+  text-align: center; font-size: 0.8rem; font-weight: 700;
+  padding: 0.15rem 0.3rem; border-radius: 999px;
 }
 
-@media (max-width: 780px) {
-  /* The mode / resume / theme pills are absolutely positioned in the
-     hero's top-right. On a narrow screen they stop being "in the corner"
-     and start being "on top of the avatar", so the content has to start
-     below them. Owner mode shows one extra pill — reuse the existing
-     body.is-owner switch rather than inventing a second mechanism. */
-  .hero-content { padding-top: 7.6rem; }
-  body.is-owner .hero-content { padding-top: 10.8rem; }
-
-  .hero-identity { flex-direction: column; text-align: center; }
-  .hero .tagline { justify-content: center; }
-  .hero .eyebrow { margin-inline: auto; }
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .quick-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .hero { padding: 4.2rem 1.1rem 5rem; border-radius: 0 0 20px 20px; }
+  .hero-identity { flex-direction: column; text-align: center; gap: 1.1rem; }
+  .hero .eyebrow { justify-content: center; }
+  .hero-avatar { width: 140px; height: 140px; }
+  .hero-tools { left: 0.75rem; right: 0.75rem; top: 0.75rem; max-width: none; justify-content: center; }
+  /* The course sits behind everything on phones, so keep it quiet. */
+  .hero {
+    background:
+      linear-gradient(180deg, var(--green-deep) 0%, color-mix(in srgb, var(--green-deep) 82%, transparent) 100%),
+      url("/assets/golfer/course.svg") center / cover no-repeat,
+      var(--green-deep);
+  }
+}
+@media (max-width: 520px) {
+  .quick-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; padding: 0 1rem; }
   .hero-form .fs-head,
-  .hero-form .fs-row { grid-template-columns: 3rem minmax(0, 1fr) 3.4rem 3.2rem; }
-  .hero-form .fs-rounds,
+  .hero-form .fs-row { grid-template-columns: 2.6rem minmax(0, 1fr) 2.8rem 3.2rem; }
+  .hero-form .fs-rounds { display: none; }
   .hero-form .fs-head span:nth-child(3) { display: none; }
 }
 
-/* Phones: the tab panel already pads and frames this card, so drop the
-   card's own frame and tighten the board to leave room for event names. */
-@media (max-width: 620px) {
-  .hero-analytics {
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  .hero-chart-wrap { padding-inline: 0.35rem; }
-  .hero-form .fs-head,
-  .hero-form .fs-row {
-    grid-template-columns: 2.1rem minmax(0, 1fr) 2.2rem 2.7rem;
-    gap: 0.5rem;
-    padding-inline: 0.6rem;
-  }
-  .hero-form .fs-head { letter-spacing: 0.04em; }
-  .hero-form .fs-pos { min-width: 2.1rem; }
-  .hero-form .fs-par { min-width: 2.7rem; }
-  .hero-form .fs-name,
-  .hero-form .fs-meta { white-space: normal; }
+/* ---------- 7. Motion ---------- */
+.hero [data-reveal] { opacity: 0; transform: translateY(10px); }
+.hero.is-in [data-reveal] {
+  animation: hero-rise 0.6s calc(var(--reveal-i, 0) * 80ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+@keyframes hero-rise { to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero *,
-  .hero *::before,
-  .hero *::after,
-  .hero-analytics * { animation: none !important; transition: none !important; }
-  .hero [data-reveal] { opacity: 1; transform: none; }
-  .hero-chart .hc-line { stroke-dashoffset: 0; }
+  .hero [data-reveal] { opacity: 1; transform: none; animation: none !important; }
+  .hero-chart .hc-line { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+  .hero-chart .hc-area,
+  .hero-chart .hc-pt-g { animation: none; }
 }
