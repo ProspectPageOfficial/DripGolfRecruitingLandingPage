@@ -298,9 +298,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .section-green { background: var(--sage-deep); color: var(--cream); }
 .section-green .eyebrow { color: var(--cream); }
 .section-green .section-title em { color: var(--cream-2); }
-/* "Drip Golf Members." in the pricing title links to the membership page. */
-.section-title-link { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
-.section-title-link:hover { text-decoration-thickness: 3px; }
+/* "Click here to become a member" under the pricing title. */
+.section-title-tight { margin-bottom: var(--s-2); }
+.member-cta { margin: 0 0 var(--s-5); font-size: 1.15rem; font-weight: 600; }
+.member-cta a { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+.member-cta a:hover { text-decoration-thickness: 2px; }
 
 .ticket {
   display: grid;

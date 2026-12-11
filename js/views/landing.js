@@ -110,10 +110,11 @@ export function landing() {
          router, match no route and render "That page does not exist." -->
     <section class="section section-green">
       <div class="container">
-        <h2 class="section-title serif">Included for
-          <a class="section-title-link" href="https://www.dripgolftour.com/membership"
-             target="_blank" rel="noopener noreferrer"><em>Drip Golf Members.</em><span
-             class="sr-only"> (opens in a new tab)</span></a></h2>
+        <h2 class="section-title serif section-title-tight">Included for <em>Drip Golf Members.</em></h2>
+        <p class="member-cta">
+          <a href="https://www.dripgolftour.com/membership" target="_blank" rel="noopener noreferrer"
+            >Click here to become a member &rarr;<span class="sr-only"> (opens in a new tab)</span></a>
+        </p>
         <div class="ticket">
           ${raw(TIERS.map(ticketHalf).join(""))}
         </div>
