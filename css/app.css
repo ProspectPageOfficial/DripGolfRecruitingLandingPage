@@ -298,6 +298,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .section-green { background: var(--sage-deep); color: var(--cream); }
 .section-green .eyebrow { color: var(--cream); }
 .section-green .section-title em { color: var(--cream-2); }
+/* "Drip Golf Members." in the pricing title links to the membership page. */
+.section-title-link { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
+.section-title-link:hover { text-decoration-thickness: 3px; }
 
 .ticket {
   display: grid;

@@ -58,13 +58,6 @@ const TIERS = [
   },
 ];
 
-const PERKS = [
-  "Personal recruiting page",
-  "College Best Fit scores",
-  "Tournament & stat history",
-  "Live preview for coaches",
-];
-
 const ticketHalf = (t) => html`
   <div class="ticket-half${t.featured ? " ticket-featured" : ""}">
     ${raw(t.badge ? html`<span class="plan-badge">${t.badge}</span>` : "")}
@@ -117,18 +110,13 @@ export function landing() {
          router, match no route and render "That page does not exist." -->
     <section class="section section-green">
       <div class="container">
-        <h2 class="section-title serif">Included for <em>members.</em></h2>
+        <h2 class="section-title serif">Included for
+          <a class="section-title-link" href="https://www.dripgolftour.com/membership"
+             target="_blank" rel="noopener noreferrer"><em>Drip Golf Members.</em><span
+             class="sr-only"> (opens in a new tab)</span></a></h2>
         <div class="ticket">
           ${raw(TIERS.map(ticketHalf).join(""))}
         </div>
-        <p class="ticket-beta">Free during our beta. No payment is needed to create a page right now.</p>
-        <ul class="ticket-perks">
-          <li class="ticket-perks-lead">Both plans include</li>
-          ${raw(PERKS.map((p) => html`<li>${p}</li>`).join(""))}
-        </ul>
-        <p class="landing-faq">
-          <a href="#/faq">Read the FAQ &rarr;</a>
-        </p>
       </div>
     </section>
   `;

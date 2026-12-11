@@ -46,10 +46,10 @@ export const viewCases = [
     run: (assert) => rendersFine(assert, "landing", () => landing()),
   },
   {
-    name: "FAQ view renders and is linked from the landing page",
+    name: "FAQ view renders and is linked from the site menu",
     run: (assert) => {
       rendersFine(assert, "faqView", () => faqView());
-      assert.ok(landing().includes('href="#/faq"'), "landing page has no FAQ link");
+      assert.ok(nav(null, null, "landing").includes('href="#/faq"'), "site menu has no FAQ link");
     },
   },
   {
