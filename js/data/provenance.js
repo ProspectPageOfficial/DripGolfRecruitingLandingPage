@@ -78,8 +78,8 @@ export const PROVENANCE = Object.freeze([
   {
     group: "Fit model",
     status: "assumption",
-    what: "Athletic score band (rank ratio 0.5 -> 100, 3.0 -> 0)",
-    source: "A modelling choice. The 'rank twice as high as the roster averaged' ceiling and 'three times worse' floor are picks, not measurements",
+    what: "Athletic score curve (rank ratio 0.5 -> 100, 30 -> 0, on a log scale)",
+    source: "A modelling choice. The 'rank twice as high as the roster averaged' ceiling, the 'thirty times further down the list' floor and the log scale (each doubling of the gap costs the same points) are picks, not measurements",
   },
   {
     group: "Fit model",

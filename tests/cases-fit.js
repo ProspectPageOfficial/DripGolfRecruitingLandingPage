@@ -13,6 +13,8 @@
  */
 import {
   scoreSchool,
+  logScale,
+  BANDS,
   rankSchools,
   pickHighlight,
   groupByTier,
@@ -695,6 +697,27 @@ export const fitCases = [
       assert.match(rosterOutlook(school, {}).text, /5 in their final season/);
       assert.equal(rosterOutlook(school, { gender: "women" }), null, "no women's roster on file -> nothing shown");
       assert.equal(rosterOutlook({ rosterSeason: "2026-27" }, {}), null);
+    },
+  },
+  {
+    name: "rank scoring is logarithmic: each doubling of the gap costs the same points",
+    run: (assert) => {
+      const at = (r) => logScale(r, BANDS.rankBest, BANDS.rankWorst);
+      assert.equal(at(BANDS.rankBest), 100);
+      assert.equal(at(BANDS.rankWorst), 0);
+      const step1 = at(2) - at(4);
+      const step2 = at(8) - at(16);
+      assert.ok(Math.abs(step1 - step2) < 1e-9, `${step1} vs ${step2}`);
+      assert.ok(at(5) > at(50), "5x behind must beat 50x behind");
+    },
+  },
+  {
+    name: "a young golfer far down the rankings still gets schools ranked, not all zeros",
+    run: (assert) => {
+      const ranked = rankSchools({ name: "Young Golfer", nationalRank: 10557 }, colleges);
+      const distinct = new Set(ranked.map((r) => r.fit.athletic));
+      assert.ok(distinct.size >= 4, `only ${distinct.size} distinct scores`);
+      assert.ok(Math.max(...distinct) > 30, "the most reachable schools should score well above zero");
     },
   },
 ];

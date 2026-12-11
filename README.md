@@ -177,7 +177,8 @@ constants at the top.
 ```
 Athletic Fit = the golfer's JGS national rank
              / the average senior-year JGS rank of the current roster
-             -> a ratio of 0.5 scores 100, a ratio of 3.0 scores 0
+             -> on a log scale: a ratio of 0.5 scores 100, 30 scores 0,
+                and each doubling of the gap costs the same points
 
 Academic Fit = 0.55 * GPA vs school average
              + 0.45 * SAT vs school average (ACT is converted to SAT)

@@ -92,7 +92,10 @@ const FAQ = [
             <li><b>Athletic Fit (${pct(WEIGHTS.athletic)} of the score).</b> Your
               golfer's current Junior Golf Scoreboard (JGS) national rank,
               compared with the average JGS rank the players on that college's
-              current roster had in their senior year of high school.</li>
+              current roster had in their senior year of high school. Each
+              time the gap doubles, the score drops by the same amount, so
+              being 5 times behind and 50 times behind give different
+              scores.</li>
             <li><b>Academic Fit (${pct(WEIGHTS.academic)} of the score).</b> GPA
               compared with the school's average (${pct(WEIGHTS.gpa)} of the
               academic part) and SAT/ACT compared with the school's average

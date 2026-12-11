@@ -53,11 +53,19 @@ export const WEIGHTS = Object.freeze({
 });
 
 export const BANDS = Object.freeze({
-  /** Ratio of golferRank / avgRosterSeniorJgsRank that maps to 100/0.
-   *  0.5 = you rank twice as high as the average roster player was as a HS
-   *  senior (a stone-cold fit). 3.0 = you are three times worse (a stretch). */
+  /** Ratio of golferRank / avgRosterSeniorJgsRank that maps to 100/0, on a
+   *  LOG scale (see logScale). 0.5 = you rank twice as high as the average
+   *  roster player did as a HS senior (a stone-cold fit). 30 = thirty times
+   *  further down the list (no realistic path yet).
+   *
+   *  Why log: ranks run from 1 to ~12,000, so a linear scale that bottomed out
+   *  at 3x behind gave every school the same 0 for most juniors (Luke, #10,557,
+   *  scored 0 at all 814 schools). On a log scale each doubling of the gap
+   *  costs the same number of points, so 5x behind and 50x behind look
+   *  different, and the list actually ranks schools.
+   *  Rough guide: level with the roster ~83, 2x behind ~66, 5x ~44, 10x ~27. */
   rankBest: 0.5,
-  rankWorst: 3.0,
+  rankWorst: 30,
   /** GPA points above/below the school average that map to 100/0. */
   gpaBest: 0.35,
   gpaWorst: -0.75,
@@ -155,6 +163,16 @@ export const clamp = (n, lo = 0, hi = 100) => Math.min(hi, Math.max(lo, n));
 export function scale(value, best, worst) {
   if (best === worst) return 50;
   return clamp(((value - worst) / (best - worst)) * 100);
+}
+
+/**
+ * Like scale(), but on the logarithm of a positive ratio: equal multiples get
+ * equal steps (0.5 -> 1 costs as much as 10 -> 20). For rank ratios, where
+ * "twice as far down the list" means the same thing at #100 as at #5,000.
+ */
+export function logScale(ratio, best, worst) {
+  if (!(ratio > 0) || !(best > 0) || !(worst > 0)) return 0;
+  return scale(Math.log(ratio), Math.log(best), Math.log(worst));
 }
 
 const round = (n, dp = 1) => {
@@ -269,7 +287,7 @@ export function satVerdict(golferSat, schoolSat) {
 
 function rosterRankComponent(golfer, school) {
   const ratio = golfer.nationalRank / school.avgRosterSeniorJgsRank;
-  const score = scale(ratio, BANDS.rankBest, BANDS.rankWorst);
+  const score = logScale(ratio, BANDS.rankBest, BANDS.rankWorst);
   const { phrase } = rankVerdict(golfer.nationalRank, school.avgRosterSeniorJgsRank);
   const detail =
     `You rank #${golfer.nationalRank}; this roster's current players ` +
