@@ -74,6 +74,19 @@ export function supabaseDb() {
       if (error) throw new Error(error.message);
     },
 
+    async recordAgreement({ userId, email, termsVersion, statement, ip = null, userAgent = null }) {
+      const { error } = await admin.from("agreements").insert({
+        user_id: userId, email, terms_version: termsVersion, statement, ip, user_agent: userAgent,
+      });
+      if (error) throw new Error(error.message);
+    },
+
+    async getAgreements(userId) {
+      const { data, error } = await admin.from("agreements").select("*").eq("user_id", userId).order("accepted_at");
+      if (error) throw new Error(error.message);
+      return data || [];
+    },
+
     async signUp(email, password) {
       // auth.signUp, not admin.createUser: it honours the project's
       // "Confirm email" setting, so an address has to be real before it can

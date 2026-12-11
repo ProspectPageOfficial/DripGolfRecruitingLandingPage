@@ -39,8 +39,26 @@ create table if not exists public.golfer_docs (
   primary key (golfer_id, key)
 );
 
+-- ------------------------------------------------------------- agreements
+-- A record of each parent agreeing to the Terms and Privacy Policy at
+-- sign-up: who, when, which version, the exact checkbox wording, and the IP
+-- address and browser. Rows are only ever added, never edited. They go when
+-- the account is deleted, as the Privacy Policy promises.
+create table if not exists public.agreements (
+  id            bigint generated always as identity primary key,
+  user_id       uuid not null references auth.users(id) on delete cascade,
+  email         text not null,
+  terms_version text not null,
+  statement     text not null,
+  ip            text,
+  user_agent    text,
+  accepted_at   timestamptz not null default now()
+);
+create index if not exists agreements_user_idx on public.agreements (user_id);
+
 alter table public.golfers     enable row level security;
 alter table public.golfer_docs enable row level security;
+alter table public.agreements  enable row level security;
 
 -- ---------------------------------------------------------------- storage
 insert into storage.buckets (id, name, public)

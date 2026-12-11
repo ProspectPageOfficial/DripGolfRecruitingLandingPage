@@ -20,6 +20,7 @@ import { SLUG_RE } from "./_lib/tenant.mjs";
 import { normalize as normalizePersonal } from "./personal.mjs";
 import { EMPTY_PORTFOLIO } from "./golfer.mjs";
 import { cleanTourId, BLOB_KEY as SCORING_KEY } from "./golf-scoring.mjs";
+import { TERMS_VERSION, CONSENT_TEXT } from "../../js/legal-version.js";
 
 /** Survey field -> Personal Bio field, where the names differ. */
 const RENAME = {
@@ -42,6 +43,13 @@ export async function freeSlug(db, base) {
     if (SLUG_RE.test(slug) && !(await db.slugTaken(slug))) return slug;
   }
   throw new Error("No free address for this name");
+}
+
+/** The visitor's IP: Netlify's header first, then the usual proxy header. */
+function clientIp(req) {
+  const ip = req.headers.get("x-nf-client-connection-ip")
+    || (req.headers.get("x-forwarded-for") || "").split(",")[0];
+  return ip.trim() || null;
 }
 
 export default async function handler(req) {
@@ -71,6 +79,22 @@ export default async function handler(req) {
 
   const account = await db.signUp(email, password);
   if (account.error) return json(400, { error: account.error });
+
+  // Proof of agreement: who agreed, when, to which version, in what words,
+  // from where. A failure here is logged rather than blocking the sign-up,
+  // because the account already exists and the parent could not retry.
+  try {
+    await db.recordAgreement({
+      userId: account.user.id,
+      email,
+      termsVersion: TERMS_VERSION,
+      statement: CONSENT_TEXT,
+      ip: clientIp(req),
+      userAgent: (req.headers.get("user-agent") || "").slice(0, 500) || null,
+    });
+  } catch (err) {
+    console.error("signup: could not save the terms agreement for", account.user.id, err);
+  }
 
   // Two sign-ups racing for "ava-reed" both see it free; the database's
   // unique constraint lets one win, and the loser takes the next number.

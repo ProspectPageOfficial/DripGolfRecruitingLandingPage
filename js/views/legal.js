@@ -18,6 +18,7 @@
  * Business details live in LEGAL below so the real values go in once.
  */
 import { html, raw } from "../lib/dom.js";
+import { TERMS_VERSION } from "../legal-version.js";
 
 export const LEGAL = Object.freeze({
   company: "Drip Golf Recruiting",
@@ -25,7 +26,8 @@ export const LEGAL = Object.freeze({
   email: "info@dripgolfrecruiting.com",
   // Placeholder until the business is registered; governs the Terms.
   state: "the state in which Drip Golf Recruiting is organized",
-  effective: "October 21, 2026",
+  // Change the date in legal-version.js: sign-ups record it as the version.
+  effective: TERMS_VERSION,
 });
 
 const draftNote = () => html`
@@ -101,6 +103,11 @@ export const privacyView = () => page("Privacy", "Privacy Policy", html`
     records for every website request (such as IP address and browser type),
     used to keep the service running and secure. We do not use advertising
     trackers or sell advertising.</p>
+  <p><b>Your agreement to these terms:</b> when you create an account, we keep
+    a record that you agreed to our Terms of Service and this policy: the
+    date and time, the version you agreed to, the wording you confirmed, and
+    the IP address and browser used. We keep it for as long as your account
+    is open, so either of us can show what was agreed.</p>
 
   <h2>3. How we use it</h2>
   <ul>

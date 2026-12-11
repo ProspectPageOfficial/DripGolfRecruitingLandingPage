@@ -56,6 +56,17 @@ export function devDb(file = process.env.DRIP_DEV_DB || ".dev-data/db.json") {
     async setDoc(golferId, key, value) { const d = load(); d.docs[`${golferId}/${key}`] = value; save(d); },
     async deleteDoc(golferId, key) { const d = load(); delete d.docs[`${golferId}/${key}`]; save(d); },
 
+    async recordAgreement({ userId, email, termsVersion, statement, ip = null, userAgent = null }) {
+      const d = load();
+      d.agreements = d.agreements || [];
+      d.agreements.push({
+        id: d.agreements.length + 1, user_id: userId, email, terms_version: termsVersion,
+        statement, ip, user_agent: userAgent, accepted_at: new Date().toISOString(),
+      });
+      save(d);
+    },
+    async getAgreements(userId) { return (load().agreements || []).filter((a) => a.user_id === userId); },
+
     async signUp(email, password) {
       const d = load();
       email = email.toLowerCase();
@@ -120,6 +131,7 @@ export function devDb(file = process.env.DRIP_DEV_DB || ".dev-data/db.json") {
       d.golfers = d.golfers.filter((g) => g.owner_id !== userId);
       for (const k of Object.keys(d.docs)) if (golferIds.includes(k.split("/")[0])) delete d.docs[k];
       for (const [k, t] of Object.entries(d.tokens)) if (t.userId === userId) delete d.tokens[k];
+      d.agreements = (d.agreements || []).filter((a) => a.user_id !== userId);
       save(d);
     },
 

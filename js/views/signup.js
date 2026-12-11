@@ -19,6 +19,7 @@ import { sitePreview } from "../lib/thumbs.js";
 import { normalizeLive } from "../data/live.js";
 import { loadRoster, loadProfile, matchPlayers, isGirlsDivision } from "../data/dripgolf.js";
 import { domainStep, bindDomainStep, checkoutStep, bindCheckoutStep, setupTracker } from "./domain.js";
+import { CONSENT_TEXT } from "../legal-version.js";
 
 export const MOCK_KEY = "dg.demo.signup";
 
@@ -39,7 +40,8 @@ const STEPS = [
       // Children's privacy rests on this: the account holder is an adult
       // responsible for the golfer, never the child (see views/legal.js).
       { name: "guardian", type: "consent", required: true, wide: true,
-        label: "I am 18 or older and the parent or legal guardian of the golfer, and I agree to the Terms of Service and Privacy Policy." },
+        // The server saves this exact wording with the agreement record.
+        label: CONSENT_TEXT },
     ],
   },
   {

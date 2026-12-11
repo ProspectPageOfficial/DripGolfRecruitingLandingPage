@@ -27,6 +27,7 @@ import personal from "../../netlify/functions/personal.mjs";
 import tournaments from "../../netlify/functions/tournaments.mjs";
 import deleteAccount from "../../netlify/functions/delete-account.mjs";
 import { portfolioFromHtml } from "../../tools/import-golfer.mjs";
+import { TERMS_VERSION, CONSENT_TEXT } from "../../js/legal-version.js";
 
 const DB_FILE = join(mkdtempSync(join(tmpdir(), "dgp-")), "db.json");
 const db = devDb(DB_FILE);
@@ -76,6 +77,17 @@ test("sign-up creates a page at /<first>-<last> with the survey answers on it", 
   assert.equal(bio.body.hometown, "Austin, TX");
   assert.equal(bio.body.class_year, "Class of 2029", "survey classYear maps to class_year");
   assert.equal(bio.body.test_scores, "1400", "survey sat maps to test_scores");
+});
+
+test("sign-up saves a record of the parent agreeing to the terms", async () => {
+  await ready;
+  const records = await db.getAgreements(ava.session.user.id);
+  assert.equal(records.length, 1);
+  const [rec] = records;
+  assert.equal(rec.email, "ava@example.com");
+  assert.equal(rec.terms_version, TERMS_VERSION);
+  assert.equal(rec.statement, CONSENT_TEXT, "the exact wording the parent checked");
+  assert.ok(!Number.isNaN(Date.parse(rec.accepted_at)), "when they agreed");
 });
 
 test("a second golfer with the same name gets the next free address", async () => {
@@ -286,6 +298,7 @@ test("deleting an account needs the password and removes the page and its data",
   assert.deepEqual(ok.body.deleted, [made.slug]);
   assert.equal((await call(golfer, "golfer", { golfer: made.slug })).status, 404, "the page is gone");
   assert.equal(await db.getDoc(golferId, "personal-overrides"), null, "its saved data is gone");
+  assert.deepEqual(await db.getAgreements(made.session.user.id), [], "its agreement record is gone");
   const again = await call(myPage, "my-page", { method: "POST", body: { email: "gone@example.com", password: "gone-password-1" } });
   assert.equal(again.status, 401, "the account can no longer sign in");
   assert.equal((await call(golfer, "golfer", { golfer: "ava-reed" })).status, 200, "other families are untouched");
