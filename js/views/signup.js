@@ -7,8 +7,7 @@
  * step at a time, then drops the new golfer onto a dashboard built from their
  * answers -- the same dashboard and Best Fit views Luke gets.
  *
- * No account is created. The auth adapter still has exactly one account (see
- * auth/store.js) and this file never calls it. The answers live in
+ * In demo mode (sign-ups closed) no account is created. The answers live in
  * sessionStorage for the tab, minus the password, so a refresh keeps the
  * preview and closing the tab throws it away. When the real multi-golfer build
  * lands, the finish step becomes `auth.signUp()` plus an insert into the
@@ -199,6 +198,12 @@ export function signupView() {
                the page's TUGR and Drip Golf ranks. -->
           <input type="hidden" name="tugrRank" value="" />
           <input type="hidden" name="dripRank" value="" />
+          <!-- Bot trap: hidden from people (off-screen, skipped by Tab and by
+               screen readers), so only a script fills it. /api/signup turns
+               away any sign-up that does. -->
+          <div class="hp-field" aria-hidden="true">
+            <label>Leave this empty <input type="text" name="website" value="" tabindex="-1" autocomplete="off" /></label>
+          </div>
           ${each(STEPS, (s, i) => html`
             <fieldset class="survey-step stack-sm" data-step="${i}" data-key="${s.key}" ${raw(i ? "hidden" : "")}>
               <legend class="serif survey-title">${s.title}</legend>

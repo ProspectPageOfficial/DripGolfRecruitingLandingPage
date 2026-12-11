@@ -46,6 +46,10 @@ export async function freeSlug(db, base) {
   throw new Error("No free address for this name");
 }
 
+/** New accounts allowed per internet address per hour (see bot protection). */
+export const SIGNUPS_PER_IP = 5;
+const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
+
 /** The visitor's IP: Netlify's header first, then the usual proxy header. */
 function clientIp(req) {
   const ip = req.headers.get("x-nf-client-connection-ip")
@@ -75,7 +79,29 @@ export default async function handler(req) {
     return json(400, { error: "Please confirm you are the golfer's parent or legal guardian." });
   }
 
+  // ---- Bot protection --------------------------------------------------
+  // 1. The form's hidden "website" field is invisible to people; a script
+  //    that fills every box fills it too. Refuse without saying why.
+  if (String(body.website ?? "").trim()) {
+    return json(400, { error: "We couldn't create this account. Please try again." });
+  }
   const db = await getDb();
+  // 2. At most SIGNUPS_PER_IP new accounts per internet address per hour,
+  //    counted from the agreement records each sign-up saves. A family signing
+  //    up two kids is fine; a script making hundreds of public pages is not.
+  //    If the count can't be read (e.g. the table isn't set up yet), allow it.
+  const ip = clientIp(req);
+  if (ip) {
+    try {
+      const since = new Date(Date.now() - SIGNUP_WINDOW_MS).toISOString();
+      if ((await db.countAgreementsSince(ip, since)) >= SIGNUPS_PER_IP) {
+        return json(429, { error: "Too many sign-ups from this connection. Please wait an hour and try again." });
+      }
+    } catch (err) {
+      console.error("signup: could not check the sign-up limit", err);
+    }
+  }
+
   const name = `${firstName} ${lastName}`;
 
   const account = await db.signUp(email, password);
@@ -90,7 +116,7 @@ export default async function handler(req) {
       email,
       termsVersion: TERMS_VERSION,
       statement: CONSENT_TEXT,
-      ip: clientIp(req),
+      ip,
       userAgent: (req.headers.get("user-agent") || "").slice(0, 500) || null,
     });
   } catch (err) {

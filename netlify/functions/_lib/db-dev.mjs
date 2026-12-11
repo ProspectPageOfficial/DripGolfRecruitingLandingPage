@@ -65,6 +65,9 @@ export function devDb(file = process.env.DRIP_DEV_DB || ".dev-data/db.json") {
       });
       save(d);
     },
+    async countAgreementsSince(ip, sinceIso) {
+      return (load().agreements || []).filter((a) => a.ip === ip && a.accepted_at >= sinceIso).length;
+    },
     async getAgreements(userId) { return (load().agreements || []).filter((a) => a.user_id === userId); },
 
     async signUp(email, password) {

@@ -81,6 +81,13 @@ export function supabaseDb() {
       if (error) throw new Error(error.message);
     },
 
+    async countAgreementsSince(ip, sinceIso) {
+      const { count, error } = await admin.from("agreements")
+        .select("id", { count: "exact", head: true }).eq("ip", ip).gte("accepted_at", sinceIso);
+      if (error) throw new Error(error.message);
+      return count ?? 0;
+    },
+
     async getAgreements(userId) {
       const { data, error } = await admin.from("agreements").select("*").eq("user_id", userId).order("accepted_at");
       if (error) throw new Error(error.message);

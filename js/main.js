@@ -8,10 +8,9 @@
  * There is one golfer and one account, so there are no route params anywhere in
  * this file. Nothing to look up by id, nothing to disambiguate by slug.
  */
-import { auth, seedOwnerAccount } from "./auth/store.js";
 import { buildGolfer } from "./data/golfer.js";
 import { fetchLiveProfile, normalizeLive } from "./data/live.js";
-import { DEMO_LOGIN, PUBLIC_SITE } from "./config.js";
+import { PUBLIC_SITE } from "./config.js";
 import { page } from "./lib/shell.js";
 import { html, raw } from "./lib/dom.js";
 import { empty } from "./lib/components.js";
@@ -63,7 +62,6 @@ const ui = { live: {}, liveOk: false };
 
 // ---------------------------------------------------------------------------
 // Route table. Declarative beats a switch statement nobody wants to touch.
-//   auth: true     -> must be signed in, else bounced to #/login
 //   redirect: url  -> leaves the app entirely; nothing is rendered
 // ---------------------------------------------------------------------------
 const ROUTES = [
@@ -100,7 +98,10 @@ const ROUTES = [
   // inbox land on the real site instead of a 404 -- deleting a URL other people
   // hold is not a refactor, it is breaking someone else's bookmark.
   { path: /^\/page$/,      key: "profile",   redirect: PUBLIC_SITE.url },
-  { path: /^\/dashboard$/, key: "dashboard", auth: true, render: (ctx) => dashboardView(ctx.golfer, ctx.liveOk) },
+  // The old browser-only demo sign-in is gone. Its two screens were Luke's
+  // dashboard and Best Fit, which the signed-out example now shows, so old
+  // links land there instead of on a sign-in page.
+  { path: /^\/dashboard$/, key: "dashboard", redirect: "#/example" },
 
   // The landing page's "See a live example" card. Shows the example golfer's
   // dashboard and Best Fit WITHOUT signing anyone in: the visitor stays signed
@@ -115,7 +116,7 @@ const ROUTES = [
   { path: /^\/example\/fit$/, key: "example-fit", example: true, render: (ctx) => html`
       <div class="container example-strip">${raw(exampleBanner(ctx.golfer, "College Best Fit results"))}</div>
       ${raw(fitView(ctx.golfer, {}, `${(ctx.golfer.name || "Luke").split(" ")[0]}’s best-fit colleges.`))}` },
-  { path: /^\/fit$/,       key: "fit",       auth: true, render: (ctx) => fitView(ctx.golfer) },
+  { path: /^\/fit$/,       key: "fit",       redirect: "#/example/fit" },
 
   // #/edit is gone: there is nothing in this app left to edit. Anyone landing
   // on a stale link goes to the site, which is the only place editing happens.
@@ -128,9 +129,10 @@ const ROUTES = [
 
 async function router() {
   const hash = location.hash.replace(/^#/, "") || "/";
-  const { data } = await auth.getUser();
   const ctx = {
-    user: data.user,
+    // Nobody is "signed in" to this app itself any more: parents sign in to
+    // their real account (route.account), and the example is signed out.
+    user: null,
     golfer: buildGolfer(ui.live),
     liveOk: ui.liveOk,
   };
@@ -154,11 +156,6 @@ async function router() {
       return;
     }
     ctx.mock = mockGolfer(ctx.answers);
-  }
-
-  if (route.auth && !ctx.user) {
-    location.hash = "#/login";
-    return;
   }
 
   if (route.account) {
@@ -193,11 +190,6 @@ function paint(ctx, active, body) {
     clearAccount();
     location.hash = "#/";
   });
-  root.querySelector("[data-action='signout']")?.addEventListener("click", async () => {
-    await auth.signOut();
-    location.hash = "#/";
-    router();
-  });
   window.scrollTo(0, 0);
 }
 
@@ -217,14 +209,7 @@ function bindFor(key, ctx = {}) {
       },
     });
   }
-  if (key === "login") {
-    bindAuth(root, {
-      onDone: () => {
-        location.hash = "#/dashboard";
-        router();
-      },
-    });
-  }
+  if (key === "login") bindAuth(root);
 
   if (key === "forgot") bindForgot(root);
   if (key === "reset") bindReset(root);
@@ -242,12 +227,6 @@ function bindFor(key, ctx = {}) {
 
   if (key === "example-fit") bindFit(root, { profile: buildGolfer(ui.live) });
 
-  if (key === "fit") {
-    // The Fit view now filters locally as-you-type; there is no pref that has
-    // to survive a route change, so nothing round-trips through main.js's ui
-    // state. That is why `onPrefsChange` is gone from the payload.
-    bindFit(root, { profile: buildGolfer(ui.live) });
-  }
 }
 
 /** The account is signed in but its page could not be read (network, or deleted). */
@@ -321,15 +300,11 @@ async function boot() {
   localStorage.removeItem("dg.demo.profiles");
   localStorage.removeItem("dg.demo.golfer");
 
-  // Sessions moved to sessionStorage so that signed out is the default (see
-  // auth/store.js). A localStorage session written by an older build would
-  // outlive the browser and keep dropping a returning visitor straight into
-  // the dashboard -- the exact behaviour that change removes. Sweeping the old
-  // key here is what actually retires it: shipping the new store without this
-  // leaves every existing visitor on the old one, signed in, forever.
-  localStorage.removeItem("dg.demo.session");
-
-  await seedOwnerAccount(DEMO_LOGIN);
+  // The browser-only demo sign-in (and its account) is retired: sweep what an
+  // older build left behind so nobody stays "signed in" to it.
+  for (const k of ["dg.demo.users", "dg.demo.session"]) {
+    try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { /* storage blocked */ }
+  }
 
   // Read the golfer's own website. Never throws; on failure the snapshot
   // stands and the UI says so rather than pretending the read succeeded.

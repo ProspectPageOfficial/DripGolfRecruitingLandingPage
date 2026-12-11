@@ -1116,3 +1116,6 @@ table.data tbody tr:hover { background: var(--cream-2); }
 /* Roster outlook under a school's name (lib/fit.js rosterOutlook). */
 .school-roster { font-size: 0.76rem; color: var(--ink-soft); margin-top: 0.15rem; }
 .top-pick .school-roster { display: block; }
+
+/* Sign-up bot trap (views/signup.js): off-screen, never shown to people. */
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

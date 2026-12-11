@@ -4,7 +4,7 @@
  *
  * The app runs in a browser and reaches for `localStorage`, `sessionStorage`
  * and `crypto.subtle` at module init. In Node those are undefined, so a
- * Node-side test that so much as imports `auth/store.js` explodes before a
+ * Node-side test that so much as imports a module touching them explodes before a
  * single case runs.
  *
  * The fix is not to make production code Node-aware -- it is browser code and

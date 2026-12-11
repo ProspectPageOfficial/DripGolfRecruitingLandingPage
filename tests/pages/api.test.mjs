@@ -537,3 +537,30 @@ test("sign-up saves the TUGR and Drip Golf ranks from the tour lookup", async ()
   assert.equal(stats["TUGR Rank"], "2100");
   assert.equal(stats["Drip Golf Rank"], "12");
 });
+
+// ---- Bot protection on sign-up ----
+import { SIGNUPS_PER_IP } from "../../netlify/functions/signup.mjs";
+
+const signupFrom = (ip, n, extra = {}) => signup(new Request("http://pages.test/.netlify/functions/signup", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", host: "pages.test", "x-nf-client-connection-ip": ip },
+  body: JSON.stringify({ guardian: true, email: `bot${n}-${ip}@example.com`, password: "bot-password-1",
+    firstName: "Bot", lastName: `Test${n}`, ...extra }),
+}));
+
+test("a sign-up that fills the hidden bot-trap field is refused", async () => {
+  await ready;
+  const res = await signupFrom("203.0.113.9", 0, { website: "http://spam.example" });
+  assert.equal(res.status, 400);
+  assert.equal(await db.getGolferBySlug("bot-test0"), null, "no page was made");
+});
+
+test("one internet address can make only a few accounts an hour", async () => {
+  await ready;
+  for (let n = 1; n <= SIGNUPS_PER_IP; n++) {
+    assert.equal((await signupFrom("198.51.100.7", n)).status, 201, `sign-up ${n} should work`);
+  }
+  const blocked = await signupFrom("198.51.100.7", 99);
+  assert.equal(blocked.status, 429);
+  assert.equal((await signupFrom("198.51.100.8", 100)).status, 201, "another address is unaffected");
+});

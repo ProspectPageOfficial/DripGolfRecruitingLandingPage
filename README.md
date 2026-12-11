@@ -89,9 +89,8 @@ golfer.html             template for every golfer page
 css/                    tokens.css (brand colors), app.css (everything else)
 assets/golfer/          golfer page scripts and styles
 js/
-  main.js               hash router and sign-in guard
-  config.js             app name, example page, demo account
-  auth/store.js         demo account sign-in only (browser-based)
+  main.js               hash router
+  config.js             app name, example page
   data/                 college, coach, roster and tour data; account reads
   lib/fit.js            the scoring engine: pure functions, no DOM or network
   lib/                  shared UI and helpers
@@ -145,9 +144,8 @@ Photos and swing videos upload straight from the browser to two public Supabase
 Storage buckets. Anyone can view them, but owners can only upload into their
 own golfer's folder.
 
-The example account in `js/config.js` is a browser-only demo behind "See a live
-example". It is not a real account and protects nothing. Do not reuse
-`js/auth/store.js` for real sign-in.
+"See a live example" shows the example golfer's dashboard and Best Fit to a
+signed-out visitor (`#/example`). There is no demo account to sign in to.
 
 ## Deploying
 
@@ -260,4 +258,4 @@ If you add a data field, add it there too.
   in the repo. It was used to regenerate the example golfer's results in
   `js/data/luke-season.js`.
 - Some code comments still describe the original one-golfer demo, including
-  those in `js/main.js`, `js/config.js` and `js/auth/store.js`.
+  those in `js/main.js` and `js/config.js`.

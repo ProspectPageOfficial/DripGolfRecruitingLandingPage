@@ -1,15 +1,12 @@
 /**
  * views/auth.js — sign in.
  *
- * Two kinds of sign-in share this form:
- *   - the demo account (Luke) -- browser-only, opens the demo dashboard
- *   - a real parent account (made by the sign-up survey) -- checked by
- *     /api/my-page, then the parent lands on their dashboard (#/my), with
- *     "Edit my page" one click away (data/account.js, lib/mypage.js)
+ * A parent account (made by the sign-up survey) is checked by /api/my-page,
+ * then the parent lands on their dashboard (#/my), with "Edit my page" one
+ * click away (data/account.js, lib/mypage.js). There is no other sign-in:
+ * the old browser-only demo account is gone; the example is signed out.
  */
 import { html, raw, formData } from "../lib/dom.js";
-import { auth } from "../auth/store.js";
-import { DEMO_LOGIN } from "../config.js";
 import { findMyPage, AUTH_NOTICE_KEY, RESET_KEY } from "../lib/mypage.js";
 import { saveAccount } from "../data/account.js";
 
@@ -63,7 +60,7 @@ export function authView() {
 }
 
 /** Wire the form up after the view is in the DOM. */
-export function bindAuth(root, { onDone }) {
+export function bindAuth(root) {
   const form = root.querySelector("#auth-form");
   const msg = root.querySelector("#auth-msg");
 
@@ -74,18 +71,6 @@ export function bindAuth(root, { onDone }) {
     msg.innerHTML = "";
 
     const { email, password } = formData(form);
-
-    // The demo account lives only in this browser; everyone else is real.
-    if (email.trim().toLowerCase() === DEMO_LOGIN.email) {
-      const { data, error } = await auth.signInWithPassword({ email, password });
-      if (error) {
-        msg.innerHTML = html`<div class="alert alert-error">${error.message}</div>`;
-        button.disabled = false;
-        return;
-      }
-      onDone(data.user);
-      return;
-    }
 
     const found = await findMyPage({ email, password });
     if (found.slug) {

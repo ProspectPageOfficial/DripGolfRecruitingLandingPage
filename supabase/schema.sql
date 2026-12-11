@@ -55,6 +55,8 @@ create table if not exists public.agreements (
   accepted_at   timestamptz not null default now()
 );
 create index if not exists agreements_user_idx on public.agreements (user_id);
+-- Sign-up limit per internet address (netlify/functions/signup.mjs).
+create index if not exists agreements_ip_time_idx on public.agreements (ip, accepted_at);
 
 alter table public.golfers     enable row level security;
 alter table public.golfer_docs enable row level security;

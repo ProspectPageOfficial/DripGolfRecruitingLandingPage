@@ -7,19 +7,6 @@
  * data. The SERVICE ROLE key is the one that must never leave a server.
  */
 
-/**
- * The owner account. Singular, because this is one golfer's recruiting site.
- * `golferId` must match the seeded golfer record id, or signing in would land
- * on an empty page.
- */
-export const DEMO_LOGIN = Object.freeze({
-  email: "luke@dripgolf.demo",
-  password: "dripgolf2026",
-  golferId: "luke",
-  name: "Luke Thomas Selzer",
-  note: "real published stats, age 13 - athletic fit only",
-});
-
 export const APP_NAME = "Drip Golf Recruiting";
 
 /**
