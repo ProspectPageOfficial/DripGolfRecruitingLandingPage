@@ -35,6 +35,8 @@ const db = devDb(DB_FILE);
 const outbox = () => JSON.parse(readFileSync(DB_FILE, "utf8")).outbox || [];
 setDbForTests(db);
 process.env.SIGNUPS_ENABLED = "true";
+// No trips to the real Drip Golf Tour site from tests (see _lib/tour-sync.mjs).
+process.env.TOUR_SYNC = "off";
 
 const req = (fn, { method = "GET", golfer: slug, host = "pages.test", token, body } = {}) => {
   const headers = { "Content-Type": "application/json", host };
@@ -455,4 +457,83 @@ test("an owner's resume edits are saved, public to read, and only theirs to chan
 
   assert.equal(cleanResume({ recent: Array(50).fill("x") }).recent.length, 20, "at most 20 lines a section");
   assert.equal(cleanResume({ custom: { title: "No lines", lines: [] } }).custom, undefined, "a custom section needs lines");
+});
+
+// ---- Daily refresh of rankings and age from a linked Drip Golf Tour profile ----
+import { syncFromTour, SYNC_EVERY_MS } from "../../netlify/functions/_lib/tour-sync.mjs";
+
+const tourProfilePage = ({ age, jgs, tugr }) => `
+  <div class="player-profile__bio">Charlotte, NC &#xB7; Class of 2031 &#xB7; Age ${age}</div>
+  <div class="player-profile__rankorg"><img alt="Junior Golf Scoreboard" />
+    <span class="player-profile__rankorg-rank">Overall Rank: <strong>${jgs}</strong></span></div>
+  <div class="player-profile__rankorg"><img alt="The Universal Golf Rankings" />
+    <span class="player-profile__rankorg-rank">Overall Rank: <strong>${tugr}</strong></span></div>`;
+const tourStandingsPage = (id, rank) => `
+  <div class="standings__division js-standings-divpanel"><span class="standings__division-name">Middle School Boys</span>
+    <table><tbody><tr class="standings__row"><td class="standings__td standings__td--rank">${rank}</td>
+      <td><a class="standings__name" href="/profile/${id}/x">Luke Selzer</a></td></tr></tbody></table></div>`;
+const memStore = (docs = {}) => ({
+  docs,
+  get: async (k) => docs[k] ?? null,
+  setJSON: async (k, v) => { docs[k] = v; },
+});
+const fakeTour = (pages) => {
+  const calls = [];
+  return { calls, fetchPage: async (url) => { calls.push(url); return url.includes("/profile/") ? pages.profile : pages.standings; } };
+};
+
+test("a linked page takes fresh JGS, TUGR and Drip Golf ranks and age from the tour", async () => {
+  const store = memStore({
+    portfolio: { golf: { stats: { "Overall JGS Rank": "10557", "Scoring Average": "79.2" } } },
+    "personal-overrides": { name: "Luke Selzer", age: "13" },
+  });
+  const tour = fakeTour({ profile: tourProfilePage({ age: 13, jgs: 9800, tugr: 8100 }), standings: tourStandingsPage("555", "T28") });
+  assert.equal(await syncFromTour(store, "555", { fetchPage: tour.fetchPage }), true);
+  assert.deepEqual(store.docs.portfolio.golf.stats, {
+    "Overall JGS Rank": "9800", "TUGR Rank": "8100", "Drip Golf Rank": "28", "Scoring Average": "79.2",
+  });
+  assert.equal(store.docs["personal-overrides"].age, "13");
+
+  // Inside a day: no second trip to the tour.
+  assert.equal(await syncFromTour(store, "555", { fetchPage: tour.fetchPage }), false);
+  assert.equal(tour.calls.length, 2);
+
+  // A day later, after a birthday: the age moves up because the parent never changed it.
+  const later = fakeTour({ profile: tourProfilePage({ age: 14, jgs: 9500, tugr: 8000 }), standings: tourStandingsPage("555", "30") });
+  await syncFromTour(store, "555", { fetchPage: later.fetchPage, now: Date.now() + SYNC_EVERY_MS + 1000 });
+  assert.equal(store.docs["personal-overrides"].age, "14");
+  assert.equal(store.docs.portfolio.golf.stats["Overall JGS Rank"], "9500");
+});
+
+test("the tour never overwrites an age the parent set, or blanks ranks it cannot read", async () => {
+  const store = memStore({
+    portfolio: { golf: { stats: { "Overall JGS Rank": "850" } } },
+    "personal-overrides": { age: "15" },
+    "tour-sync": { playerId: "777", at: new Date(0).toISOString(), age: 14 },
+  });
+  // The parent changed the age from the synced 14 to 15; the tour still says 14.
+  const tour = fakeTour({ profile: tourProfilePage({ age: 14, jgs: 800, tugr: 400 }), standings: "<p>redesigned</p>" });
+  await syncFromTour(store, "777", { fetchPage: tour.fetchPage });
+  assert.equal(store.docs["personal-overrides"].age, "15", "the parent's own age stays");
+  assert.equal(store.docs.portfolio.golf.stats["Overall JGS Rank"], "800");
+  assert.equal(store.docs.portfolio.golf.stats["Drip Golf Rank"], undefined, "an unreadable standings page sets nothing");
+
+  // A redesigned profile page: nothing is read, nothing is changed.
+  const broken = fakeTour({ profile: "<p>redesigned</p>", standings: "<p>redesigned</p>" });
+  await syncFromTour(store, "777", { fetchPage: broken.fetchPage, now: Date.now() + 2 * SYNC_EVERY_MS });
+  assert.equal(store.docs.portfolio.golf.stats["Overall JGS Rank"], "800");
+  assert.equal(store.docs["personal-overrides"].age, "15");
+});
+
+test("sign-up saves the TUGR and Drip Golf ranks from the tour lookup", async () => {
+  await ready;
+  const made = (await call(signup, "signup", { method: "POST", body: {
+    guardian: true, email: "tour-ranks@example.com", password: "tour-password-1", firstName: "Tour", lastName: "Kid",
+    nationalRank: "4321", tugrRank: "2100", dripRank: "12",
+  } })).body;
+  const page = await call(golfer, "golfer", { golfer: made.slug });
+  const stats = page.body.portfolio.golf.stats;
+  assert.equal(stats["Overall JGS Rank"], "4321");
+  assert.equal(stats["TUGR Rank"], "2100");
+  assert.equal(stats["Drip Golf Rank"], "12");
 });

@@ -21,14 +21,14 @@ import {
   PLAYER_ID, standingsUrl, profileUrl, parseStandings, parseProfile, parseScoring, parseTournaments, parseUpcoming,
 } from "../../js/data/dripgolf.js";
 
-const FETCH_HEADERS = {
+export const FETCH_HEADERS = {
   "User-Agent":
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36",
   Accept: "text/html,application/xhtml+xml",
   "Accept-Language": "en-US,en;q=0.9",
 };
 
-async function page(url) {
+export async function page(url) {
   const res = await fetch(url, { headers: FETCH_HEADERS });
   if (!res.ok) throw new Error(`${res.status} from ${url}`);
   return res.text();

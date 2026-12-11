@@ -19,6 +19,10 @@
  */
 import { tenant } from "./_lib/tenant.mjs";
 import { json, preflight } from "./_lib/http.mjs";
+import { syncFromTour } from "./_lib/tour-sync.mjs";
+
+/** How long a page view waits for the daily tour refresh before going on without it. */
+const SYNC_WAIT_MS = 4000;
 
 export const EMPTY_PORTFOLIO = Object.freeze({
   seasons: {},
@@ -33,6 +37,17 @@ export default async function handler(req) {
   const t = await tenant(req);
   if (t.error) return t.error;
   const { golfer, store } = t;
+
+  // A page linked to a Drip Golf Tour profile refreshes its rankings and age
+  // from the tour, at most once a day (_lib/tour-sync.mjs). A slow or broken
+  // tour site never holds the page up or breaks it: it just shows what's saved.
+  const link = await store.get("golf-scoring");
+  if (link?.tourPlayerId && !link.tourOff && process.env.TOUR_SYNC !== "off") {
+    await Promise.race([
+      syncFromTour(store, link.tourPlayerId).catch((err) => console.error("tour sync:", err)),
+      new Promise((done) => setTimeout(done, SYNC_WAIT_MS)),
+    ]);
+  }
 
   const [saved, ranks, scoring] = await Promise.all([
     store.get("portfolio"), store.get("golf-stats"), store.get("golf-scoring"),

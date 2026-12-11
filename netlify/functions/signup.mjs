@@ -20,6 +20,7 @@ import { SLUG_RE } from "./_lib/tenant.mjs";
 import { normalize as normalizePersonal } from "./personal.mjs";
 import { EMPTY_PORTFOLIO } from "./golfer.mjs";
 import { cleanTourId, BLOB_KEY as SCORING_KEY } from "./golf-scoring.mjs";
+import { cleanRank } from "./golf-stats.mjs";
 import { TERMS_VERSION, CONSENT_TEXT } from "../../js/legal-version.js";
 
 /** Survey field -> Personal Bio field, where the names differ. */
@@ -116,6 +117,11 @@ export default async function handler(req) {
   const stats = {};
   if (body.nationalRank) stats["Overall JGS Rank"] = String(body.nationalRank);
   if (body.scoringAvg) stats["Scoring Average"] = String(body.scoringAvg);
+  // Both come from the golfer's Drip Golf Tour lookup, when they picked themselves.
+  for (const [field, key] of [["TUGR Rank", "tugrRank"], ["Drip Golf Rank", "dripRank"]]) {
+    const r = cleanRank(body[key]);
+    if (r.value && r.value !== "N/A") stats[field] = r.value;
+  }
   await db.setDoc(golfer.id, "portfolio", {
     ...EMPTY_PORTFOLIO,
     // Men's or women's golf: which coach the dashboard shows for each school.

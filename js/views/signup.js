@@ -195,6 +195,10 @@ export function signupView() {
 
         <form id="signup-form" class="stack" novalidate>
           <input type="hidden" name="tourPlayerId" value="" />
+          <!-- Filled from the tour when the golfer picks themselves; saved as
+               the page's TUGR and Drip Golf ranks. -->
+          <input type="hidden" name="tugrRank" value="" />
+          <input type="hidden" name="dripRank" value="" />
           ${each(STEPS, (s, i) => html`
             <fieldset class="survey-step stack-sm" data-step="${i}" data-key="${s.key}" ${raw(i ? "hidden" : "")}>
               <legend class="serif survey-title">${s.title}</legend>
@@ -534,6 +538,9 @@ export function bindSignup(root, { onDone }) {
  * on a later step flashes when that step is shown: animations do not run on
  * hidden elements.
  */
+/** The tour's standings rank ("T12", "3") as a plain number string, or "". */
+const rankNumber = (r) => (String(r ?? "").match(/\d+/) || [""])[0];
+
 function put(form, name, value) {
   const el = form.elements[name];
   if (!el || value == null || value === "") return false;
@@ -592,7 +599,7 @@ function bindLookup(form) {
     const typed = (el, key) => (picked && el.value === picked[key] ? "" : el.value);
     // Changed the name after picking: this is no longer that tour player.
     if (picked && (first.value !== picked.firstName || last.value !== picked.lastName)) {
-      form.elements.tourPlayerId.value = "";
+      for (const k of ["tourPlayerId", "tugrRank", "dripRank"]) form.elements[k].value = "";
     }
     matches = matchPlayers(roster, typed(first, "firstName"), typed(last, "lastName"));
     active = -1;
@@ -605,7 +612,12 @@ function bindLookup(form) {
     put(form, "firstName", p.firstName);
     put(form, "lastName", p.lastName);
     form.elements.tourPlayerId.value = p.id;
+    form.elements.tugrRank.value = "";
+    // Only this season's standing counts as a current rank: rows from past
+    // seasons (data/dripgolf-history.js) carry a `season`, live rows don't.
+    form.elements.dripRank.value = p.season ? "" : rankNumber(p.rank);
     const filled = ["name"];
+    if (form.elements.dripRank.value) filled.push("Drip Golf rank");
     if (put(form, "hometown", p.hometown)) filled.push("hometown");
     if (put(form, "classYear", p.classYear && `Class of ${p.classYear}`)) filled.push("class year");
     put(form, "gender", isGirlsDivision(p.division) ? "women" : "men");
@@ -618,6 +630,10 @@ function bindLookup(form) {
     if (picked !== p) return; // picked someone else while this was loading
     if (put(form, "age", prof.age)) filled.push("age");
     if (put(form, "nationalRank", prof.jgsRank)) filled.push("JGS rank");
+    if (Number.isFinite(prof.tugrRank)) {
+      form.elements.tugrRank.value = String(prof.tugrRank);
+      filled.push("TUGR rank");
+    }
     note.classList.remove("is-loading");
     note.textContent = `Found you, ${p.firstName}! Filled from the Drip Golf Tour: ${filled.join(", ")}. Check each step and change anything that is off.`;
   };
