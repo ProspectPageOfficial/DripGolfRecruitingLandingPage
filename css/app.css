@@ -525,6 +525,21 @@ table.data tbody tr:hover { background: var(--cream-2); }
   margin-top: var(--s-6);
 }
 
+/* The landing page's live example: a clear "this is not you" notice. */
+.banner-example {
+  background: var(--ink, #111);
+  color: var(--cream, #f3eee5);
+  border-radius: var(--radius-sm);
+  padding: var(--s-3) var(--s-4);
+  gap: var(--s-3);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.banner-example b { color: inherit; }
+.banner-example .btn { background: var(--cream, #f3eee5); color: var(--ink, #111); white-space: nowrap; flex: 0 0 auto; }
+.example-strip { margin-top: var(--s-4); }
+.example-pill { background: var(--ink, #111); color: var(--cream, #f3eee5); letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+
 .banner-demo {
   background: var(--tier-target-bg);
   border: 1px solid var(--tier-target);

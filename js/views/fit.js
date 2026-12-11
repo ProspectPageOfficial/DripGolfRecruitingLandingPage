@@ -43,7 +43,8 @@ const TIER_ORDER = ["likely", "target", "reach"];
  */
 const REQUIRED = ["nationalRank"];
 
-export function fitView(profile, prefs = {}) {
+/** `title` overrides the heading, e.g. "Luke's best-fit colleges." on the example. */
+export function fitView(profile, prefs = {}, title = "Your best-fit colleges.") {
   const missing = REQUIRED.filter((f) => profile?.[f] == null);
   if (missing.length) return incompleteState(missing);
 
@@ -59,7 +60,7 @@ export function fitView(profile, prefs = {}) {
       <div>
         <span class="eyebrow">College Best Fit</span>
         <h1 class="serif" style="font-size:clamp(2rem,4.5vw,3rem);margin:.5rem 0">
-          Your best-fit colleges.
+          ${title}
         </h1>
       </div>
 

@@ -23,7 +23,7 @@ import {
   livePagePanel,
 } from "./views/signup.js";
 import { loadAccount, saveAccount, clearAccount, fetchAccountGolfer } from "./data/account.js";
-import { dashboardView, bindDeleteAccount } from "./views/dashboard.js";
+import { dashboardView, bindDeleteAccount, exampleBanner, examplePagePanel } from "./views/dashboard.js";
 import { fitView, bindFit } from "./views/fit.js";
 import { provenanceView } from "./views/provenance.js";
 import { faqView } from "./views/faq.js";
@@ -102,12 +102,19 @@ const ROUTES = [
   { path: /^\/page$/,      key: "profile",   redirect: PUBLIC_SITE.url },
   { path: /^\/dashboard$/, key: "dashboard", auth: true, render: (ctx) => dashboardView(ctx.golfer, ctx.liveOk) },
 
-  // The landing page's "See a live example" card. Signs the visitor into the
-  // demo account and lands on its dashboard -- the same thing the sign-in
-  // page's one-click demo button does, minus the form. Auth here is the
-  // browser-only mock, so this hands out nothing a visitor could not already
-  // click their way to.
-  { path: /^\/example$/,   key: "example",   demoLogin: true },
+  // The landing page's "See a live example" card. Shows the example golfer's
+  // dashboard and Best Fit WITHOUT signing anyone in: the visitor stays signed
+  // out, the nav keeps "Create account" and "Sign in", and a banner says it is
+  // an example.
+  { path: /^\/example$/,   key: "example",   example: true, render: (ctx) => dashboardView(ctx.golfer, ctx.liveOk, {
+      example: true,
+      banner: exampleBanner(ctx.golfer),
+      pagePanel: examplePagePanel(ctx.golfer, ctx.liveOk),
+      fitHref: "#/example/fit",
+    }) },
+  { path: /^\/example\/fit$/, key: "example-fit", example: true, render: (ctx) => html`
+      <div class="container example-strip">${raw(exampleBanner(ctx.golfer, "College Best Fit results"))}</div>
+      ${raw(fitView(ctx.golfer, {}, `${(ctx.golfer.name || "Luke").split(" ")[0]}’s best-fit colleges.`))}` },
   { path: /^\/fit$/,       key: "fit",       auth: true, render: (ctx) => fitView(ctx.golfer) },
 
   // #/edit is gone: there is nothing in this app left to edit. Anyone landing
@@ -138,10 +145,7 @@ async function router() {
 
   // `replace` for the same reason: Back from the dashboard should return to
   // the landing page, not re-run the sign-in and bounce forward again.
-  if (route.demoLogin) {
-    if (!ctx.user) await auth.signInWithPassword({ email: DEMO_LOGIN.email, password: DEMO_LOGIN.password });
-    return location.replace("#/dashboard");
-  }
+  if (route.example) ctx.example = true;
 
   if (route.mock) {
     ctx.answers = loadAnswers();
@@ -178,7 +182,9 @@ async function router() {
 }
 
 function paint(ctx, active, body) {
-  root.innerHTML = ctx.account
+  root.innerHTML = ctx.example
+    ? page(null, ctx.golfer, active, body, { example: true })
+    : ctx.account
     ? page(null, ctx.mine, active, body, { account: ctx.account.slug })
     : ctx.mock
     ? page(null, ctx.mock, active, body, true)
@@ -233,6 +239,8 @@ function bindFor(key, ctx = {}) {
 
   if (key === "welcome") bindWelcome(root);
   if (key === "welcome-fit") bindFit(root, { profile: mockGolfer(loadAnswers()) });
+
+  if (key === "example-fit") bindFit(root, { profile: buildGolfer(ui.live) });
 
   if (key === "fit") {
     // The Fit view now filters locally as-you-type; there is no pref that has

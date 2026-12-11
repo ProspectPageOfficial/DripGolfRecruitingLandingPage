@@ -42,6 +42,15 @@ const rendersFine = (assert, name, produce) => {
 
 export const viewCases = [
   {
+    name: "the live example keeps the visitor signed out and says it is an example",
+    run: (assert) => {
+      const bar = nav(null, { name: "Luke Thomas Selzer" }, "example", { example: true });
+      assert.ok(bar.includes('href="#/login"') && bar.includes('href="#/signup"'), "example nav must offer Sign in and Create account");
+      assert.ok(!bar.includes("Sign out"), "example nav must not look signed in");
+      assert.ok(landing().includes('href="#/example"'), "landing card links to the example");
+    },
+  },
+  {
     name: "landing view renders",
     run: (assert) => rendersFine(assert, "landing", () => landing()),
   },

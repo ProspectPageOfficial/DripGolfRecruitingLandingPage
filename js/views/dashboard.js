@@ -53,9 +53,9 @@ export function dashboardView(profile, liveOk = true, mock = null) {
   return html`
     <div class="container section-tight stack">
       <div>
-        <span class="eyebrow">Dashboard</span>
+        <span class="eyebrow">${mock?.example ? "Example dashboard" : "Dashboard"}</span>
         <h1 class="serif" style="font-size:clamp(1.9rem,4vw,2.8rem);margin:.5rem 0">
-          ${greeting()}, ${firstName(profile.name)}.
+          ${mock?.example ? `A look at ${firstName(profile.name)}’s dashboard.` : `${greeting()}, ${firstName(profile.name)}.`}
         </h1>
       </div>
 
@@ -90,6 +90,37 @@ const myPagePanel = (liveOk) => html`
     <div class="row panel-foot">
       ${raw(extLink(PUBLIC_SITE.url, "Open my page", "btn btn-sm"))}
       ${raw(extLink(PUBLIC_SITE.url, "Edit on my site", "btn btn-sm btn-ghost"))}
+    </div>
+  </div>
+`;
+
+/**
+ * The landing page's "See a live example". A real golfer's dashboard shown to
+ * someone who is NOT signed in, so it must never read as theirs: the banner
+ * says so up front, and the page panel talks about "Luke's page", not "yours".
+ */
+export const exampleBanner = (profile, what = "dashboard") => html`
+  <div class="banner-example row row-between">
+    <span>
+      <b>You’re viewing an example.</b> This is ${profile.name || "a sample golfer"}’s
+      real ${what}, shown so you can see how it works. You’re not signed in,
+      and nothing here belongs to you.
+    </span>
+    <a class="btn btn-sm" href="#/signup">Create your own &rarr;</a>
+  </div>
+`;
+
+export const examplePagePanel = (profile, liveOk) => html`
+  <div class="card">
+    <div class="row row-between">
+      <span class="eyebrow">${firstName(profile.name)}’s page &mdash; ${PUBLIC_SITE.host}</span>
+      ${raw(liveOk ? html`<span class="pill pill-likely">Live</span>` : "")}
+    </div>
+
+    ${raw(sitePreview(PUBLIC_SITE))}
+
+    <div class="row panel-foot">
+      ${raw(extLink(PUBLIC_SITE.url, `Open ${firstName(profile.name)}’s page`, "btn btn-sm"))}
     </div>
   </div>
 `;

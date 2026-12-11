@@ -13,16 +13,23 @@ import { PUBLIC_SITE } from "../config.js";
  *   false                  signed out, or the Luke demo account (`user`)
  *   true                   the sign-up demo's preview dashboard
  *   { account: "<slug>" }  a real parent account (data/account.js)
+ *   { example: true }      the landing page's live example, signed out
  */
 export function nav(user, golfer, active, mock = false) {
   const account = mock && typeof mock === "object" ? mock.account : null;
+  const example = mock && typeof mock === "object" && mock.example;
   // Signed-out visitors get no nav links — the "FAQ", "Sign in" and "Create
   // account" buttons below are the only affordances they need. Anything else (like a "The Page" tab) is noise
   // for someone who hasn't opted in yet, and duplicating "Sign In" here would
   // just repeat the button rendered a few lines down.
   // The sign-up demo's mock dashboard gets the signed-in tabs, pointed at its
   // own routes, so the preview looks like the real thing without an account.
-  const links = account
+  const links = example
+    ? [
+        ["#/example", "Example dashboard", "example"],
+        ["#/example/fit", "Example Best Fit", "example-fit"],
+      ]
+    : account
     ? [
         ["#/my", "Dashboard", "my"],
         ["#/my/fit", "College Best Fit", "my-fit"],
@@ -63,7 +70,11 @@ export function nav(user, golfer, active, mock = false) {
               .join("")
           )}
           ${raw(
-            account
+            example
+              ? html`<span class="pill example-pill">Example</span>
+                  <a class="btn btn-sm btn-ghost" href="#/signup">Create account</a>
+                  <a class="btn btn-sm" href="#/login">Sign in</a>`
+              : account
               ? html`<button class="btn btn-sm btn-ghost" data-action="account-signout">
                     Sign out (${initials(golfer?.name)})
                   </button>`

@@ -80,7 +80,7 @@ export function landing() {
             <p class="hero-sub serif">Your College Recruiting is <em class="accent">One Link</em> Away</p>
           </div>
           <!-- The whole card is the link, to the example golfer's dashboard
-               (#/example signs into the demo account). The preview is the
+               (#/example shows it to a signed-out visitor, labelled as an example). The preview is the
                same live, scaled frame the dashboard itself shows
                (pointer-events: none), so clicks fall through to the <a>. -->
           <a class="live-example" href="#/example">
