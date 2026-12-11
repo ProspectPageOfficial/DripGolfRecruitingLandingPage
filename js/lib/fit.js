@@ -561,22 +561,66 @@ export const fieldsTeam = (school, team = "men") => school.programs?.[team] !== 
  */
 export function rankSchools(golfer, schools, prefs = {}) {
   const team = coachGenderFor(golfer);
+  const home = homeOf(golfer);
   return schools
     .filter((s) => fieldsTeam(s, team))
     .filter((s) => matchesPrefs(s, prefs))
     // Every number shown and scored from here on is on the golfer's scale.
     .map((s) => schoolForTeam(s, team))
-    .map((school) => ({ school, fit: scoreSchool(golfer, school) }))
+    .map((school) => ({
+      school,
+      fit: scoreSchool(golfer, school),
+      // Tie-breakers only (see below). Never part of the score.
+      openings: openingShare(rosterOutlook(school, golfer, team)),
+      nearby: nearness(school, home),
+    }))
     .filter((row) => row.fit.overall != null)
     .sort((a, b) =>
       b.fit.overall - a.fit.overall ||
-      // Equal scores are common with ~900 programs (every school a golfer
-      // clears comfortably maxes out at 100). Break ties the way
-      // pickHighlight() does -- stronger division, then tougher roster -- so
-      // the top of the list is not just whatever order the data file is in.
+      // Equal scores are common: every school in a conference shares one
+      // estimated roster number, so a golfer with no test scores can get the
+      // same score at hundreds of schools. Break ties by what helps a family
+      // most, instead of by the alphabet:
+      //   1. stronger division, then tougher roster (as pickHighlight does)
       (PROGRAM_STRENGTH[b.school.division] ?? 0) - (PROGRAM_STRENGTH[a.school.division] ?? 0) ||
-      a.school.avgRosterSeniorJgsRank - b.school.avgRosterSeniorJgsRank
+      a.school.avgRosterSeniorJgsRank - b.school.avgRosterSeniorJgsRank ||
+      //   2. closer to home: same state, then same region
+      b.nearby - a.nearby ||
+      //   3. more of the roster graduating by the golfer's enrollment year
+      //      (a share, not a head count, so a 37-player roster doesn't win
+      //      just for being big)
+      b.openings - a.openings ||
+      //   4. only then by name, so the order is at least stable
+      String(a.school.name).localeCompare(String(b.school.name))
     );
+}
+
+/** US states by region, the same split the college data uses (tools/gen-colleges.mjs). */
+export const REGION_STATES = Object.freeze({
+  West: "WA OR CA NV ID MT WY UT CO AK HI",
+  Southwest: "AZ NM TX OK",
+  Midwest: "ND SD NE KS MN IA MO WI IL IN MI OH",
+  Southeast: "AR LA MS AL TN KY GA FL SC NC VA WV DC",
+  Northeast: "MD DE PA NJ NY CT RI MA VT NH ME",
+});
+
+/** "Charlotte, NC" -> { state: "NC", region: "Southeast" }; anything else -> {}. */
+export function homeOf(golfer) {
+  const state = String(golfer?.hometown ?? "").match(/,\s*([A-Za-z]{2})\s*$/)?.[1]?.toUpperCase();
+  if (!state) return {};
+  const region = Object.keys(REGION_STATES).find((r) => REGION_STATES[r].split(" ").includes(state)) ?? null;
+  return { state, region };
+}
+
+/** Share of the roster gone by the golfer's enrollment year, 0-1; 0 when unknown. */
+export const openingShare = (outlook) =>
+  outlook && outlook.size > 0 ? Math.min(1, outlook.leaving / outlook.size) : 0;
+
+/** 2 = same state as the golfer, 1 = same region, 0 = farther or unknown. */
+export function nearness(school, home) {
+  if (home.state && school?.state === home.state) return 2;
+  if (home.region && school?.region === home.region) return 1;
+  return 0;
 }
 
 /**

@@ -14,6 +14,9 @@
 import {
   scoreSchool,
   logScale,
+  homeOf,
+  nearness,
+  openingShare,
   BANDS,
   rankSchools,
   pickHighlight,
@@ -718,6 +721,37 @@ export const fitCases = [
       const distinct = new Set(ranked.map((r) => r.fit.athletic));
       assert.ok(distinct.size >= 4, `only ${distinct.size} distinct scores`);
       assert.ok(Math.max(...distinct) > 30, "the most reachable schools should score well above zero");
+    },
+  },
+  {
+    name: "tied schools are ordered by closeness to home, not alphabetically",
+    run: (assert) => {
+      assert.deepEqual(homeOf({ hometown: "Charlotte, NC" }), { state: "NC", region: "Southeast" });
+      assert.deepEqual(homeOf({ hometown: "Somewhere" }), {});
+      const home = homeOf({ hometown: "Charlotte, NC" });
+      assert.equal(nearness({ state: "NC", region: "Southeast" }, home), 2);
+      assert.equal(nearness({ state: "GA", region: "Southeast" }, home), 1);
+      assert.equal(nearness({ state: "WI", region: "Midwest" }, home), 0);
+
+      const golfer = { name: "Tie Test", nationalRank: 10557, hometown: "Charlotte, NC" };
+      const ranked = rankSchools(golfer, colleges);
+      const top = ranked[0];
+      const tied = ranked.filter((r) => r.fit.overall === top.fit.overall);
+      assert.ok(tied.length > 10, "this golfer has many tied schools");
+      // Within the top tie, every same-state school comes before any farther one.
+      const firstFar = tied.findIndex((r) => r.nearby < 2);
+      const lastNC = tied.map((r) => r.nearby).lastIndexOf(2);
+      if (firstFar >= 0 && lastNC >= 0) assert.ok(lastNC < firstFar, "an out-of-state school jumped a home-state one");
+      assert.equal(top.school.state, "NC");
+    },
+  },
+  {
+    name: "roster openings count as a share, so a big roster doesn't win ties for being big",
+    run: (assert) => {
+      assert.equal(openingShare({ size: 37, leaving: 37 }), 1);
+      assert.equal(openingShare({ size: 8, leaving: 8 }), 1);
+      assert.equal(openingShare({ size: 10, leaving: 3 }), 0.3);
+      assert.equal(openingShare(null), 0);
     },
   },
 ];
