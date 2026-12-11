@@ -9,7 +9,7 @@
  * A hub, not a destination. Every panel ends in a link somewhere more useful.
  */
 import { html, raw, extLink } from "../lib/dom.js";
-import { empty, tierPill, rankVersus, coachCard } from "../lib/components.js";
+import { empty, tierPill, rankVersus, coachCard, rosterIsEstimate, teamRankFor } from "../lib/components.js";
 import { schoolLogo, sitePreview } from "../lib/thumbs.js";
 import {
   rankSchools,
@@ -194,7 +194,8 @@ const topPick = ({ school, fit }, profile, fitHref) => {
         ${raw(fit.rankKnown ? rankVersus({
           yourRank: profile.nationalRank,
           rosterRank: school.avgRosterSeniorJgsRank,
-          estimated: school.rankSource === "conference-estimate",
+          estimated: rosterIsEstimate(school),
+          teamRank: teamRankFor(school),
           tier: fit.tier,
           size: "sm",
         }) : "")}

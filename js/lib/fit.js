@@ -85,6 +85,41 @@ export const BANDS = Object.freeze({
 export const JGS_POOL = Object.freeze({ boys: 12080, girls: 4220, asOf: "2026-10-26" });
 
 /**
+ * Roster strength from a team's place in the official NCAA team rankings
+ * (data/team-rankings.js), on the boys' JGS scale.
+ *
+ * A MODELLING CHOICE, not a measurement: the ranking is real, the conversion
+ * is ours. Within each division the best-ranked team maps to `best` and the
+ * last-ranked to `worst`, on a log scale, so every step down the list makes
+ * the roster number the same percentage weaker. The anchors were picked so a
+ * division's average lands near the old conference-tier estimates
+ * (tools/gen-colleges.mjs): D1 power conferences ~#120, D2 ~#700-1,400,
+ * D3 ~#1,100-2,600. What changed is that schools in one conference no longer
+ * all share one number.
+ */
+export const TEAM_RANK_ANCHORS = Object.freeze({
+  D1: { best: 40, worst: 2500 },
+  D2: { best: 300, worst: 3000 },
+  D3: { best: 400, worst: 5000 },
+});
+
+/**
+ * @param {"D1"|"D2"|"D3"} division  the ranking list the team appears in
+ * @param {number} rank   place in that list (1 = best)
+ * @param {number} ofRanked  how many teams that list ranks
+ * @param {"boys"|"girls"} scale  girls' teams come out on the girls' scale
+ * @returns {?number} estimated average senior-year JGS rank of the roster
+ */
+export function rosterRankFromTeamRank(division, rank, ofRanked, scale = "boys") {
+  const a = TEAM_RANK_ANCHORS[division];
+  if (!a || !(rank >= 1) || !(ofRanked >= 1)) return null;
+  const p = ofRanked > 1 ? Math.min(1, (rank - 1) / (ofRanked - 1)) : 0;
+  const boys = a.best * (a.worst / a.best) ** p;
+  const r = scale === "girls" ? (boys * JGS_POOL.girls) / JGS_POOL.boys : boys;
+  return Math.max(1, Math.round(r));
+}
+
+/**
  * The roster number to compare a golfer against, on the right scale for the
  * team they would join. A measured women's number (`womenRosterRank`) wins
  * when a school has one; otherwise the boys'-scale number is scaled by the
@@ -99,7 +134,13 @@ export function rosterRankFor(school, team = "men") {
 /** A school as a golfer on `team` sees it: the roster number on their scale. */
 export function schoolForTeam(school, team = "men") {
   if (team !== "women") return school;
-  return { ...school, avgRosterSeniorJgsRank: rosterRankFor(school, "women"), rankScale: "girls" };
+  return {
+    ...school,
+    avgRosterSeniorJgsRank: rosterRankFor(school, "women"),
+    rankScale: "girls",
+    // Where the women's number came from, when it has its own source.
+    rankSource: school.womenRankSource ?? school.rankSource,
+  };
 }
 
 /**

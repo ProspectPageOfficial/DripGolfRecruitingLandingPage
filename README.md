@@ -177,6 +177,9 @@ constants at the top.
 ```
 Athletic Fit = the golfer's JGS national rank
              / the average senior-year JGS rank of the current roster
+               (estimated from the team's own place in the official NCAA
+                team rankings: js/data/team-rankings.js, made by
+                tools/gen-team-rankings.mjs; conference estimate if unranked)
              -> on a log scale: a ratio of 0.5 scores 100, 30 scores 0,
                 and each doubling of the gap costs the same points
 

@@ -109,18 +109,30 @@ export function statVersus({
 }
 
 /** JGS rank versus the roster's average senior-year JGS rank. */
-export function rankVersus({ yourRank, rosterRank, estimated = false, tier = "target", size = "md" }) {
+export function rankVersus({ yourRank, rosterRank, estimated = false, teamRank = null, tier = "target", size = "md" }) {
   const { direction, phrase } = rankVerdict(yourRank, rosterRank);
+  // Every roster number is modelled (data/colleges.js): from the team's own
+  // national ranking when it has one, else from its conference. Say which.
+  const basis = teamRank
+    ? ` Estimated from the team's #${commas(teamRank.rank)} of ${commas(teamRank.of)} ${teamRank.division} national ranking (2025-26).`
+    : estimated ? " Estimated from the team's conference." : "";
   return statVersus({
-    // "est." when the roster number is modelled from conference tier rather
-    // than set per school -- see data/colleges.js.
     label: estimated ? "Roster HS-senior avg (est.)" : "Roster HS-senior avg",
     yourLabel: "Your JGS rank",
     yourDisplay: `#${commas(yourRank)}`,
     theirDisplay: `#${commas(rosterRank)}`,
-    direction, phrase, tier, size,
+    direction, phrase: phrase + basis, tier, size,
   });
 }
+
+/** True for any modelled roster number (all of them, today). */
+export const rosterIsEstimate = (school) =>
+  school?.rankSource === "conference-estimate" || school?.rankSource === "team-ranking";
+
+/** The national ranking behind a school's roster number, for the team being scored. */
+export const teamRankFor = (school) =>
+  school?.rankSource !== "team-ranking" ? null
+    : school.rankScale === "girls" ? school.womenTeamRank ?? null : school.teamRank ?? null;
 
 /** GPA versus the school's admitted average. */
 export function gpaVersus({ yourGpa, schoolGpa, tier = "target", size = "md" }) {

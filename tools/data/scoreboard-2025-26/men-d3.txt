@@ -1,0 +1,291 @@
+1|Huntingdon College
+2|Claremont-Mudd-Scripps Colleges
+3|University of the South
+4|Carnegie Mellon University
+5|Methodist University
+6|Emory University
+7|University of Mary Hardin-Baylor
+8|Illinois Wesleyan University
+9|Washington and Lee University
+10|Aurora University
+11|Kenyon College
+12|Oglethorpe University
+13|Piedmont University
+14|LeTourneau University
+15|Trinity University (Texas)
+16|Willamette University
+17|Transylvania University
+18|University of Rochester
+19|Southwestern University (Texas)
+20|University of Lynchburg
+21|Whitman College
+22|Gustavus Adolphus College
+23|Babson College
+24|Pomona-Pitzer
+25|University of Dubuque
+26|Bridgewater College
+27|John Carroll University
+28|Wittenberg University
+29|Franklin & Marshall College
+30|Guilford College
+31|Christopher Newport University
+32|California Lutheran University
+33|Nebraska Wesleyan University
+34|Gettysburg College
+35|Dickinson College
+36|Southern Virginia University
+37|Trine University
+38|Carleton College
+39|Bethel University (MN)
+40|Linfield University
+41|Drew University
+42|Otterbein University
+43|McDaniel College
+44|Rhodes College
+45|Hampden-Sydney College
+46|University of Wisconsin-Eau Claire
+47|Shenandoah University
+48|Amherst College
+49|Lewis & Clark College
+50|Berry College
+51|Swarthmore College
+52|Averett University
+53|Centre College
+54|University of Redlands
+55|Saint John's University (MN)
+56|Occidental College
+57|Greensboro College
+58|Tufts University
+59|Williams College
+60|University of Wisconsin-Stout
+61|Chapman University
+62|Lyon College
+63|Lake Forest College
+64|University of St. Thomas - Texas
+65|Pacific Lutheran University
+66|Schreiner University
+67|Hamilton College
+68|Trinity College
+69|George Fox University
+70|New York University
+71|Randolph-Macon College
+72|Millikin University
+73|Denison University
+74|St. Olaf College
+75|Texas Lutheran University
+76|Whitworth University
+77|Skidmore College
+78|University of Hartford
+79|Ohio Northern University
+80|Farmingdale State College
+81|Mississippi University for Women
+82|Covenant College
+83|Calvin University
+84|Rose-Hulman Institute of Technology
+85|York College of Pennsylvania
+86|Roanoke College
+87|Pfeiffer University
+88|DePauw University
+89|Bowdoin College
+90|Stevens Institute of Technology
+91|Hope College
+92|Concordia University Texas
+93|Carthage College
+94|East Texas Baptist University
+95|Central College
+96|Augustana College
+97|Hendrix College
+98|North Carolina Wesleyan College
+99|LaGrange College
+100|Batten University
+101|Hardin-Simmons University
+102|Grinnell College
+103|Concordia College, Moorhead
+104|University of Dallas
+105|McMurry University
+106|Mount Aloysius College
+107|University of Northwestern - St. Paul
+108|Wabash College
+109|Marymount University - Virginia
+110|University of Wisconsin-Stevens Point
+111|Allegheny College
+112|Salisbury University
+113|Penn State Altoona
+114|University of Mount Union
+115|University of Puget Sound
+116|The College of Wooster
+117|University of Pittsburgh, Greensburg
+118|Middlebury College
+119|Hobart College
+120|University of Wisconsin-Superior
+121|Pacific University Oregon
+122|Franklin College
+123|Goucher College
+124|Wheaton College
+125|Washington and Jefferson College
+126|University of La Verne
+127|Stevenson University
+128|Milwaukee School of Engineering
+129|Albright College
+130|Rensselaer Polytechnic Institute
+131|Marietta College
+132|University of Scranton
+133|Elmhurst University
+134|Luther College
+135|Ohio Wesleyan University
+136|St. Norbert College
+137|Moravian University
+138|North Park University
+139|St. Lawrence University
+140|Macalester College
+141|The College of St. Scholastica
+142|University of Southern Maine
+143|Bates College
+144|Pennsylvania College of Technology
+145|Simpson College
+146|Johnson & Wales University - Charlotte
+147|Anderson University (IN)
+148|Asbury University
+149|Clarkson University
+150|Webster University
+151|Maryville College (Tennessee)
+152|Susquehanna University
+153|Bethany Lutheran College
+154|Juniata College
+155|Wartburg College
+156|Buena Vista University
+157|Spalding University
+158|Millsaps College
+159|Western New England University
+160|Elizabethtown College
+161|Saint Vincent College
+162|Kean University
+163|Heidelberg University
+164|Coe College
+165|North Central College
+166|Alvernia University
+167|St. John Fisher University
+168|Husson University
+169|Catholic University of America
+170|Adrian College
+171|Augsburg University
+172|Albion College
+173|Belhaven University
+174|State University of NY at Delhi
+175|Capital University
+176|Salem State University
+177|Nazareth University
+178|Wisconsin Lutheran College
+179|Carroll University
+180|University of Pittsburgh, Bradford
+181|Roger Williams University
+182|Bob Jones University
+183|Illinois College
+184|Lancaster Bible College
+185|Hood College
+186|Mount St. Joseph University
+187|Marian University (WI)
+188|Wesleyan University
+189|Howard Payne University
+190|State University of NY at Oswego
+191|Centenary College
+192|Knox College
+193|Penn State University Harrisburg
+194|Springfield College
+195|Eastern Connecticut State
+196|Edgewood University
+197|Kalamazoo College
+198|Baldwin Wallace University
+199|Suffolk University
+200|Rhode Island College
+201|Gordon College
+202|Alma College
+203|Norwich University
+204|Hanover College
+205|Loras College
+206|Russell Sage College
+207|New England College
+208|Rutgers University - Camden
+209|Albertus Magnus College
+210|Westminster College Pennsylvania
+211|Grove City College
+212|North Central University
+213|Utica University
+214|Bethany College
+215|Muskingum University
+216|Emmanuel College (Massachusetts)
+217|Bluffton University
+218|Lakeland University
+219|State University of NY at Canton
+220|Concordia University Wisconsin
+221|Arcadia University
+222|University of New England
+223|Monmouth College
+224|William Peace University
+225|Ursinus College
+226|Thiel College
+227|Western Connecticut State
+228|Penn State University Berks
+229|Martin Luther College
+230|Lebanon Valley College
+231|Waynesburg University
+232|Lycoming College
+233|DeSales University
+234|The University of Olivet
+235|Earlham College
+236|Muhlenberg College
+237|Wilkes University
+238|Benedictine University
+239|Crown College
+240|Hiram College
+241|Washington College
+242|Geneva College
+243|Lesley University
+244|Saint Joseph's College (ME)
+245|Vermont State University - Castleton
+246|Misericordia University
+247|Westminster College Missouri
+248|Penn State University Abington
+249|Eastern University
+250|Wilson College
+251|Blackburn College
+252|State University of NY at Cobleskill
+253|Fairleigh Dickinson, Florham
+254|State University of NY at Old Westbury
+255|Penn State University Brandywine
+256|Keuka College
+257|Berea College
+258|Greenville University
+N/A|Mitchell College
+N/A|Yeshiva University
+N/A|Delaware Valley University
+N/A|University of Maine Farmington
+N/A|University of Maine at Presque Isle
+N/A|Endicott College
+N/A|Dominican University
+N/A|William Paterson University of NJ
+N/A|SUNY Polytechnic Institute
+N/A|Marywood University
+N/A|St. Joseph's University, New York
+N/A|Wentworth Institute of Technology
+N/A|Manhattanville College
+N/A|Keene State College
+N/A|College of Mount Saint Vincent
+N/A|State University of NY Purchase College
+N/A|Nichols College
+N/A|La Roche University
+N/A|King's College (PA)
+N/A|Eureka College
+N/A|Massachusetts College of Liberal Arts
+N/A|Penn State University, Behrend
+N/A|Hilbert College
+N/A|Colby College
+N/A|Mount Saint Mary College New York
+N/A|Vermont State University - Johnson
+N/A|Worcester State University
+N/A|Carlow University
+N/A|University of Minnesota, Morris
+N/A|Maine Maritime Academy
+N/A|Westfield State University
+N/A|Elms College
+N/A|Dean College

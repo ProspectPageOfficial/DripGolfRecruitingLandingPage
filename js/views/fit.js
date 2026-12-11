@@ -16,6 +16,8 @@ import {
   gpaVersus,
   satVersus,
   coachCard,
+  rosterIsEstimate,
+  teamRankFor,
 } from "../lib/components.js";
 import { schoolLogo } from "../lib/thumbs.js";
 import {
@@ -199,7 +201,7 @@ function schoolRow({ school, fit }, profile) {
             </span>
             <span class="school-versus-vs">vs</span>
             <span class="school-versus-side">
-              <span class="school-versus-lbl">Roster HS avg${school.rankSource === "conference-estimate" ? " (est.)" : ""}</span>
+              <span class="school-versus-lbl">Roster HS avg${rosterIsEstimate(school) ? " (est.)" : ""}</span>
               <b style="color:var(--tier-${fit.tier})">#${commas(school.avgRosterSeniorJgsRank)}</b>
             </span>
           </div>
@@ -277,7 +279,8 @@ function versusStack(profile, school, fit, size) {
     ? rankVersus({
         yourRank: profile.nationalRank,
         rosterRank: school.avgRosterSeniorJgsRank,
-        estimated: school.rankSource === "conference-estimate",
+        estimated: rosterIsEstimate(school),
+          teamRank: teamRankFor(school),
         tier: fit.tier,
         size,
       })

@@ -158,9 +158,13 @@ const FAQ = [
           rates and tuition come from the NCAA member directory and the U.S.
           Department of Education's College Scorecard.</p>
           <p>Head coaches and roster sizes are read from each school's own
-          athletics website. The team rankings your golfer is compared with,
-          including those behind Athletic Fit, are <b>estimates</b>, based on
-          the school's conference, and are marked "est." on screen. There is no
+          athletics website. Each team's national ranking comes from the
+          official NCAA team rankings (Scoreboard, powered by Clippd). The
+          roster number your golfer is compared with in Athletic Fit is an
+          <b>estimate</b> built from that ranking: higher-ranked teams are
+          assumed to sign higher-ranked juniors. Teams without a ranking use an
+          estimate from their conference. Both are marked "est." on screen,
+          with the team's ranking shown underneath. There is no
           public source for colleges' average
           GPA, so academic fit uses SAT/ACT. Treat fit scores as a starting
           point for building a list, not as a measurement. The <a href="#/data">data sources page</a>

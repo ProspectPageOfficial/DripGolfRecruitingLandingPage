@@ -17,6 +17,8 @@ import {
   homeOf,
   nearness,
   openingShare,
+  rosterRankFromTeamRank,
+  TEAM_RANK_ANCHORS,
   BANDS,
   rankSchools,
   pickHighlight,
@@ -582,7 +584,7 @@ export const fitCases = [
     },
   },
   {
-    name: "Luke at #10,557 is honestly all-Reach today, and the engine says so",
+    name: "Luke at #10,557 is Reach almost everywhere, Target only at the weakest-ranked D3 teams",
     run: (assert) => {
       // Under the OLD engine this outcome was the whole reason projection
       // existed -- a middle-schooler compared to current college roster
@@ -592,10 +594,22 @@ export const fitCases = [
       // hopeful. The right way to help him is to ship college rows whose
       // rosters actually recruited players ranked outside the top 1,000 as
       // HS seniors -- not to bolt a fabricated improvement rate on top.
+      //
+      // With each team's own national ranking, the weakest-ranked D3 rosters
+      // are estimated near #5,000, so a #10,557 golfer is about 2x behind them:
+      // a realistic Target. Nothing is Likely, and every Target is a D3 team in
+      // the bottom fifth of its division's rankings.
       const groups = groupByTier(rankSchools(luke, colleges));
       assert.equal(groups.likely.length, 0);
-      assert.equal(groups.target.length, 0);
-      assert.equal(groups.reach.length, colleges.filter((c) => fieldsTeam(c, "men")).length);
+      assert.ok(groups.target.length > 0 && groups.target.length < 60, `${groups.target.length} targets`);
+      for (const { school } of groups.target) {
+        assert.equal(school.division, "D3", `${school.name} is not D3`);
+        assert.ok(school.teamRank.rank / school.teamRank.of > 0.8, `${school.name} is not a bottom-fifth team`);
+      }
+      assert.equal(
+        groups.target.length + groups.reach.length,
+        colleges.filter((c) => fieldsTeam(c, "men")).length,
+      );
     },
   },
 
@@ -678,7 +692,7 @@ export const fitCases = [
     run: (assert) => {
       for (const c of colleges.filter((x) => x.handEntered)) {
         assert.equal(c.avgGPA ?? null, null, `${c.id} still has an invented GPA`);
-        assert.equal(c.rankSource, "conference-estimate", `${c.id} rank is not the labelled estimate`);
+        assert.ok(["conference-estimate", "team-ranking"].includes(c.rankSource), `${c.id} rank is not a labelled estimate`);
         assert.equal(c.nationalRank, undefined, `${c.id} still has an invented team rank`);
       }
       const ok = collegeById["oklahoma-st"];
@@ -733,16 +747,20 @@ export const fitCases = [
       assert.equal(nearness({ state: "GA", region: "Southeast" }, home), 1);
       assert.equal(nearness({ state: "WI", region: "Midwest" }, home), 0);
 
-      const golfer = { name: "Tie Test", nationalRank: 10557, hometown: "Charlotte, NC" };
-      const ranked = rankSchools(golfer, colleges);
-      const top = ranked[0];
-      const tied = ranked.filter((r) => r.fit.overall === top.fit.overall);
-      assert.ok(tied.length > 10, "this golfer has many tied schools");
-      // Within the top tie, every same-state school comes before any farther one.
-      const firstFar = tied.findIndex((r) => r.nearby < 2);
-      const lastNC = tied.map((r) => r.nearby).lastIndexOf(2);
-      if (firstFar >= 0 && lastNC >= 0) assert.ok(lastNC < firstFar, "an out-of-state school jumped a home-state one");
-      assert.equal(top.school.state, "NC");
+      // Four schools with identical scores: only closeness can order them.
+      const golfer = { name: "Tie Test", nationalRank: 1000, hometown: "Charlotte, NC" };
+      const school = (id, name, state, region) => ({
+        id, name, state, region, division: "D3", avgRosterSeniorJgsRank: 1000, programs: { men: true, women: true },
+      });
+      const ranked = rankSchools(golfer, [
+        school("a", "Aardvark College", "WI", "Midwest"),
+        school("b", "Banyan College", "GA", "Southeast"),
+        school("c", "Cedar College", "NC", "Southeast"),
+        school("d", "Dogwood College", "TX", "Southwest"),
+      ]);
+      assert.equal(new Set(ranked.map((r) => r.fit.overall)).size, 1, "all four tie");
+      assert.deepEqual(ranked.map((r) => r.school.id), ["c", "b", "a", "d"],
+        "home state, then home region, then by name");
     },
   },
   {
@@ -752,6 +770,32 @@ export const fitCases = [
       assert.equal(openingShare({ size: 8, leaving: 8 }), 1);
       assert.equal(openingShare({ size: 10, leaving: 3 }), 0.3);
       assert.equal(openingShare(null), 0);
+    },
+  },
+  {
+    name: "a team's national ranking sets its roster number: higher-ranked teams are tougher",
+    run: (assert) => {
+      assert.equal(rosterRankFromTeamRank("D1", 1, 311), TEAM_RANK_ANCHORS.D1.best);
+      assert.equal(rosterRankFromTeamRank("D1", 311, 311), TEAM_RANK_ANCHORS.D1.worst);
+      assert.ok(rosterRankFromTeamRank("D1", 50, 311) < rosterRankFromTeamRank("D1", 150, 311));
+      // Girls' teams land on the girls' (smaller) scale.
+      assert.ok(rosterRankFromTeamRank("D1", 50, 285, "girls") < rosterRankFromTeamRank("D1", 50, 285, "boys"));
+      assert.equal(rosterRankFromTeamRank("NAIA", 1, 10), null, "no anchors, no number");
+      assert.equal(rosterRankFromTeamRank("D1", 0, 311), null);
+    },
+  },
+  {
+    name: "schools in one conference no longer share one roster number",
+    run: (assert) => {
+      const sec = colleges.filter((c) => c.conference === "Southeastern" && c.programs?.men);
+      assert.ok(sec.length > 10);
+      assert.ok(new Set(sec.map((c) => c.avgRosterSeniorJgsRank)).size > 10, "SEC schools should differ");
+      const ranked = colleges.filter((c) => c.rankSource === "team-ranking");
+      assert.ok(ranked.length > 700, `only ${ranked.length} schools carry a team ranking`);
+      // Women's numbers come from the WOMEN'S rankings, not the men's.
+      const both = colleges.find((c) => c.teamRank && c.womenTeamRank && c.teamRank.rank !== c.womenTeamRank.rank);
+      assert.ok(both, "some school ranks differently for men and women");
+      assert.equal(both.womenRankSource, "team-ranking");
     },
   },
 ];

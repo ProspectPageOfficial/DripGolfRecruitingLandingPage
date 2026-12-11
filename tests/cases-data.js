@@ -336,7 +336,10 @@ export const dataCases = [
         // schools publish no SAT); a number that IS there must be in range.
         if (c.avgGPA != null) assert.ok(c.avgGPA > 0 && c.avgGPA <= 4.3, `bad GPA: ${c.id}`);
         if (c.avgSAT != null) assert.ok(c.avgSAT > 400 && c.avgSAT <= 1600, `bad SAT: ${c.id}`);
-        assert.equal(c.rankSource, "conference-estimate", `no rankSource: ${c.id}`);
+        assert.ok(["conference-estimate", "team-ranking"].includes(c.rankSource), `no rankSource: ${c.id}`);
+        if (c.rankSource === "team-ranking") {
+          assert.ok(c.teamRank.rank >= 1 && c.teamRank.rank <= c.teamRank.of, `bad team rank: ${c.id}`);
+        }
         if (c.programs) assert.ok(c.programs.men || c.programs.women, `${c.id} fields no golf team`);
       }
       // Nothing invented: there is no public source for a school's average GPA.

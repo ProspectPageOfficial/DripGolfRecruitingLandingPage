@@ -49,7 +49,13 @@ export const PROVENANCE = Object.freeze([
     group: "College database",
     status: "assumption",
     what: "Every average senior-year JGS rank of the current roster",
-    source: "Estimated from conference tier for every program and marked '(est.)' on screen. Women's teams are converted to the girls' rankings by pool size (JGS ranks 4,220 girls vs 12,080 boys, Oct 2026)",
+    source: "Estimated, and marked '(est.)' on screen. For about 95% of men's and 88% of women's teams it comes from the team's own place in the official NCAA team rankings (Scoreboard, powered by Clippd, final 2025-26), mapped within each division from about #40 (D1's top team) to #2,500 (D1's last), #300-3,000 in D2 and #400-5,000 in D3. Women's teams use the women's rankings, on the girls' scale (JGS ranks 4,220 girls vs 12,080 boys, Oct 2026). Unranked teams fall back to an estimate from their conference",
+  },
+  {
+    group: "College database",
+    status: "real",
+    what: "Each team's national ranking (men's and women's, D1-D3)",
+    source: "NCAA team rankings by Scoreboard, powered by Clippd (scoreboard.clippd.com), final 2025-26 rankings updated Jun 8, 2026",
   },
   {
     group: "College database",

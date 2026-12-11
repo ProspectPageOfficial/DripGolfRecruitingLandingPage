@@ -1,0 +1,230 @@
+1|Emory University
+2|Carnegie Mellon University
+3|New York University
+4|Williams College
+5|Pomona-Pitzer
+6|Amherst College
+7|Washington University in St. Louis
+8|Claremont-Mudd-Scripps Colleges
+9|Washington and Lee University
+10|Middlebury College
+11|Randolph-Macon College
+12|University of Redlands
+13|Wesleyan University
+14|Hamilton College
+15|Wellesley College
+16|Carleton College
+17|University of Mary Hardin-Baylor
+18|Bowdoin College
+19|Trinity University (Texas)
+20|Illinois Wesleyan University
+21|Grinnell College
+22|University of the South
+23|Denison University
+24|Babson College
+25|University of California, Santa Cruz
+26|Huntingdon College
+27|George Fox University
+28|University of Wisconsin-Stout
+29|California Lutheran University
+30|Christopher Newport University
+31|Piedmont University
+32|DePauw University
+33|Macalester College
+34|St. Catherine University
+35|Occidental College
+36|Oglethorpe University
+37|University of Dubuque
+38|University of Lynchburg
+39|Aurora University
+40|LeTourneau University
+41|Methodist University
+42|Southern Virginia University
+43|Marymount University - Virginia
+44|Whitworth University
+45|Saint Mary's College Indiana
+46|Hardin-Simmons University
+47|College of Saint Benedict
+48|Gustavus Adolphus College
+49|Southwestern University (Texas)
+50|Lewis & Clark College
+51|East Texas Baptist University
+52|University of Northwestern - St. Paul
+53|Batten University
+54|Pacific University Oregon
+55|Centre College
+56|Chapman University
+57|Trine University
+58|Ithaca College
+59|Catholic University of America
+60|Trinity College
+61|University of St. Thomas - Texas
+62|York College of Pennsylvania
+63|University of Wisconsin-Whitewater
+64|Kalamazoo College
+65|University of Wisconsin-La Crosse
+66|Hope College
+67|Bates College
+68|Bethel University (MN)
+69|Carthage College
+70|University of Wisconsin-Eau Claire
+71|Albion College
+72|Rhodes College
+73|Kenyon College
+74|Lake Forest College
+75|Wittenberg University
+76|Ohio Northern University
+77|Adrian College
+78|Schreiner University
+79|Calvin University
+80|Augustana College
+81|Susquehanna University
+82|University of Wisconsin-Stevens Point
+83|University of La Verne
+84|North Central College
+85|Otterbein University
+86|Wartburg College
+87|University of Wisconsin-Oshkosh
+88|University of Wisconsin-River Falls
+89|St. Olaf College
+90|Washington and Jefferson College
+91|Drew University
+92|McMurry University
+93|Gettysburg College
+94|Pfeiffer University
+95|St. Norbert College
+96|Union College
+97|University of Mount Union
+98|Mississippi University for Women
+99|Heidelberg University
+100|Coe College
+101|Averett University
+102|Millikin University
+103|Marian University (WI)
+104|John Carroll University
+105|University of Puget Sound
+106|Westminster College Pennsylvania
+107|Maryville College (Tennessee)
+108|Concordia University Texas
+109|University of Wisconsin-Platteville
+110|SUNY Cortland
+111|Simpson College
+112|Milwaukee School of Engineering
+113|Transylvania University
+114|Centenary College
+115|Mount St. Joseph University
+116|Shenandoah University
+117|University of Wisconsin-Superior
+118|Suffolk University
+119|Stevenson University
+120|Bridgewater College
+121|Crown College
+122|Berry College
+123|Baldwin Wallace University
+124|Alma College
+125|Buena Vista University
+126|Concordia College, Moorhead
+127|Salisbury University
+128|Loras College
+129|Central College
+130|Elmhurst University
+131|Texas Lutheran University
+132|Carroll University
+133|University of Hartford
+134|St. Lawrence University
+135|Anderson University (IN)
+136|Grove City College
+137|The College of Wooster
+138|Linfield University
+139|Illinois College
+140|Luther College
+141|Hendrix College
+142|Capital University
+143|St. John Fisher University
+144|Bluffton University
+145|Hanover College
+146|Muskingum University
+147|Ohio Wesleyan University
+148|Nebraska Wesleyan University
+149|The University of Olivet
+150|Marietta College
+151|University of Dallas
+152|Husson University
+153|Wheaton College
+154|Allegheny College
+155|Vassar College
+156|Earlham College
+157|Edgewood University
+158|Saint Vincent College
+159|Concordia University Wisconsin
+160|University of Scranton
+161|Hood College
+162|The College of St. Scholastica
+163|Juniata College
+164|Kean University
+165|Benedictine University
+166|Nazareth University
+167|Moravian University
+168|Roanoke College
+169|Wilkes University
+170|McDaniel College
+171|Albright College
+172|Goucher College
+173|Gordon College
+174|Martin Luther College
+175|Thiel College
+176|Monmouth College
+177|Misericordia University
+N/A|Fairleigh Dickinson, Florham
+N/A|Arcadia University
+N/A|Utica University
+N/A|Geneva College
+N/A|State University of NY at Cobleskill
+N/A|University of Minnesota, Morris
+N/A|Eureka College
+N/A|Rhode Island College
+N/A|Waynesburg University
+N/A|Keene State College
+N/A|Ursinus College
+N/A|Muhlenberg College
+N/A|Wisconsin Lutheran College
+N/A|Mount Aloysius College
+N/A|Blackburn College
+N/A|Whitman College
+N/A|Eastern University
+N/A|King's College (PA)
+N/A|Alverno College
+N/A|Marywood University
+N/A|Bethany Lutheran College
+N/A|Carlow University
+N/A|Stockton University
+N/A|William Smith College
+N/A|Rose-Hulman Institute of Technology
+N/A|Alvernia University
+N/A|Westfield State University
+N/A|Worcester State University
+N/A|Keuka College
+N/A|Elizabethtown College
+N/A|Franklin & Marshall College
+N/A|Nichols College
+N/A|Lebanon Valley College
+N/A|Meredith College
+N/A|Pacific Lutheran University
+N/A|Westminster College Missouri
+N/A|Dickinson College
+N/A|Sweet Briar College
+N/A|Franciscan Univ. of Steubenville
+N/A|North Central University
+N/A|Lyon College
+N/A|Augsburg University
+N/A|State University of NY at Geneseo
+N/A|University of Southern Maine
+N/A|University of New England
+N/A|Penn State Altoona
+N/A|LaGrange College
+N/A|Saint Joseph's College (ME)
+N/A|Western Connecticut State
+N/A|Albertus Magnus College
+N/A|Roger Williams University
+N/A|Eastern Connecticut State
+N/A|Greenville University

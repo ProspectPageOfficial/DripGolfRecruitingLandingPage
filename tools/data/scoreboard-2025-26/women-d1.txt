@@ -1,0 +1,286 @@
+1|Stanford University
+2|University of Southern California
+3|University of Texas
+4|University of Florida
+5|University of Arkansas, Fayetteville
+6|Texas A&M University
+7|Auburn University
+8|Wake Forest University
+9|Duke University
+10|Pepperdine University
+11|University of Oregon
+12|University of North Carolina
+13|Oklahoma State University
+14|Iowa State University
+15|Vanderbilt University
+16|University of California, Los Angeles
+17|Eastern Michigan University
+18|Southern Methodist University
+19|Arizona State University
+20|University of Central Florida
+21|University of Tennessee
+22|Mississippi State University
+23|University of Mississippi
+24|Florida State University
+25|University of South Carolina
+26|Baylor University
+27|University of Houston
+28|The Ohio State University
+29|University of Oklahoma
+30|University of Missouri, Columbia
+31|Northwestern University
+32|Kent State University
+33|Louisiana State University
+34|University of Virginia
+35|University of Kentucky
+36|University of Arizona
+37|Virginia Tech
+38|Michigan State University
+39|University of Kansas
+40|Kansas State University
+41|North Carolina State University
+42|Texas Christian University
+43|Purdue University
+44|Indiana University, Bloomington
+45|Clemson University
+46|California State University, Fullerton
+47|Oregon State University
+48|Texas Tech University
+49|University of Illinois
+50|University of Tulsa
+51|University of California, Berkeley
+52|San Jose State University
+53|University of Colorado
+54|Texas State University
+55|College of Charleston (SC)
+56|Univ. of North Carolina Wilmington
+57|University of Georgia
+58|University of Alabama
+59|University of Michigan
+60|Boston College
+61|Pennsylvania State University
+62|University of Louisiana Monroe
+63|University of South Florida
+64|High Point University
+65|University of Nevada, Las Vegas
+66|University of North Texas
+67|University of California, Davis
+68|Florida Gulf Coast University
+69|Xavier University
+70|University of Miami (Florida)
+71|University of Maryland
+72|Furman University
+73|Princeton University
+74|University of Minnesota
+75|University of Louisville
+76|Brigham Young University
+77|University of North Florida
+78|University of Nebraska-Lincoln
+79|Santa Clara University
+80|California State University, Sacramento
+81|Rutgers University-New Brunswick
+82|East Carolina University
+83|Northern Arizona University
+84|University of Iowa
+85|University of Texas at San Antonio
+86|Univ. of North Carolina at Charlotte
+87|University of California, Irvine
+88|Columbia University
+89|University of Notre Dame
+90|University of South Alabama
+91|University of Washington
+92|California Polytechnic State University
+93|Stetson University
+94|University of Wisconsin-Madison
+95|Boise State University
+96|University of Cincinnati
+97|Abilene Christian University
+98|San Diego State University
+99|California State University, Long Beach
+100|Dartmouth College
+101|University of Tennessee Chattanooga
+102|New Mexico State University
+103|University of Delaware
+104|Augusta University
+105|Western Kentucky University
+106|Washington State University
+107|Montana State University-Bozeman
+108|Mercer University
+109|Coastal Carolina University
+110|University of Southern Mississippi
+111|Grand Canyon University
+112|Harvard University
+113|University of Denver
+114|Appalachian State University
+115|Florida Atlantic University
+116|California State University, Northridge
+117|Colorado State University
+118|University of North Carolina Asheville
+119|University of North Carolina at Greensboro
+120|Tulane University
+121|Middle Tennessee State University
+122|University of Pennsylvania
+123|University of Northern Colorado
+124|Lipscomb University
+125|Florida International University
+126|University of San Francisco
+127|University of Central Arkansas
+128|Gonzaga University
+129|Sam Houston
+130|University of Wyoming
+131|Georgia State University
+132|Seattle University
+133|University of New Mexico
+134|James Madison University
+135|University of Nevada
+136|Old Dominion University
+137|Kennesaw State University
+138|Houston Christian University
+139|University of Richmond
+140|Ball State University
+141|Georgia Southern University
+142|North Dakota State University
+143|Oral Roberts University
+144|Campbell University
+145|Jacksonville State University
+146|Elon University
+147|Bowling Green State
+148|Tarleton State University
+149|Longwood University
+150|California State University, Fresno
+151|University of Hawaii at Manoa
+152|Weber State University
+153|Yale University
+154|South Dakota State University
+155|Samford University
+156|Bradley University
+157|University of West Georgia
+158|California Baptist University
+159|Missouri State University
+160|Wichita State University
+161|University of Memphis
+162|University of Texas at El Paso
+163|Arkansas State University
+164|University of Texas at Arlington
+165|Morehead State University
+166|East Tennessee State University
+167|University of California, Riverside
+168|U.S. Naval Academy
+169|Georgetown University
+170|Wofford College
+171|Youngstown State University
+172|University of South Dakota
+173|University of Arkansas at Little Rock
+174|Charleston Southern University
+175|Radford University
+176|California State University, Bakersfield
+177|Northern Illinois University
+178|Troy University
+179|University of St. Thomas - Minnesota
+180|Bucknell University
+181|University of Akron
+182|Quinnipiac University
+183|Butler University
+184|St. John's University (New York)
+185|University of Nebraska at Omaha
+186|Howard University
+187|Eastern Kentucky University
+188|Austin Peay State University
+189|Tennessee Technological University
+190|Utah Tech University
+191|University at Albany
+192|University of Texas Rio Grande Valley
+193|Murray State University
+194|Western Michigan University
+195|Utah Valley University
+196|Drake University
+197|Belmont University
+198|University of North Alabama
+199|University of Idaho
+200|Winthrop University
+201|Texas A&M University-Corpus Christi
+202|Portland State University
+203|Western Carolina University
+204|Creighton University
+205|Illinois State University
+206|Oakland University
+207|Central Michigan University
+208|Marshall University
+209|Fairleigh Dickinson University
+210|Ohio University
+211|Lehigh University
+212|University of the Incarnate Word
+213|Seton Hall University
+214|University of Alabama at Birmingham
+215|North Carolina A&T University
+216|University of Toledo
+217|Fairfield University
+218|Sacred Heart University
+219|Boston University
+220|Loyola University Chicago
+221|Jacksonville University
+222|Idaho State University
+223|Lamar University
+224|University of Dayton
+225|Eastern Washington University
+226|East Texas A&M University
+227|Gardner-Webb University
+228|University of Evansville
+229|Indiana State University
+230|Towson University
+231|William & Mary
+232|University of North Dakota
+233|North Carolina Central University
+234|Purdue University, Fort Wayne
+235|Southern Illinois University at Carbondale
+236|Presbyterian College
+237|University of Montana
+238|University of Wisconsin-Green Bay
+239|Duquesne University
+240|Northern Kentucky University
+241|University of Illinois Chicago
+242|Monmouth University
+243|Merrimack College
+244|Prairie View A&M University
+245|Texas Southern University
+246|Bellarmine University
+247|Alabama State University
+248|IU Indianapolis
+249|Lindenwood University
+250|University of Northern Iowa
+251|Long Island University
+252|Southern Utah University
+253|Mount St. Mary's University
+254|Manhattan University
+255|Chicago State University
+256|Bryant University
+257|University of South Carolina Upstate
+258|University of Detroit Mercy
+259|Saint Francis University
+260|Southern University
+261|Siena University
+262|University of Southern Indiana
+263|College of the Holy Cross
+264|University of New Haven
+265|Stonehill College
+266|Jackson State University
+267|Queens University of Charlotte
+268|University of Maryland Eastern Shore
+269|Eastern Illinois University
+270|Mercyhurst University
+271|Hofstra University
+272|Stephen F. Austin State University
+273|Wagner College
+274|Tennessee State University
+275|Le Moyne College
+276|Providence College
+277|Valparaiso University
+278|The Citadel
+279|Bethune-Cookman University
+280|Delaware State University
+281|Niagara University
+282|Iona University
+283|Saint Joseph's University
+284|LaSalle University
+285|Western Illinois University
+N/A|University of Arkansas at Pine Bluff

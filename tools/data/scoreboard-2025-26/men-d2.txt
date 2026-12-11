@@ -1,0 +1,203 @@
+1|Florida Southern College
+2|University of West Florida
+3|Lee University
+4|Wingate University
+5|Grand Valley State University
+6|Georgia Southwestern State University
+7|University of Central Oklahoma
+8|Columbus State University
+9|Catawba College
+10|St. Mary's University Texas
+11|Nova Southeastern University
+12|Lincoln Memorial University
+13|University of South Carolina Aiken
+14|Saint Leo University
+15|Barry University
+16|Colorado State University Pueblo
+17|University of South Carolina Beaufort
+18|West Texas A&M University
+19|University of North Georgia
+20|Colorado Mesa University
+21|Colorado Christian University
+22|Western Washington University
+23|Dallas Baptist University
+24|California State U, Chico
+25|Harding University
+26|Cal State San Bernardino
+27|Rollins College
+28|University of Missouri - St. Louis
+29|University of Hawaii at Hilo
+30|University of Texas Permian Basin
+31|University of Central Missouri
+32|California State U, East Bay
+33|Flagler College
+34|University of Findlay
+35|Lynn University
+36|Winona State University
+37|Palm Beach Atlantic University
+38|Cameron University
+39|Lander University
+40|Missouri University of Science and Tech.
+41|University of Texas at Tyler
+42|Washburn University
+43|Midwestern State University
+44|Emmanuel University (Georgia)
+45|Simon Fraser University
+46|Wayne State University
+47|California State U, Monterey Bay
+48|University of Tampa
+49|Colorado School of Mines
+50|Lenoir-Rhyne University
+51|Eckerd College
+52|Anderson University (SC)
+53|Erskine College
+54|Valdosta State University
+55|Cal State San Marcos
+56|Arkansas Tech University
+57|Ferris State University
+58|Tiffin University
+59|Union University
+60|Carson-Newman University
+61|Barton College
+62|Hillsdale College
+63|Embry-Riddle Aeronautical University (FL)
+64|Davenport University
+65|University of Texas at Dallas
+66|Adelphi University
+67|Rockhurst University
+68|Gannon University
+69|Belmont Abbey College
+70|Lubbock Christian University
+71|Southern Arkansas University
+72|Drury University
+73|Ashland University
+74|Westminster University
+75|University of Arkansas - Fort Smith
+76|Trevecca Nazarene University
+77|Oklahoma Christian University
+78|Southwestern Oklahoma State
+79|Missouri Western State University
+80|Pittsburg State University
+81|Coker University
+82|Fort Lewis College
+83|Henderson State University
+84|Northwestern Oklahoma State
+85|University of Mount Olive
+86|Georgia College & State University
+87|West Chester University
+88|Delta State University
+89|Northeastern State University
+90|Missouri Southern State University
+91|University of Pittsburgh, Johnstown
+92|Vanguard University
+93|Mississippi Christian University
+94|University of Wisconsin - Parkside
+95|Tusculum University
+96|Newman University
+97|Menlo College
+98|Bluefield State University
+99|Miles College
+100|University of Minnesota, Crookston
+101|Dominican University of California
+102|California State U, Stanislaus
+103|Ohio Dominican University
+104|Shorter University
+105|Concordia University St. Paul
+106|California State U, Dominguez Hills
+107|University of Montevallo
+108|Bemidji State University
+109|University of Indianapolis
+110|Indiana University of Pennsylvania
+111|Hawaii Pacific University
+112|Newberry College
+113|Fort Hays State University
+114|PennWest University - California
+115|University of Charleston West Virginia
+116|Jessup University
+117|Winston-Salem State University
+118|Saint Martin's University
+119|King University
+120|Northwest Nazarene University
+121|Glenville State University
+122|University of Illinois Springfield
+123|Augustana University
+124|Southern Wesleyan University
+125|Chowan University
+126|Westmont College
+127|Lewis University
+128|Young Harris College
+129|Western New Mexico University
+130|Rogers State University
+131|McKendree University
+132|Wilmington University Delaware
+133|Montana State University Billings
+134|Northwood University
+135|Minnesota State University Mankato
+136|Saginaw Valley State University
+137|North Greenville University
+138|University of Sioux Falls
+139|Quincy University
+140|St. Thomas Aquinas College
+141|Fayetteville State University
+142|Cedarville University
+143|Wheeling University
+144|Maryville University of Saint Louis
+145|Texas A&M International
+146|West Liberty University
+147|Post University
+148|University of Arkansas at Monticello
+149|Assumption University
+150|Bentley University
+151|Fairmont State University
+152|Southern New Hampshire University
+153|Shepherd University
+154|East Central University
+155|Kentucky State University
+156|Spring Hill College
+157|Kentucky Wesleyan College
+158|South Dakota School of Mines & Tech
+159|Davis & Elkins College
+160|Upper Iowa University
+161|Christian Brothers University
+162|Southeastern Oklahoma State University
+163|Malone University
+164|Millersville University of Pennsylvania
+165|Southern Nazarene University
+166|University of Mary
+167|Roosevelt University
+168|Chaminade University
+169|Walsh University
+170|Purdue University Northwest
+171|The University of Virginia's College at Wise
+172|Felician University
+173|Morehouse College
+174|Virginia State University
+175|Northern Michigan University
+176|Livingstone College
+177|Goldey-Beacom College
+178|Ferrum College
+179|Minot State University
+180|Virginia Union University
+181|Thomas Jefferson University
+182|Point Park University
+183|Saint Anselm College
+184|Franklin Pierce University
+185|Bloomsburg University
+186|William Jewell College
+187|American International College
+188|Lincoln University Missouri
+189|Dominican University New York
+190|Thomas More University
+191|University of Jamestown
+192|Pennsylvania Western U - Clarion
+193|Concord University
+194|West Virginia Wesleyan College
+195|Mars Hill University
+196|Savannah State University
+197|West Virginia State University
+198|Chestnut Hill College
+199|Johnson C. Smith University
+200|Central State University
+201|Bowie State University
+202|Elizabeth City State University
+203|LeMoyne-Owen College

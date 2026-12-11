@@ -53,6 +53,8 @@ import { HEAD_COACHES, COACHES_VERIFIED } from "./coaches.js";
 import { NCAA_COACHES, COACHES_SCRAPED } from "./coaches-ncaa.js";
 import { NCAA_ROSTERS, ROSTER_SEASON } from "./rosters-ncaa.js";
 import { NCAA_GOLF_PROGRAMS } from "./colleges-ncaa.js";
+import { TEAM_RANKINGS } from "./team-rankings.js";
+import { rosterRankFromTeamRank } from "../lib/fit.js";
 
 export const DIVISIONS = ["D1", "D2", "D3", "NAIA"];
 export const REGIONS = ["West", "Southwest", "Midwest", "Southeast", "Northeast"];
@@ -147,11 +149,39 @@ export const colleges = [
   ...NCAA_GOLF_PROGRAMS.filter((p) => !handIds.has(p.ncaaId)),
 ].map((row) => ({
   ...row,
+  ...fromTeamRankings(row),
   headCoaches: coachesFor(row),
   // Class-year counts from the team's roster page, for rosterOutlook().
   rosters: NCAA_ROSTERS[row.ncaaId ?? NCAA_ID[row.id]] ?? null,
   rosterSeason: ROSTER_SEASON,
 }));
+
+/**
+ * Roster strength from the team's own place in the official NCAA rankings
+ * (data/team-rankings.js), replacing the conference-wide estimate wherever a
+ * team is ranked. Men's teams set avgRosterSeniorJgsRank; women's teams get
+ * their own number on the girls' scale (womenRosterRank) from the WOMEN'S
+ * rankings, instead of a conversion of the men's. Unranked teams keep the
+ * conference estimate.
+ */
+function fromTeamRankings(row) {
+  const t = TEAM_RANKINGS[row.ncaaId ?? NCAA_ID[row.id]];
+  if (!t) return {};
+  const out = {};
+  if (t.men) {
+    const [rank, of, div] = t.men;
+    out.avgRosterSeniorJgsRank = rosterRankFromTeamRank(div, rank, of, "boys");
+    out.rankSource = "team-ranking";
+    out.teamRank = { rank, of, division: div };
+  }
+  if (t.women) {
+    const [rank, of, div] = t.women;
+    out.womenRosterRank = rosterRankFromTeamRank(div, rank, of, "girls");
+    out.womenRankSource = "team-ranking";
+    out.womenTeamRank = { rank, of, division: div };
+  }
+  return out;
+}
 
 /**
  * Head coaches for one row, per team: the hand-verified entry in coaches.js
