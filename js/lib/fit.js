@@ -85,20 +85,36 @@ export const BANDS = Object.freeze({
 export const JGS_POOL = Object.freeze({ boys: 12080, girls: 4220, asOf: "2026-10-26" });
 
 /**
+ * How a women's team's roster number on the girls' list relates to the same
+ * team strength on the boys' list. Converting by pool size (above, ~0.35)
+ * assumed a girl ranked #350 is as strong a recruit as a boy ranked #1,000.
+ * Real commitments say otherwise: on 2024 AJGA commitment lists, women's D1
+ * programs signed girls ranked about as far down the girls' list as men's
+ * programs signed boys on the boys' list (tools/check-fit-commitments.mjs).
+ * So the same number applies to both. Re-check when the data is refreshed.
+ */
+export const GIRLS_ROSTER_FACTOR = 1;
+
+/**
  * Roster strength from a team's place in the official NCAA team rankings
  * (data/team-rankings.js), on the boys' JGS scale.
  *
- * A MODELLING CHOICE, not a measurement: the ranking is real, the conversion
- * is ours. Within each division the best-ranked team maps to `best` and the
- * last-ranked to `worst`, on a log scale, so every step down the list makes
- * the roster number the same percentage weaker. The anchors were picked so a
- * division's average lands near the old conference-tier estimates
- * (tools/gen-colleges.mjs): D1 power conferences ~#120, D2 ~#700-1,400,
- * D3 ~#1,100-2,600. What changed is that schools in one conference no longer
- * all share one number.
+ * A MODELLING CHOICE, checked against real outcomes where we can: the ranking
+ * is real, the conversion is ours. Within each division the best-ranked team
+ * maps to `best` and the last-ranked to `worst`, on a log scale, so every step
+ * down the list makes the roster number the same percentage weaker.
+ *
+ * D1 is CALIBRATED against 123 real 2024 commitments (AJGA commitment lists;
+ * tools/check-fit-commitments.mjs): committed players' JGS ranks run from
+ * about #100 at the top-ranked teams to ~#430 mid-list, so `best` is 100
+ * (was 40, which put almost half of real commitments in Reach). `worst` stays
+ * at 2,500: the AJGA lists show ranks only inside the top ~1,000, so they say
+ * little about the weakest teams.
+ * D2 and D3 are NOT calibrated (only 4 commitments in the sample) and still
+ * use anchors chosen to match the old conference estimates.
  */
 export const TEAM_RANK_ANCHORS = Object.freeze({
-  D1: { best: 40, worst: 2500 },
+  D1: { best: 100, worst: 2500 },
   D2: { best: 300, worst: 3000 },
   D3: { best: 400, worst: 5000 },
 });
@@ -115,7 +131,7 @@ export function rosterRankFromTeamRank(division, rank, ofRanked, scale = "boys")
   if (!a || !(rank >= 1) || !(ofRanked >= 1)) return null;
   const p = ofRanked > 1 ? Math.min(1, (rank - 1) / (ofRanked - 1)) : 0;
   const boys = a.best * (a.worst / a.best) ** p;
-  const r = scale === "girls" ? (boys * JGS_POOL.girls) / JGS_POOL.boys : boys;
+  const r = scale === "girls" ? boys * GIRLS_ROSTER_FACTOR : boys;
   return Math.max(1, Math.round(r));
 }
 
@@ -128,7 +144,7 @@ export function rosterRankFromTeamRank(division, rank, ofRanked, scale = "boys")
 export function rosterRankFor(school, team = "men") {
   if (team !== "women") return school.avgRosterSeniorJgsRank;
   if (Number.isFinite(school.womenRosterRank)) return school.womenRosterRank;
-  return Math.max(1, Math.round((school.avgRosterSeniorJgsRank * JGS_POOL.girls) / JGS_POOL.boys));
+  return Math.max(1, Math.round(school.avgRosterSeniorJgsRank * GIRLS_ROSTER_FACTOR));
 }
 
 /** A school as a golfer on `team` sees it: the roster number on their scale. */

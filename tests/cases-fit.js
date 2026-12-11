@@ -42,6 +42,7 @@ import {
   ACADEMIC_GATE,
   rosterRankFor,
   JGS_POOL,
+  GIRLS_ROSTER_FACTOR,
   rosterOutlook,
 } from "../js/lib/fit.js";
 import {
@@ -50,6 +51,7 @@ import {
   rollingScoringAvg,
 } from "../js/lib/trend.js";
 import { colleges, collegeById } from "../js/data/colleges.js";
+import { checkCommitments } from "../tools/check-fit-commitments.mjs";
 import { buildGolfer } from "../js/data/golfer.js";
 
 const elite = { scoringAvg: 69.5, nationalRank: 8, gpa: 3.97, sat: 1540 };
@@ -669,20 +671,20 @@ export const fitCases = [
     },
   },
   {
-    name: "girls are compared with a girls'-scale roster number, boys with the boys' one",
+    name: "girls are compared on the girls' list, with the factor real commitments support",
     run: (assert) => {
       const school = { id: "x", division: "D1", avgRosterSeniorJgsRank: 1208, programs: { men: true, women: true } };
       assert.equal(rosterRankFor(school, "men"), 1208);
-      assert.equal(rosterRankFor(school, "women"), Math.round(1208 * JGS_POOL.girls / JGS_POOL.boys));
+      assert.equal(rosterRankFor(school, "women"), Math.round(1208 * GIRLS_ROSTER_FACTOR));
       assert.equal(rosterRankFor({ ...school, womenRosterRank: 90 }, "women"), 90, "a measured number wins");
-      // The same girl's rank (#422 of 4,220 = top 10%) should look like a
-      // top-10% boy (#1,208 of 12,080) to the engine, not like a much
-      // stronger player than she is.
+      // 2024 commitment lists: women's programs sign girls about as far down
+      // the girls' list as men's programs sign boys on the boys' list, so the
+      // same rank on each list scores the same.
       const girl = { nationalRank: 422, gender: "women" };
-      const boy = { nationalRank: 1208, gender: "men" };
+      const boy = { nationalRank: Math.round(422 / GIRLS_ROSTER_FACTOR), gender: "men" };
       const g = rankSchools(girl, [school])[0];
       const b = rankSchools(boy, [school])[0];
-      assert.equal(g.fit.athletic, b.fit.athletic, "same percentile, same athletic fit");
+      assert.equal(g.fit.athletic, b.fit.athletic, "same standing, same athletic fit");
       assert.equal(g.school.rankScale, "girls");
       assert.match(g.fit.components.find((c) => c.key === "rank")?.detail ?? JSON.stringify(g.fit), /girls' rankings/);
     },
@@ -778,8 +780,9 @@ export const fitCases = [
       assert.equal(rosterRankFromTeamRank("D1", 1, 311), TEAM_RANK_ANCHORS.D1.best);
       assert.equal(rosterRankFromTeamRank("D1", 311, 311), TEAM_RANK_ANCHORS.D1.worst);
       assert.ok(rosterRankFromTeamRank("D1", 50, 311) < rosterRankFromTeamRank("D1", 150, 311));
-      // Girls' teams land on the girls' (smaller) scale.
-      assert.ok(rosterRankFromTeamRank("D1", 50, 285, "girls") < rosterRankFromTeamRank("D1", 50, 285, "boys"));
+      // Girls' teams use the calibrated girls' factor.
+      assert.equal(rosterRankFromTeamRank("D1", 50, 285, "girls"),
+        Math.round(rosterRankFromTeamRank("D1", 50, 285, "boys") * GIRLS_ROSTER_FACTOR));
       assert.equal(rosterRankFromTeamRank("NAIA", 1, 10), null, "no anchors, no number");
       assert.equal(rosterRankFromTeamRank("D1", 0, 311), null);
     },
@@ -796,6 +799,20 @@ export const fitCases = [
       const both = colleges.find((c) => c.teamRank && c.womenTeamRank && c.teamRank.rank !== c.womenTeamRank.rank);
       assert.ok(both, "some school ranks differently for men and women");
       assert.equal(both.womenRankSource, "team-ranking");
+    },
+  },
+  {
+    name: "real college commitments mostly land in Target or Likely for the college chosen",
+    run: (assert) => {
+      // 2024 AJGA commitment lists (tools/data/ajga-commitments-2024). These
+      // players DID commit to these colleges, so a sound model rates most of
+      // them reachable. Before calibration 46% came out Reach.
+      const { results, tiers } = checkCommitments();
+      assert.ok(results.length >= 100, `only ${results.length} commitments scored`);
+      const reachable = (tiers.likely + tiers.target) / results.length;
+      assert.ok(reachable >= 0.8, `only ${Math.round(reachable * 100)}% of real commitments are Target or Likely`);
+      // ...but not everything is a sure thing: some players do sign at stretch schools.
+      assert.ok(tiers.likely / results.length < 0.9, "the model has gone soft: nearly every commitment is Likely");
     },
   },
 ];

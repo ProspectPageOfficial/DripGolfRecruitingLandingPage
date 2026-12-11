@@ -1,0 +1,128 @@
+# AJGA tournament commitment lists, 2024 season (ajga.org/tag/player-commit-list).
+# name|class|college (as listed)|JGS rank on the list's date|team (from the event leaderboard)|list date
+# Only rows with a JGS rank and a known boys/girls division. One row per player and college.
+Kihei Akina|2025|Verbal: Brigham Young University (BYU)|14|men|08/30/2024
+Jake Albert|2025|Verbal: Auburn University|38|men|08/30/2024
+Jaxon Bandelier|2025|Verbal: Oklahoma State University|105|men|08/30/2024
+Carson Bertagnole|2025|Verbal: University of North Carolina Chapel Hill|31|men|08/30/2024
+Jackson Byrd|2025|Verbal: Clemson University|16|men|08/30/2024
+Hamilton Coleman|2026|Verbal: University of Georgia|42|men|08/30/2024
+John Daniel Culbreth|2025|Verbal: University of Georgia|17|men|08/30/2024
+Trevor Gutschewski|2025|Verbal: University of Florida|59|men|08/30/2024
+Brooks Harper|2026|Verbal: University of Texas at Austin|66|men|08/30/2024
+Talan Harrison|2025|Verbal: University of South Carolina|48|men|08/30/2024
+Will Hartman|2025|Verbal: Vanderbilt University|19|men|08/30/2024
+Andrew Hinson|2025|Verbal: University of Alabama|83|men|08/30/2024
+James Holtsclaw|2025|Verbal: University of Louisiana at Lafayette|185|men|08/30/2024
+Joshua Hong|2025|Verbal: University of Texas at San Antonio|458|men|08/30/2024
+Joshua Kim|2025|Verbal: University of California, Los Angeles|45|men|08/30/2024
+Logan Kim|2024|Stanford University|76|men|08/30/2024
+Michael Lee|2024|Verbal: University of Virginia|68|men|08/30/2024
+Bowen Mauss|2025|Verbal: Arizona State University|35|men|08/30/2024
+Finn Meister|2025|Verbal: University of Mississippi|218|men|08/30/2024
+Nathan Miller|2025|Verbal: Texas Christian University|52|men|08/30/2024
+Charles Nelson|2025|Verbal: Duke University|143|men|08/30/2024
+Shiv Parmar|2025|Verbal: Texas A&M University|63|men|08/30/2024
+Logan Reilly|2025|Verbal: Auburn University|23|men|08/30/2024
+Tyler Sanford|2025|Verbal: Baylor University|79|men|08/30/2024
+Parker Severs|2025|Verbal: University of Florida|86|men|08/30/2024
+Brooks Simmons|2025|Verbal: University of Texas at Austin|32|men|08/30/2024
+Luke Smith|2025|Verbal: University of Tennessee|137|men|08/30/2024
+Jon Ed Steed|2025|Verbal: Vanderbilt University|58|men|08/30/2024
+Cole Stockard|2025|Verbal: University of Kentucky|135|men|08/30/2024
+Kailer Stone|2026|Verbal: Pepperdine University|246|men|08/30/2024
+Adam Villanueva|2025|Verbal: University of Texas at Austin|29|men|08/30/2024
+Emree Cameron|2025|Verbal: University of Louisville|285|women|06/17/2024
+Kylie Chong|2024|University of Southern California|7|women|06/17/2024
+Emerson B. Dever|2025|Verbal: University of North Carolina Chapel Hill|239|women|08/19/2024
+Kaila Elsayegh|2025|Verbal: Stanford University|68|women|06/17/2024
+Kathryn Ha|2025|Verbal: University of Virginia|55|women|06/17/2024
+Katelyn Huber|2025|Verbal: University of Florida|54|women|06/17/2024
+Ryleigh Knaub|2025|Verbal: Louisiana State University|24|women|06/17/2024
+Brynn Kort|2025|Verbal: Texas A&M University|21|women|06/17/2024
+Thanana Kotchasanmanee|2025|Verbal: Princeton University|33|women|06/17/2024
+Emily Luo|2024|Columbia University|147|women|06/17/2024
+Kacey Ly|2025|Verbal: University of California, Los Angeles|63|women|06/17/2024
+Avery McCrery|2025|Verbal: Duke University|30|women|06/17/2024
+Keya Naik|2025|Verbal: Clemson University|116|women|06/17/2024
+Lydia Portlock|2025|Verbal: University of Texas at Austin|102|women|06/17/2024
+Grace Ridenour|2025|Verbal: University of North Carolina Chapel Hill|282|women|06/17/2024
+Elizabeth Rudisill|2025|Verbal: Vanderbilt University|34|women|06/17/2024
+Swetha Sathish|2025|Verbal: University of Arkansas, Fayetteville|91|women|06/17/2024
+Scarlett Schremmer|2025|Verbal: University of Texas at Austin|9|women|06/17/2024
+Anna Song|2025|Verbal: Stanford University|38|women|06/17/2024
+Camille Thai|2025|Verbal: Columbia University|139|women|06/17/2024
+Michelle Woo|2025|Verbal: University of California, Berkeley|73|women|06/17/2024
+Helen Yeung|2024|University of North Carolina Chapel Hill|29|women|06/17/2024
+Lucy Yuan|2024|Harvard University|61|women|06/17/2024
+Emile Chile|2025|Verbal: Northern Illinois University|625|women|08/30/2024
+Shawn Coultoff|2025|Verbal: Florida State University|204|men|08/30/2024
+Daniel Ferguson|2025|Verbal: Dallas Baptist University|677|men|08/30/2024
+Stalee Fields|2025|Verbal: Kansas State University|76|women|08/30/2024
+Benton Manly|2025|Verbal: Furman University|414|men|08/30/2024
+Grady Millar|2025|Verbal: University of Washington|637|men|08/30/2024
+Daniela Palmeros|2025|Verbal: University of South Alabama|169|women|08/30/2024
+Brody Sorrell|2025|Verbal: Ball State University|591|men|08/30/2024
+Bennett Warren|2025|Verbal: University of Iowa|156|men|08/30/2024
+Kaylee Yuan|2026|Verbal: Pepperdine University|335|women|08/30/2024
+Hadley Ashton|2025|Verbal: University of Wisconsin|167|women|08/26/2024
+Charlie Gillespie|2025|Verbal: University of San Diego|352|men|08/26/2024
+Brenna Higgins|2025|Verbal: University of Colorado|727|women|08/26/2024
+Austin Hofferkamp|2025|Verbal: Texas Christian University|167|men|08/26/2024
+Sarah Lim|2025|Verbal: Princeton University|240|women|08/26/2024
+Luke Ringkamp|2026|Pepperdine University|245|men|08/26/2024
+Beau Sahr|2025|Verbal: San Diego State University|296|men|08/26/2024
+Tucker Sweeney|2025|Verbal: Santa Clara University|383|men|08/26/2024
+Sam Udovich|2025|Verbal: Texas Christian University|252|men|08/26/2024
+Ashleigh Wilson|2025|Verbal: Montana State University|473|women|08/26/2024
+Yvette O'Brien|2025|Verbal: Texas Christian University|185|women|08/19/2024
+Michael Snyder|2025|Verbal: North Carolina State University|614|men|08/19/2024
+Charles Cauthen|2025|Verbal: University of Kentucky|124|men|08/19/2024
+Leah Edwards|2025|Verbal: Western Kentucky University|321|women|08/19/2024
+Mack Edwards|2025|Verbal: University of North Carolina Chapel Hill|113|men|08/19/2024
+Kent Karlstrom|2025|Verbal: Arizona State University|504|men|08/19/2024
+Brody McQueen|2026|Verbal: Georgia Institute of Technology|249|men|08/19/2024
+Luke Mueller|2025|Verbal: Michigan State University|331|men|08/19/2024
+Alisa Pressley|2025|Verbal: University of Alabama at Birmingham|624|women|08/19/2024
+Aidan Wilson|2026|Verbal: North Carolina State University|396|men|08/19/2024
+Rhianna Gooneratne|2025|Verbal: University of Delaware|284|women|08/04/2024
+Aliya Liberatore|2025|Verbal: University of Missouri|475|women|07/08/2024
+Claire Lu|2024|University of Pennsylvania|194|women|07/08/2024
+Michael Lugiano|2024|Liberty University|90|men|07/08/2024
+Amanda Phillips|2024|Verbal: Wesleyan University|484|women|07/08/2024
+Cael Ropietski|2024|Marshall University|288|men|07/08/2024
+Qingyu Zhang|2025|Verbal: Boston University|404|women|07/08/2024
+Andre Zhu|2025|Verbal: University of South Carolina|222|men|07/08/2024
+Colin Keith|2024|Dartmouth College|193|men|07/29/2024
+Jacinda Lee|2024|Colorado State University|587|women|07/29/2024
+Noah Moody|2024|North Idaho College|409|men|07/29/2024
+Ryan Takeshita|2025|Verbal: University of Washington|975|men|07/29/2024
+Yuanwen Tang|2025|Verbal: University of Washington|108|women|07/29/2024
+Lana Yamagata|2025|Verbal: University of Nevada, Las Vegas|583|women|07/29/2024
+David Fuhrer|2024|George Mason University|541|men|08/04/2024
+Mara King|2025|Verbal: Penn State University|398|women|08/04/2024
+Aiden Patel|2025|Verbal: Virginia Tech|316|men|08/04/2024
+Joshua Wang|2025|Verbal: University of California, Berkeley|287|men|08/04/2024
+Kinslea Jones|2025|Verbal: University of Kansas|355|women|08/06/2024
+Neil Kulkarni|2025|Verbal: Columbia University|549|men|08/06/2024
+Arnold He|2024|Claremont-Mudd-Scripps|304|men|07/08/2024
+Michelle Ho|2025|Verbal: University of California, Davis|292|women|07/08/2024
+Ethan Lien|2025|Verbal: University of California, Berkeley|257|men|07/08/2024
+Luna Lu|2025|Verbal: Princeton University|125|women|07/08/2024
+Michael Crocker|2024|University of Alabama|352|men|07/15/2024
+Hudson Lawson|2025|Verbal: Louisiana State University|97|men|07/15/2024
+Zhengqian Li|2025|Verbal: Southern Methodist University|311|men|07/15/2024
+Dylan Park|2025|Verbal: Winthrop University|595|men|07/15/2024
+Jackson Skinner|2025|Verbal: Mississippi State University|190|men|07/15/2024
+Antoine Jasmin|2024|Verbal: Oregon State University|757|men|06/17/2024
+Cailyn Rogers|2025|Verbal: University of Iowa|678|women|06/17/2024
+Connor Williams|2025|Verbal: Wofford College|819|men|06/17/2024
+Olivia Zamarripa|2024|Embry-Riddle Aeronautical University (AZ)|882|women|06/17/2024
+Bridget Chantharath|2025|Verbal: Columbia University|226|women|06/24/2024
+Netra Kumar|2025|Verbal: University of San Francisco|962|women|06/24/2024
+Lauren E. Lee|2025|Verbal: Northwestern University|198|women|06/24/2024
+Max Margolis|2025|Verbal: Santa Clara University|238|men|06/24/2024
+Kylie Phi|2024|Verbal: San Diego State University|372|women|06/24/2024
+Reid Piron|2025|Verbal: University of San Diego|303|men|06/24/2024
+Ryan Shepherd|2025|Verbal: Boise State University|636|men|06/24/2024
+Max Thomas|2024|Sacramento State University|818|men|06/24/2024
