@@ -84,8 +84,8 @@ const STEPS = [
     fields: [
       { name: "gender", label: "Team", type: "select", required: true,
         options: [["men", "Men's golf"], ["women", "Women's golf"]] },
-      { name: "nationalRank", label: "JGS national rank", type: "number", required: true,
-        placeholder: "10557", hint: "From your Junior Golf Scoreboard profile." },
+      { name: "nationalRank", label: "JGS national rank", type: "number",
+        placeholder: "10557", hint: "Optional. From your Junior Golf Scoreboard profile; add it later for College Best Fit." },
       { name: "scoringAvg", label: "Scoring average", type: "number", placeholder: "81.1" },
     ],
   },
