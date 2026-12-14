@@ -586,7 +586,7 @@ export const fitCases = [
     },
   },
   {
-    name: "Luke at #10,557 is Reach almost everywhere, Target only at the weakest-ranked D3 teams",
+    name: "Luke at #10,557 is Reach almost everywhere, Target only at the weakest-ranked D3 and NAIA teams",
     run: (assert) => {
       // Under the OLD engine this outcome was the whole reason projection
       // existed -- a middle-schooler compared to current college roster
@@ -599,13 +599,13 @@ export const fitCases = [
       //
       // With each team's own national ranking, the weakest-ranked D3 rosters
       // are estimated near #5,000, so a #10,557 golfer is about 2x behind them:
-      // a realistic Target. Nothing is Likely, and every Target is a D3 team in
-      // the bottom fifth of its division's rankings.
+      // a realistic Target. Nothing is Likely, and every Target is a D3 or NAIA
+      // team in the bottom fifth of its division's rankings.
       const groups = groupByTier(rankSchools(luke, colleges));
       assert.equal(groups.likely.length, 0);
       assert.ok(groups.target.length > 0 && groups.target.length < 60, `${groups.target.length} targets`);
       for (const { school } of groups.target) {
-        assert.equal(school.division, "D3", `${school.name} is not D3`);
+        assert.ok(["D3", "NAIA"].includes(school.division), `${school.name} is ${school.division}`);
         assert.ok(school.teamRank.rank / school.teamRank.of > 0.8, `${school.name} is not a bottom-fifth team`);
       }
       assert.equal(
@@ -783,7 +783,8 @@ export const fitCases = [
       // Girls' teams use the calibrated girls' factor.
       assert.equal(rosterRankFromTeamRank("D1", 50, 285, "girls"),
         Math.round(rosterRankFromTeamRank("D1", 50, 285, "boys") * GIRLS_ROSTER_FACTOR));
-      assert.equal(rosterRankFromTeamRank("NAIA", 1, 10), null, "no anchors, no number");
+      assert.equal(rosterRankFromTeamRank("JUCO", 1, 10), null, "no anchors, no number");
+      assert.equal(rosterRankFromTeamRank("NAIA", 1, 170), TEAM_RANK_ANCHORS.NAIA.best);
       assert.equal(rosterRankFromTeamRank("D1", 0, 311), null);
     },
   },

@@ -49,13 +49,19 @@ export const PROVENANCE = Object.freeze([
     group: "College database",
     status: "assumption",
     what: "Every average senior-year JGS rank of the current roster",
-    source: "Estimated, and marked '(est.)' on screen. For about 95% of men's and 88% of women's teams it comes from the team's own place in the official NCAA team rankings (Scoreboard, powered by Clippd, final 2025-26), mapped within each division: D1 from about #100 (top team) to #2,500 (last), D2 #300-3,000, D3 #400-5,000. The D1 range and the women's treatment are checked against 123 real 2024 college commitments from AJGA commitment lists, where 92% of players land in Target or Likely for the college they chose; D2 and D3 are not yet checked. Women's teams use the women's rankings and are compared on the girls' list. Unranked teams fall back to an estimate from their conference",
+    source: "Estimated, and marked '(est.)' on screen. For about 95% of men's and 88% of women's teams it comes from the team's own place in the official NCAA team rankings (Scoreboard, powered by Clippd, final 2025-26), mapped within each division: D1 from about #100 (top team) to #2,500 (last), D2 #300-3,000, D3 #400-5,000, NAIA #300-4,000 (from the NAIA rankings). The D1 range and the women's treatment are checked against 123 real 2024 college commitments from AJGA commitment lists, where 92% of players land in Target or Likely for the college they chose; D2, D3 and NAIA are not yet checked. Women's teams use the women's rankings and are compared on the girls' list. Unranked teams fall back to an estimate from their conference",
   },
   {
     group: "College database",
     status: "real",
-    what: "Each team's national ranking (men's and women's, D1-D3)",
-    source: "NCAA team rankings by Scoreboard, powered by Clippd (scoreboard.clippd.com), final 2025-26 rankings updated Jun 8, 2026",
+    what: "Each team's national ranking (men's and women's, D1-D3 and NAIA)",
+    source: "NCAA and NAIA team rankings by Scoreboard, powered by Clippd (scoreboard.clippd.com), final 2025-26 rankings updated Jun 8, 2026",
+  },
+  {
+    group: "College database",
+    status: "real",
+    what: "167 NAIA golf programs: name, city, state, conference, website, teams",
+    source: "Wikipedia's List of NAIA institutions (membership, location, conference) and each school's Wikipedia page (website), matched to the 2025-26 NAIA team rankings. No admissions or tuition data on file, so NAIA schools are scored on golf alone",
   },
   {
     group: "College database",

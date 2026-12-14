@@ -69,7 +69,8 @@ export const coachCases = [
       // ~80% at the last collection. The rest are athletics sites that were
       // down, behind a bot wall, or on a layout the collector cannot read.
       // This floor catches a parser regression, not the last few percent.
-      const teams = colleges.flatMap((c) => ["men", "women"].filter((t) => c.programs?.[t]).map((t) => headCoachFor(c, t)));
+      // NCAA teams only: NAIA coaches have not been collected yet.
+      const teams = colleges.filter((c) => c.division !== "NAIA").flatMap((c) => ["men", "women"].filter((t) => c.programs?.[t]).map((t) => headCoachFor(c, t)));
       const share = teams.filter(Boolean).length / teams.length;
       assert.ok(share > 0.75, `only ${Math.round(share * 100)}% of teams have a coach`);
     },

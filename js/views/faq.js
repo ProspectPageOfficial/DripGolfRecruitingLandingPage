@@ -141,10 +141,12 @@ const FAQ = [
         q: "What if our JGS rank isn't filled in, or we don't have one?",
         a: html`<p>If your golfer's rank isn't filled in for you, you can find
           it on their profile at Junior Golf Scoreboard
-          (juniorgolfscoreboard.com) and enter it at sign-up.</p>
-          <p>Athletic Fit is built on it, so sign-up asks for it. A golfer
-          who hasn't played a JGS-ranked event yet will need to before College
-          Best Fit can score them.</p>`,
+          (juniorgolfscoreboard.com) and enter it at sign-up or later from
+          your dashboard.</p>
+          <p>It is optional for sign-up, so a golfer without one can still make
+          a page. Athletic Fit is built on it, though: a golfer who hasn't
+          played a JGS-ranked event yet will need a rank before College Best
+          Fit can score them.</p>`,
       },
       {
         q: "Does searching for a school or wanting Division I change the score?",
@@ -159,7 +161,9 @@ const FAQ = [
           Department of Education's College Scorecard.</p>
           <p>Head coaches and roster sizes are read from each school's own
           athletics website. Each team's national ranking comes from the
-          official NCAA team rankings (Scoreboard, powered by Clippd). The
+          official NCAA and NAIA team rankings (Scoreboard, powered by Clippd).
+          NAIA schools come from the NAIA membership list and have no
+          admissions data on file, so they are scored on golf alone. The
           roster number your golfer is compared with in Athletic Fit is an
           <b>estimate</b> built from that ranking: higher-ranked teams are
           assumed to sign higher-ranked juniors. Teams without a ranking use an

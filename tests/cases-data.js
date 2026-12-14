@@ -13,7 +13,7 @@ import {
   parseStandings, parseProfile, parseScoring, parseTournaments, parseUpcoming, matchPlayers, autoMatch, splitName, mergeRosters, isGirlsDivision, PLAYER_ID,
 } from "../js/data/dripgolf.js";
 import { DRIP_HISTORY } from "../js/data/dripgolf-history.js";
-import { hasAcademics, graduationYear, scoreSchool } from "../js/lib/fit.js";
+import { hasAcademics, graduationYear, scoreSchool, TEAM_RANK_ANCHORS } from "../js/lib/fit.js";
 import { rollingScoringAvg, RANKING_WINDOW_EVENTS } from "../js/lib/trend.js";
 import {
   normalizeLive,
@@ -24,7 +24,7 @@ import {
   parseSat,
   ACT_TO_SAT,
 } from "../js/data/live.js";
-import { colleges } from "../js/data/colleges.js";
+import { colleges, collegeById } from "../js/data/colleges.js";
 import { GOLFER_SNAPSHOT, buildGolfer } from "../js/data/golfer.js";
 import { lukeSeason, lukePublished } from "../js/data/luke-season.js";
 import { PROVENANCE, STATUS, hasFabricatedData } from "../js/data/provenance.js";
@@ -353,6 +353,30 @@ export const dataCases = [
       for (const d of ["D1", "D2", "D3", "NAIA"]) {
         assert.ok(colleges.some((c) => c.division === d), `no ${d} programs`);
       }
+    },
+  },
+  {
+    name: "NAIA programs come from the NAIA rankings, with real places and states",
+    run: (assert) => {
+      const naia = colleges.filter((c) => c.division === "NAIA");
+      assert.ok(naia.length > 150, `only ${naia.length} NAIA programs`);
+      const keiser = collegeById["keiser"];
+      assert.ok(keiser, "the original NAIA ids still resolve");
+      assert.equal(keiser.state, "FL");
+      assert.deepEqual(keiser.teamRank, { rank: 1, of: 170, division: "NAIA" });
+      assert.equal(keiser.rankSource, "team-ranking");
+      assert.ok(keiser.headCoaches?.men, "hand-verified coach kept");
+      const ids = new Set();
+      for (const c of naia) {
+        assert.ok(!ids.has(c.id), `duplicate id ${c.id}`); ids.add(c.id);
+        assert.ok(c.programs.men || c.programs.women, `${c.id} fields no team`);
+        assert.ok(c.avgRosterSeniorJgsRank >= TEAM_RANK_ANCHORS.NAIA.best &&
+          c.avgRosterSeniorJgsRank <= TEAM_RANK_ANCHORS.NAIA.worst, `${c.id} roster number out of range`);
+        if (c.programs.women) assert.ok(Number.isFinite(c.womenRosterRank), `${c.id} women's number`);
+      }
+      // Stronger NAIA team, tougher roster number.
+      const dalton = collegeById["dalton-st"];
+      assert.ok(dalton.womenRosterRank < collegeById["naia-fisk-university"].avgRosterSeniorJgsRank);
     },
   },
 

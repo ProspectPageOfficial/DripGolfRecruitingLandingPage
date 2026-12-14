@@ -112,15 +112,20 @@ export const GIRLS_ROSTER_FACTOR = 1;
  * little about the weakest teams.
  * D2 and D3 are NOT calibrated (only 4 commitments in the sample) and still
  * use anchors chosen to match the old conference estimates.
+ * NAIA is NOT calibrated either (no NAIA commitments in the sample). Its top
+ * teams (Keiser, Oklahoma City, Dalton State) recruit like top D2, so `best`
+ * matches D2; the NAIA list runs deeper and weaker at the bottom, so `worst`
+ * sits between D2 and D3.
  */
 export const TEAM_RANK_ANCHORS = Object.freeze({
   D1: { best: 100, worst: 2500 },
   D2: { best: 300, worst: 3000 },
   D3: { best: 400, worst: 5000 },
+  NAIA: { best: 300, worst: 4000 },
 });
 
 /**
- * @param {"D1"|"D2"|"D3"} division  the ranking list the team appears in
+ * @param {"D1"|"D2"|"D3"|"NAIA"} division  the ranking list the team appears in
  * @param {number} rank   place in that list (1 = best)
  * @param {number} ofRanked  how many teams that list ranks
  * @param {"boys"|"girls"} scale  girls' teams come out on the girls' scale

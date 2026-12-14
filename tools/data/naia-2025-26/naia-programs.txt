@@ -1,0 +1,179 @@
+# NAIA golf programs, 2025-26.
+# school|city|state|conference|website|men rank|women rank|team name on the rankings page
+# school, city, state, conference: Wikipedia "List of NAIA institutions" (read Dec 11, 2026)
+# website: each school's Wikipedia infobox
+# ranks: NAIA team rankings, Scoreboard powered by Clippd, final 2025-26 season
+#   (last updated Jun 8, 2026), as "rank/teams ranked"; NR = listed without a rank;
+#   empty = no team in that list. Men 170 ranked of 171 listed, women 134 of 139.
+# Left out: teams no longer on the NAIA membership list (Oakland City, Lourdes,
+#   Shawnee State, Siena Heights, Trinity Christian, Ohio Christian, Alice Lloyd)
+#   and Bishop's University (Quebec, unranked).
+# SCAD: the men's list has "SCAD" and "SCAD Savannah", the women's "SCAD" and
+#   "SCAD Atlanta"; the unlabelled team is read as the other campus each time.
+Abraham Baldwin Agricultural College|Tifton|Georgia|Southern States Athletic Conference|abac.edu|67/170||Abraham Baldwin Agricultural College
+Aquinas College|Grand Rapids|Michigan|Wolverine–Hoosier Athletic Conference|aquinas.edu|152/170|80/134|Aquinas College - Michigan
+Arizona Christian University|Phoenix|Arizona|Great Southwest Athletic Conference|azcu.edu|56/170|25/134|Arizona Christian University
+Ave Maria University|Ave Maria|Florida|Sun Conference|avemaria.edu|28/170|30/134|Ave Maria University
+Baker University|Baldwin City|Kansas|Heart of America Athletic Conference|bakeru.edu|74/170|61/134|Baker University
+Bellevue University|Bellevue|Nebraska|Frontier Conference|bellevue.edu|48/170|45/134|Bellevue University
+Benedictine University at Mesa|Mesa|Arizona|Great Southwest Athletic Conference|ben.edu|54/170||Mesa Benedictine University
+Bethany College|Lindsborg|Kansas|Kansas Collegiate Athletic Conference|bethanylb.edu|86/170|131/134|Bethany College - Kansas
+Bethel College (KS)|North Newton|Kansas|Kansas Collegiate Athletic Conference|bethelks.edu|166/170|NR|Bethel College
+Bethel University (IN)|Mishawaka|Indiana|Crossroads League|betheluniversity.edu|92/170|32/134|Bethel University (IN)
+Bethel University (TN)|McKenzie|Tennessee|Mid-South Conference|bethelu.edu|44/170|35/134|Bethel University (TN)
+Blue Mountain Christian University|Blue Mountain|Mississippi|Southern States Athletic Conference|bmc.edu|14/170|53/134|Blue Mountain Christian University
+Bluefield University|Bluefield|Virginia|Appalachian Athletic Conference|bluefield.edu|91/170|126/134|Bluefield University
+Brenau University|Gainesville|Georgia|Appalachian Athletic Conference|brenau.edu||62/134|Brenau University
+Brescia University|Owensboro|Kentucky|River States Conference|brescia.edu|137/170||Brescia University
+Brewton–Parker Christian University|Mount Vernon|Georgia|Southern States Athletic Conference|bpc.edu|153/170||Brewton-Parker College
+Briar Cliff University|Sioux City|Iowa|Great Plains Athletic Conference|briarcliff.edu|129/170|88/134|Briar Cliff University
+Bryan College|Dayton|Tennessee|Appalachian Athletic Conference|bryan.edu|123/170|123/134|Bryan College
+Bushnell University|Eugene|Oregon|Cascade Collegiate Conference|bushnell.edu|70/170|67/134|Bushnell University
+Campbellsville University|Campbellsville|Kentucky|Mid-South Conference|campbellsville.edu|35/170|51/134|Campbellsville University
+Carroll College|Helena|Montana|Frontier Conference|carroll.edu|151/170|66/134|Carroll College
+Central Baptist College|Conway|Arkansas|American Midwest Conference|cbc.edu|98/170|120/134|Central Baptist College
+Central Christian College of Kansas|McPherson|Kansas|Sooner Athletic Conference|centralchristian.edu|140/170|117/134|Central Christian College
+Central Methodist University|Fayette|Missouri|Heart of America Athletic Conference|centralmethodist.edu|128/170|108/134|Central Methodist University
+Clarke University|Dubuque|Iowa|Heart of America Athletic Conference|clarke.edu|118/170|58/134|Clarke University
+Cleary University|Howell|Michigan|Wolverine–Hoosier Athletic Conference|cleary.edu|114/170|79/134|Cleary University
+College of Coastal Georgia|Brunswick|Georgia|Sun Conference|ccga.edu|12/170|18/134|College of Coastal Georgia
+College of Idaho|Caldwell|Idaho|Cascade Collegiate Conference|collegeofidaho.edu|80/170|48/134|The College of Idaho
+College of Saint Mary|Omaha|Nebraska|Great Plains Athletic Conference|csm.edu||68/134|College of Saint Mary
+Columbia College (MO)|Columbia|Missouri|American Midwest Conference|ccis.edu|64/170|56/134|Columbia College - Missouri
+Columbia College (SC)|Columbia|South Carolina|Appalachian Athletic Conference|columbiasc.edu|97/170||Columbia College - South Carolina
+Columbia International University|Columbia|South Carolina|Appalachian Athletic Conference|ciu.edu|41/170||Columbia International University
+Concordia University–Nebraska|Seward|Nebraska|Great Plains Athletic Conference|cune.edu|127/170|59/134|Concordia University Nebraska
+Corban University|Salem|Oregon|Cascade Collegiate Conference|corban.edu|96/170|97/134|Corban University
+Cornerstone University|Grand Rapids|Michigan|Wolverine–Hoosier Athletic Conference|cornerstone.edu|132/170|110/134|Cornerstone University
+Cottey College|Nevada|Missouri|American Midwest Conference|cottey.edu||130/134|Cottey College
+Crowley's Ridge College|Paragould|Arkansas|American Midwest Conference|crc.edu|154/170||Crowley's Ridge College
+Culver–Stockton College|Canton|Missouri|Heart of America Athletic Conference|culver.edu|160/170||Culver-Stockton College
+Cumberland University|Lebanon|Tennessee|Mid-South Conference|cumberland.edu|47/170|16/134|Cumberland University
+Dakota Wesleyan University|Mitchell|South Dakota|Great Plains Athletic Conference|dwu.edu|115/170|60/134|Dakota Wesleyan University
+Dalton State College|Dalton|Georgia|Southern States Athletic Conference|daltonstate.edu|4/170|1/134|Dalton State College
+Defiance College|Defiance|Ohio|Wolverine–Hoosier Athletic Conference|defiance.edu|126/170|119/134|Defiance College
+Dickinson State University|Dickinson|North Dakota|Frontier Conference|dickinsonstate.edu|143/170|65/134|Dickinson State University
+Doane University|Crete|Nebraska|Great Plains Athletic Conference|doane.edu|60/170|46/134|Doane University
+Dordt University|Sioux Center|Iowa|Great Plains Athletic Conference|dordt.edu|78/170|96/134|Dordt University
+Embry–Riddle Aeronautical University, Prescott|Prescott|Arizona|Great Southwest Athletic Conference|prescott.erau.edu|34/170|11/134|Embry-Riddle Aeronautical University (AZ)
+Evangel University|Springfield|Missouri|Kansas Collegiate Athletic Conference|evangel.edu|68/170|83/134|Evangel University
+Faulkner University|Montgomery|Alabama|Southern States Athletic Conference|faulkner.edu|72/170||Faulkner University
+Fisk University|Nashville|Tennessee|HBCU Athletic Conference|fisk.edu|170/170|NR|Fisk University
+Florida College|Temple Terrace|Florida|Continental Athletic Conference|floridacollege.edu|103/170|NR|Florida College
+Freed–Hardeman University|Henderson|Tennessee|Mid-South Conference|fhu.edu|65/170|33/134|Freed-Hardeman University
+Friends University|Wichita|Kansas|Kansas Collegiate Athletic Conference|friends.edu|6/170|84/134|Friends University
+Georgetown College|Georgetown|Kentucky|Mid-South Conference|georgetowncollege.edu|79/170|63/134|Georgetown College
+Governors State University|University Park|Illinois|Chicagoland Collegiate Athletic Conference|govst.edu|138/170||Governors State University
+Grace College|Winona Lake|Indiana|Crossroads League|grace.edu|71/170|37/134|Grace College
+Graceland University|Lamoni|Iowa|Heart of America Athletic Conference|graceland.edu|130/170|133/134|Graceland University
+Grand View University|Des Moines|Iowa|Heart of America Athletic Conference|grandview.edu|25/170|115/134|Grand View University
+Hannibal–LaGrange University|Hannibal|Missouri|American Midwest Conference|hlg.edu|144/170||Hannibal-LaGrange University
+Haskell Indian Nations University|Lawrence|Kansas|Continental Athletic Conference|haskell.edu|159/170||Haskell Indian Nations University
+Hastings College|Hastings|Nebraska|Great Plains Athletic Conference|hastings.edu|18/170|87/134|Hastings College
+Hesston College|Hesston|Kansas|Continental Athletic Conference|hesston.edu|95/170||Hesston College
+Holy Cross College|Notre Dame|Indiana|Chicagoland Collegiate Athletic Conference|hcc-nd.edu|145/170|89/134|Holy Cross College
+Hope International University|Fullerton|California|Great Southwest Athletic Conference|hiu.edu|102/170||Hope International University
+Huntington University|Huntington|Indiana|Crossroads League|huntington.edu|135/170|41/134|Huntington University
+Indiana Tech|Fort Wayne|Indiana|Wolverine–Hoosier Athletic Conference|indianatech.edu|107/170|116/134|Indiana Tech
+Indiana University East|Richmond|Indiana|River States Conference|east.iu.edu|46/170|44/134|Indiana University East
+Indiana University Kokomo|Kokomo|Indiana|River States Conference|iuk.edu|121/170|75/134|Indiana University Kokomo
+Indiana University Southeast|New Albany|Indiana|River States Conference|southeast.iu.edu|99/170|100/134|Indiana University Southeast
+Indiana Wesleyan University|Marion|Indiana|Crossroads League|indwes.edu|23/170|8/134|Indiana Wesleyan University
+Jarvis Christian University|Hawkins|Texas|HBCU Athletic Conference|jarvis.edu|162/170||Jarvis Christian University
+Johnson University|Kimberlin Heights|Tennessee|Appalachian Athletic Conference|johnsonu.edu|81/170||Johnson University
+Judson University|Elgin|Illinois|Chicagoland Collegiate Athletic Conference|judsonu.edu|120/170|78/134|Judson University
+Kansas Wesleyan University|Salina|Kansas|Kansas Collegiate Athletic Conference|kwu.edu|50/170|74/134|Kansas Wesleyan University
+Keiser University|West Palm Beach|Florida|Sun Conference|keiseruniversity.edu|1/170|2/134|Keiser University
+Kentucky Christian University|Grayson|Kentucky|River States Conference|kcu.edu|158/170||Kentucky Christian University
+La Sierra University|Riverside|California|Great Southwest Athletic Conference|lasierra.edu|117/170||La Sierra University
+Lawrence Technological University|Southfield|Michigan|Wolverine–Hoosier Athletic Conference|ltu.edu|87/170|34/134|Lawrence Technological University
+Lewis–Clark State College|Lewiston|Idaho|Cascade Collegiate Conference|lcsc.edu|31/170|20/134|Lewis-Clark State College
+Lindsey Wilson University|Columbia|Kentucky|Mid-South Conference|lindsey.edu|15/170|15/134|Lindsey Wilson University
+Louisiana Christian University|Pineville|Louisiana|Red River Athletic Conference|lcuniversity.edu|148/170||Louisiana Christian University
+Loyola University New Orleans|New Orleans|Louisiana|Southern States Athletic Conference|loyno.edu|94/170|10/134|Loyola University
+Madonna University|Livonia|Michigan|Wolverine–Hoosier Athletic Conference|madonna.edu|119/170|98/134|Madonna University
+Marian University|Indianapolis|Indiana|Crossroads League|marian.edu|10/170|4/134|Marian University (IN)
+Mayville State University|Mayville|North Dakota|Frontier Conference|mayvillestate.edu|136/170|127/134|Mayville State University
+MidAmerica Nazarene University|Olathe|Kansas|Heart of America Athletic Conference|mnu.edu|13/170|104/134|MidAmerica Nazarene University
+Midland University|Fremont|Nebraska|Great Plains Athletic Conference|midlandu.edu|106/170|129/134|Midland University
+Midway University|Midway|Kentucky|River States Conference|midway.edu|58/170|40/134|Midway University
+Milligan University|Elizabethton|Tennessee|Appalachian Athletic Conference|milligan.edu|53/170|19/134|Milligan University
+Mission University|Springfield|Missouri|American Midwest Conference|mission.edu|109/170||Mission University
+Missouri Baptist University|St. Louis|Missouri|Heart of America Athletic Conference|mobap.edu|61/170|118/134|Missouri Baptist University
+Missouri Valley University|Marshall|Missouri|Heart of America Athletic Conference|moval.edu|7/170|92/134|Missouri Valley University
+Montana Technological University|Butte|Montana|Frontier Conference|mtech.edu|124/170|39/134|Montana Technological University
+Montreat College|Montreat|North Carolina|Appalachian Athletic Conference|montreat.edu|88/170|109/134|Montreat College
+Morningside University|Sioux City|Iowa|Great Plains Athletic Conference|morningside.edu|36/170|29/134|Morningside University
+Mount Marty University|Yankton|South Dakota|Great Plains Athletic Conference|mountmarty.edu|110/170|90/134|Mount Marty University
+Mount Mercy University|Cedar Rapids|Iowa|Heart of America Athletic Conference|mtmercy.edu|40/170|38/134|Mount Mercy University
+Mount Vernon Nazarene University|Mount Vernon|Ohio|Crossroads League|mvnu.edu|133/170|82/134|Mount Vernon Nazarene University
+New College of Florida|Sarasota|Florida|Sun Conference|ncf.edu|73/170|28/134|New College of Florida
+Northwestern College|Orange City|Iowa|Great Plains Athletic Conference|nwciowa.edu|29/170|77/134|Northwestern College
+Oklahoma City University|Oklahoma City|Oklahoma|Sooner Athletic Conference|okcu.edu|2/170|24/134|Oklahoma City University
+Oklahoma Panhandle State University|Goodwell|Oklahoma|Sooner Athletic Conference|opsu.edu|142/170||Oklahoma Panhandle State University
+Oklahoma Wesleyan University|Bartlesville|Oklahoma|Kansas Collegiate Athletic Conference|okwu.edu|168/170||Oklahoma Wesleyan University
+Olivet Nazarene University|Bourbonnais|Illinois|Chicagoland Collegiate Athletic Conference|olivet.edu|100/170|54/134|Olivet Nazarene University
+Oregon Institute of Technology|Klamath Falls|Oregon|Cascade Collegiate Conference|oit.edu|45/170|23/134|Oregon Institute of Technology
+Ottawa University|Ottawa|Kansas|Kansas Collegiate Athletic Conference|ottawa.edu|113/170|NR|Ottawa University
+Ottawa University Arizona|Surprise|Arizona|Great Southwest Athletic Conference|ottawa.edu|9/170|26/134|Ottawa University-Arizona
+Our Lady of the Lake University|San Antonio|Texas|Red River Athletic Conference|ollusa.edu|66/170|43/134|Our Lady of the Lake University
+Park University|Parkville|Missouri|Heart of America Athletic Conference|park.edu|63/170|64/134|Park University
+Park University Gilbert|Gilbert|Arizona|Great Southwest Athletic Conference|park.edu|84/170||Park University Gilbert
+Peru State College|Peru|Nebraska|Heart of America Athletic Conference|peru.edu||111/134|Peru State College
+Point University|West Point|Georgia|Southern States Athletic Conference|point.edu|20/170|55/134|Point University
+Reinhardt University|Waleska|Georgia|Appalachian Athletic Conference|reinhardt.edu|3/170|102/134|Reinhardt University
+Rochester Christian University|Rochester|Michigan|Wolverine–Hoosier Athletic Conference|rcu.edu|146/170|134/134|Rochester Christian University
+Rocky Mountain College|Billings|Montana|Frontier Conference|rocky.edu|24/170|21/134|Rocky Mountain College
+Saint Mary-of-the-Woods College|Saint Mary-of-the-Woods|Indiana|River States Conference|smwc.edu|141/170|52/134|Saint Mary-of-the-Woods College
+Saint Xavier University|Chicago|Illinois|Chicagoland Collegiate Athletic Conference|sxu.edu|125/170|124/134|Saint Xavier University
+Savannah College of Art and Design|Savannah|Georgia|Sun Conference|scad.edu|59/170|3/134|SCAD Savannah (men);SCAD (women)
+SCAD Atlanta|Atlanta|Georgia|Sun Conference|scad.edu|42/170|5/134|SCAD (men);SCAD Atlanta (women)
+Simpson University|Redding|California|California Pacific Conference|simpsonu.edu|69/170|76/134|Simpson University
+Soka University of America|Aliso Viejo|California|Great Southwest Athletic Conference|soka.edu|169/170|122/134|Soka University of America
+Southeastern University|Lakeland|Florida|Sun Conference|seu.edu|26/170|12/134|Southeastern University
+Southern Oregon University|Ashland|Oregon|Cascade Collegiate Conference|sou.edu|77/170|50/134|Southern Oregon University
+Southwestern Christian University|Bethany|Oklahoma|Sooner Athletic Conference|swcu.edu|82/170|93/134|Southwestern Christian University
+Southwestern College|Winfield|Kansas|Kansas Collegiate Athletic Conference|sckans.edu|90/170||Southwestern College
+Spartanburg Methodist College|Saxon|South Carolina|Appalachian Athletic Conference|smcsc.edu|62/170|106/134|Spartanburg Methodist College
+Spring Arbor University|Spring Arbor|Michigan|Crossroads League|arbor.edu|104/170|107/134|Spring Arbor University
+St. Ambrose University|Davenport|Iowa|Heart of America Athletic Conference|sau.edu|89/170|103/134|St. Ambrose University
+St. Thomas University|Miami Gardens|Florida|Sun Conference|stu.edu|32/170|69/134|St. Thomas University
+Sterling College|Sterling|Kansas|Kansas Collegiate Athletic Conference|sterling.edu|57/170||Sterling College
+Tabor College|Hillsboro|Kansas|Kansas Collegiate Athletic Conference|tabor.edu|139/170||Tabor College
+Taylor University|Upland|Indiana|Crossroads League|taylor.edu|38/170|22/134|Taylor University
+Tennessee Wesleyan University|Athens|Tennessee|Appalachian Athletic Conference|tnwesleyan.edu|51/170|81/134|Tennessee Wesleyan University
+Texas A&M University–San Antonio|San Antonio|Texas|Red River Athletic Conference|tamusa.edu|75/170||Texas A & M University San Antonio
+Texas A&M University–Texarkana|Texarkana|Texas|Red River Athletic Conference|tamut.edu|55/170|73/134|Texas A&M University-Texarkana
+Texas A&M University–Victoria|Victoria|Texas|Red River Athletic Conference|tamuv.edu|30/170|99/134|Texas A&M University - Victoria
+Texas Wesleyan University|Fort Worth|Texas|Sooner Athletic Conference|txwes.edu|11/170|14/134|Texas Wesleyan University
+The Master's University|Santa Clarita|California|Great Southwest Athletic Conference|masters.edu|49/170|47/134|The Master's University
+Truett McConnell University|Cleveland|Georgia|Appalachian Athletic Conference|truett.edu|43/170|17/134|Truett McConnell University
+Union Commonwealth University|Barbourville|Kentucky|Appalachian Athletic Conference|unionky.edu|149/170||Union Commonwealth University
+University of British Columbia|Vancouver|British Columbia|Cascade Collegiate Conference|ubc.ca|16/170|6/134|University of British Columbia
+University of Health Sciences and Pharmacy in St. Louis|St. Louis|Missouri|American Midwest Conference|uhsp.edu|156/170|94/134|University of Health Sciences & Pharmacy
+University of Michigan–Dearborn|Dearborn|Michigan|Wolverine–Hoosier Athletic Conference|umdearborn.edu|164/170|95/134|University of Michigan-Dearborn
+University of Mobile|Prichard|Alabama|Southern States Athletic Conference|umobile.edu|93/170|91/134|University of Mobile
+University of Northwestern Ohio|Lima|Ohio|Wolverine–Hoosier Athletic Conference|unoh.edu|37/170|49/134|University of Northwestern Ohio
+University of Pikeville|Pikeville|Kentucky|Appalachian Athletic Conference|upike.edu|52/170|13/134|University of Pikeville
+University of Providence|Great Falls|Montana|Frontier Conference|uprovidence.edu|155/170|NR|University of Providence
+University of Rio Grande|Rio Grande|Ohio|River States Conference|rio.edu|76/170|112/134|University of Rio Grande
+University of Saint Francis|Fort Wayne|Indiana|Crossroads League|sf.edu|147/170|105/134|University of Saint Francis
+University of St. Francis|Joliet|Illinois|Chicagoland Collegiate Athletic Conference|stfrancis.edu|163/170||University of St. Francis
+University of Science and Arts of Oklahoma|Chickasha|Oklahoma|Sooner Athletic Conference|usao.edu|8/170|31/134|University of Science and Arts of Oklahoma
+University of Tennessee Southern|Pulaski|Tennessee|Southern States Athletic Conference|utsouthern.edu|39/170|27/134|The University of Tennessee Southern
+University of the Cumberlands|Williamsburg|Kentucky|Mid-South Conference|ucumberlands.edu|21/170|9/134|University of the Cumberlands
+University of the Southwest|Hobbs|New Mexico|Red River Athletic Conference|usw.edu|33/170|71/134|University of the Southwest
+University of Victoria|Victoria|British Columbia|Continental Athletic Conference|uvic.ca|22/170|36/134|University of Victoria
+Valley City State University|Valley City|North Dakota|Frontier Conference|vcsu.edu|150/170||Valley City State University
+Viterbo University|La Crosse|Wisconsin|Chicagoland Collegiate Athletic Conference|viterbo.edu|112/170|114/134|Viterbo University
+Waldorf University|Forest City|Iowa|Great Plains Athletic Conference|waldorf.edu|131/170|128/134|Waldorf University
+Walla Walla University|College Place|Washington|Cascade Collegiate Conference|wallawalla.edu|111/170|86/134|Walla Walla University
+Warner Pacific University|Portland|Oregon|Cascade Collegiate Conference|warnerpacific.edu|108/170||Warner Pacific
+Wayland Baptist University|Plainview|Texas|Sooner Athletic Conference|wbu.edu|19/170|42/134|Wayland Baptist University
+Webber International University|Babson Park|Florida|Sun Conference|webber.edu|5/170||Webber International University
+West Virginia University Institute of Technology|Beckley|West Virginia|River States Conference|wvutech.edu|105/170||West Virginia University Institute of Technology
+William Carey University|Hattiesburg|Mississippi|Southern States Athletic Conference|wmcarey.edu|27/170|7/134|William Carey University
+William Penn University|Oskaloosa|Iowa|Heart of America Athletic Conference|wmpenn.edu|85/170|70/134|William Penn University
+William Woods University|Fulton|Missouri|Heart of America Athletic Conference|williamwoods.edu|17/170|72/134|William Woods University
+Williams Baptist University|Walnut Ridge|Arkansas|American Midwest Conference|williamsbu.edu|83/170|85/134|Williams Baptist University
+York University|York|Nebraska|Kansas Collegiate Athletic Conference|york.edu|161/170|132/134|York University

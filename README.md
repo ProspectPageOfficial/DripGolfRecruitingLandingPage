@@ -211,7 +211,7 @@ JGS is Junior Golf Scoreboard. The rules behind the numbers:
 | Data | Status | Source |
 |---|---|---|
 | 883 NCAA D1-D3 programs: name, division, conference, state, website, teams | Real | NCAA member directory |
-| 4 NAIA programs | Partial | Entered by hand; no academic data on file |
+| 167 NAIA programs: name, city, state, conference, website, teams | Real | Wikipedia's List of NAIA institutions, matched to the 2025-26 NAIA team rankings (`tools/gen-naia.mjs`); no academic data on file |
 | SAT, admission rate, tuition | Real where available | College Scorecard, US Dept. of Education |
 | Average GPA | None on file | No free public source |
 | **Average roster JGS rank** | **Estimated** | Modelled from conference tier, shown as "(est.)" |
