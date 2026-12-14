@@ -141,10 +141,10 @@ const FAQ = [
         q: "What if our JGS rank isn't filled in, or we don't have one?",
         a: html`<p>If your golfer's rank isn't filled in for you, you can find
           it on their profile at Junior Golf Scoreboard
-          (juniorgolfscoreboard.com) and enter it at sign-up or later from
-          your dashboard.</p>
-          <p>It is optional for sign-up, so a golfer without one can still make
-          a page. Athletic Fit is built on it, though: a golfer who hasn't
+          (juniorgolfscoreboard.com) and add it to the stats on your page.</p>
+          <p>Sign-up doesn't ask for it, so a golfer without one can still make
+          a page. If you pick yourself from the Drip Golf Tour at sign-up, it
+          is filled in for you when the tour has it. Athletic Fit is built on it, though: a golfer who hasn't
           played a JGS-ranked event yet will need a rank before College Best
           Fit can score them.</p>`,
       },

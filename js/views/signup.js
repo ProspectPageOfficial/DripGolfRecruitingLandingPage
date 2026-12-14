@@ -84,9 +84,6 @@ const STEPS = [
     fields: [
       { name: "gender", label: "Team", type: "select", required: true,
         options: [["men", "Men's golf"], ["women", "Women's golf"]] },
-      { name: "nationalRank", label: "JGS national rank", type: "number",
-        placeholder: "10557", hint: "Optional. From your Junior Golf Scoreboard profile; add it later for College Best Fit." },
-      { name: "scoringAvg", label: "Scoring average", type: "number", placeholder: "81.1" },
     ],
   },
   {
@@ -198,6 +195,10 @@ export function signupView() {
                the page's TUGR and Drip Golf ranks. -->
           <input type="hidden" name="tugrRank" value="" />
           <input type="hidden" name="dripRank" value="" />
+          <!-- Not asked on the form; filled from the tour when the golfer picks
+               themselves, else left for the dashboard. -->
+          <input type="hidden" name="nationalRank" value="" />
+          <input type="hidden" name="scoringAvg" value="" />
           <!-- Bot trap: hidden from people (off-screen, skipped by Tab and by
                screen readers), so only a script fills it. /api/signup turns
                away any sign-up that does. -->
@@ -604,7 +605,7 @@ function bindLookup(form) {
     const typed = (el, key) => (picked && el.value === picked[key] ? "" : el.value);
     // Changed the name after picking: this is no longer that tour player.
     if (picked && (first.value !== picked.firstName || last.value !== picked.lastName)) {
-      for (const k of ["tourPlayerId", "tugrRank", "dripRank"]) form.elements[k].value = "";
+      for (const k of ["tourPlayerId", "tugrRank", "dripRank", "nationalRank", "scoringAvg"]) form.elements[k].value = "";
     }
     matches = matchPlayers(roster, typed(first, "firstName"), typed(last, "lastName"));
     active = -1;
@@ -617,7 +618,7 @@ function bindLookup(form) {
     put(form, "firstName", p.firstName);
     put(form, "lastName", p.lastName);
     form.elements.tourPlayerId.value = p.id;
-    form.elements.tugrRank.value = "";
+    for (const k of ["tugrRank", "nationalRank", "scoringAvg"]) form.elements[k].value = "";
     // Only this season's standing counts as a current rank: rows from past
     // seasons (data/dripgolf-history.js) carry a `season`, live rows don't.
     form.elements.dripRank.value = p.season ? "" : rankNumber(p.rank);
