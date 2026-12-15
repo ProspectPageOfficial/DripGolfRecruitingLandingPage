@@ -103,7 +103,11 @@ export function parseProfile(page) {
   const bio = byClass(p, "player-profile__bio");
   // Each ranking sits beside its organisation's logo: "Overall Rank: <strong>9024</strong>"
   const rank = (org) => num(p.match(new RegExp(`alt="${org}"[\\s\\S]{0,400}?Overall Rank:\\s*<strong>(\\d+)<`))?.[1] ?? "");
+  const parts = bio.split("·").map((x) => x.trim());
+  const town = parts.find((x) => /,\s*[A-Z]{2}$/.test(x));
   return {
+    ...(town ? { hometown: town } : {}),
+    ...(bio.match(/Class of (20\d\d)/) ? { classYear: bio.match(/Class of (20\d\d)/)[1] } : {}),
     age: num(bio.match(/\bAge\s+(\d+)/)?.[1] ?? ""),
     jgsRank: rank("Junior Golf Scoreboard"),
     tugrRank: rank("The Universal Golf Rankings"),
@@ -248,17 +252,35 @@ export async function findAutoMatch(golfer) {
  * already listed. A golfer who still plays keeps this season's row -- their
  * hometown and scoring average from now, not from 2021.
  */
-export function mergeRosters(current, past) {
+/** The player list's compact rows -> lookup rows (see data/dripgolf-directory.js). */
+export function directoryPlayers(rows) {
+  return rows.map(([id, name, seasons, hometown, classYear]) => {
+    const [firstName, lastName] = splitName(name);
+    return {
+      id, name, firstName, lastName, directory: true,
+      ...(seasons ? { seasons } : {}),
+      ...(hometown ? { hometown } : {}),
+      ...(classYear ? { classYear } : {}),
+    };
+  });
+}
+
+export function mergeRosters(current, past, directory = []) {
   const seen = new Set(current.map((p) => p.id));
-  return [...current, ...past.filter((p) => !seen.has(p.id))];
+  const rows = [...current, ...past.filter((p) => !seen.has(p.id))];
+  for (const p of rows) seen.add(p.id);
+  // The tour's full player list (data/dripgolf-directory.js) fills in everyone
+  // the standings never listed: no division, rank or scoring average, just who
+  // they are and which seasons they played.
+  return [...rows, ...directory.filter((p) => !seen.has(p.id))];
 }
 
 /** A girls' division ("Female Elite"); every other division on the tour is boys'. */
 export const isGirlsDivision = (division) => /female|girls|women/i.test(division || "");
 
 /**
- * Lazy, once per page load: this season (live, via /api/drip-golf) plus every
- * past season (the generated snapshot). Either half can fail on its own --
+ * Lazy, once per page load: this season (live, via /api/drip-golf), every
+ * past season (the generated snapshot), and the tour's full player list. Either half can fail on its own --
  * under `python serve.py` there is no /api, and past seasons still match.
  * The snapshot is a dynamic import so the landing page never downloads it.
  */
@@ -272,7 +294,10 @@ export function loadRoster() {
     import("./dripgolf-history.js")
       .then((m) => m.DRIP_HISTORY)
       .catch(() => []),
-  ]).then(([current, past]) => mergeRosters(current, past));
+    import("./dripgolf-directory.js")
+      .then((m) => directoryPlayers(m.DRIP_DIRECTORY))
+      .catch(() => []),
+  ]).then(([current, past, directory]) => mergeRosters(current, past, directory));
   return roster;
 }
 

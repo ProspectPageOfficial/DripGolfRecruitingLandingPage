@@ -10,9 +10,10 @@
  * If those ever diverge, every fit score is built on the disagreement.
  */
 import {
-  parseStandings, parseProfile, parseScoring, parseTournaments, parseUpcoming, matchPlayers, autoMatch, splitName, mergeRosters, isGirlsDivision, PLAYER_ID,
+  parseStandings, parseProfile, parseScoring, parseTournaments, parseUpcoming, matchPlayers, autoMatch, splitName, mergeRosters, directoryPlayers, isGirlsDivision, PLAYER_ID,
 } from "../js/data/dripgolf.js";
 import { DRIP_HISTORY } from "../js/data/dripgolf-history.js";
+import { DRIP_DIRECTORY } from "../js/data/dripgolf-directory.js";
 import { hasAcademics, graduationYear, scoreSchool, TEAM_RANK_ANCHORS } from "../js/lib/fit.js";
 import { rollingScoringAvg, RANKING_WINDOW_EVENTS } from "../js/lib/trend.js";
 import {
@@ -460,6 +461,42 @@ export const dataCases = [
     },
   },
   {
+    name: "Drip Golf roster: the tour's full player list adds golfers the standings never listed",
+    run: (assert) => {
+      const current = [{ id: "1", hometown: "Cary, NC" }];
+      const past = [{ id: "2", season: "2023" }];
+      const directory = [
+        { id: "1", name: "A", directory: true }, { id: "2", name: "B", directory: true },
+        { id: "4", name: "Ada Lee", firstName: "Ada", lastName: "Lee", seasons: "2024", directory: true },
+      ];
+      const merged = mergeRosters(current, past, directory);
+      assert.deepEqual(merged.map((p) => p.id), ["1", "2", "4"], "standings rows win; list fills the rest");
+      assert.equal(merged[0].directory, undefined);
+      assert.deepEqual(matchPlayers(merged, "ad", "le").map((p) => p.id), ["4"]);
+      // The generated list's compact rows expand into the same shape.
+      assert.deepEqual(directoryPlayers([["9", "Jack Jack Freeman", "2027, 2026", "Greensboro, NC", "2027"], ["8", "Ada Lee", "2024", "", ""]]), [
+        { id: "9", name: "Jack Jack Freeman", firstName: "Jack Jack", lastName: "Freeman", directory: true,
+          seasons: "2027, 2026", hometown: "Greensboro, NC", classYear: "2027" },
+        { id: "8", name: "Ada Lee", firstName: "Ada", lastName: "Lee", directory: true, seasons: "2024" },
+      ]);
+    },
+  },
+  {
+    name: "the tour's player list: every player once, no test accounts, no street addresses",
+    run: (assert) => {
+      assert.ok(DRIP_DIRECTORY.length > 2000, `only ${DRIP_DIRECTORY.length} players`);
+      const ids = new Set();
+      for (const [id, name, , hometown, classYear] of DRIP_DIRECTORY) {
+        assert.ok(PLAYER_ID.test(id), `bad id ${id}`);
+        assert.ok(!ids.has(id), `duplicate ${id}`); ids.add(id);
+        assert.ok(name && !/test account/i.test(name), `row ${id}`);
+        // A hometown is "City, ST": a number means an address or ZIP got in.
+        assert.ok(!/\d/.test(hometown), `address-like hometown on ${id}`);
+        assert.ok(!classYear || /^20\d\d$/.test(classYear), `class year on ${id}`);
+      }
+    },
+  },
+  {
     name: "Drip Golf girls' division picks the women's team",
     run: (assert) => {
       assert.equal(isGirlsDivision("Female Elite"), true);
@@ -491,7 +528,7 @@ export const dataCases = [
           <img class="player-profile__rankorg-logo" src="y.png" alt="The Universal Golf Rankings" title="The Universal Golf Rankings" />
           <span class="player-profile__rankorg-rank">Overall Rank: <strong>658</strong></span>
         </div>`;
-      assert.deepEqual(parseProfile(page), { age: 15, jgsRank: 1929, tugrRank: 658 });
+      assert.deepEqual(parseProfile(page), { hometown: "Austin, TX", classYear: "2029", age: 15, jgsRank: 1929, tugrRank: 658 });
       assert.deepEqual(parseProfile("<p>redesigned</p>"),
         { age: undefined, jgsRank: undefined, tugrRank: undefined });
     },

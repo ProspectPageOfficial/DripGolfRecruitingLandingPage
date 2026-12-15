@@ -582,7 +582,8 @@ function bindLookup(form) {
     list.innerHTML = matches.map((p, i) => html`
       <li role="option" id="su-drip-${i}" data-i="${i}" aria-selected="${String(i === active)}">
         <b>${p.name}</b>
-        <span>${[p.hometown, p.classYear && `Class of ${p.classYear}`, p.season ? `${p.division}, ${p.season}` : p.division].filter(Boolean).join(" · ")}</span>
+        <span>${[p.hometown, p.classYear && `Class of ${p.classYear}`,
+          p.season ? `${p.division}, ${p.season}` : p.division || (p.seasons && `Played ${p.seasons}`)].filter(Boolean).join(" · ")}</span>
       </li>`).join("");
     list.hidden = !matches.length;
     for (const el of [first, last]) {
@@ -621,12 +622,13 @@ function bindLookup(form) {
     for (const k of ["tugrRank", "nationalRank", "scoringAvg"]) form.elements[k].value = "";
     // Only this season's standing counts as a current rank: rows from past
     // seasons (data/dripgolf-history.js) carry a `season`, live rows don't.
-    form.elements.dripRank.value = p.season ? "" : rankNumber(p.rank);
+    // Rows from the tour's player list carry no standing at all.
+    form.elements.dripRank.value = p.season || p.directory ? "" : rankNumber(p.rank);
     const filled = ["name"];
     if (form.elements.dripRank.value) filled.push("Drip Golf rank");
     if (put(form, "hometown", p.hometown)) filled.push("hometown");
     if (put(form, "classYear", p.classYear && `Class of ${p.classYear}`)) filled.push("class year");
-    put(form, "gender", isGirlsDivision(p.division) ? "women" : "men");
+    if (p.division) put(form, "gender", isGirlsDivision(p.division) ? "women" : "men");
     if (put(form, "scoringAvg", p.scoringAvg)) filled.push("scoring average");
     note.hidden = false;
     note.classList.add("is-loading");
@@ -635,6 +637,10 @@ function bindLookup(form) {
     const prof = await loadProfile(p.id);
     if (picked !== p) return; // picked someone else while this was loading
     if (put(form, "age", prof.age)) filled.push("age");
+    // Players found only through the tour's player list: their profile is
+    // where hometown and class year come from.
+    if (!p.hometown && put(form, "hometown", prof.hometown)) filled.push("hometown");
+    if (!p.classYear && put(form, "classYear", prof.classYear && `Class of ${prof.classYear}`)) filled.push("class year");
     if (put(form, "nationalRank", prof.jgsRank)) filled.push("JGS rank");
     if (Number.isFinite(prof.tugrRank)) {
       form.elements.tugrRank.value = String(prof.tugrRank);
