@@ -533,6 +533,25 @@ table.data tbody tr:hover { background: var(--cream-2); }
 .tier-head h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; }
 .tier-head .count { font-size: 0.78rem; color: var(--muted); }
 
+/* College Best Fit: jump to a tier. Sticks to the top while scrolling. */
+.tier-jump {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  background: var(--cream);
+  border-bottom: 1px solid var(--line);
+}
+.jump-btn { cursor: pointer; font-family: inherit; font-size: 0.78rem; padding: 0.4rem 0.8rem; }
+.jump-btn:hover:not(:disabled) { filter: brightness(0.96); }
+.jump-btn:disabled { opacity: 0.45; cursor: default; }
+.jump-btn:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+.jump-count { font-weight: 700; margin-left: 0.25rem; }
+.jump-fav { color: var(--tier-target); border-color: var(--tier-target); background: var(--card); }
+
 /* ---------------- misc ---------------- */
 .empty {
   text-align: center;

@@ -66,6 +66,8 @@ export function fitView(profile, prefs = {}, title = "Your best-fit colleges.") 
         </h1>
       </div>
 
+      <nav id="fit-jump" class="tier-jump" aria-label="Jump to a tier">${raw(jumpButtons(groups))}</nav>
+
       ${raw(best ? summaryCard(profile, best) : "")}
 
       <div id="fit-favorites">${raw(favoritesSection(ranked, [], profile))}</div>
@@ -162,7 +164,7 @@ function tierBlock(tier, rows, profile, expanded = false, favs = NO_FAVORITES) {
   if (!rows.length) return "";
   const shown = expanded ? rows : rows.slice(0, PAGE);
   return html`
-    <div class="tier-head">
+    <div class="tier-head" id="tier-${tier}">
       ${raw(tierPill(tier))}
       <h3>${TIER_COPY[tier].blurb}</h3>
       <span class="count">${rows.length} ${rows.length === 1 ? "program" : "programs"}</span>
@@ -186,6 +188,22 @@ function renderResults(ranked, groups, profile, expanded = new Set(), favs = NO_
     return empty("No schools match that search. Clear it to see the full list.");
   }
   return TIER_ORDER.map((tier) => tierBlock(tier, groups[tier], profile, expanded.has(tier), favs)).join("");
+}
+
+/**
+ * The buttons at the top: Likely / Target / Reach (and My colleges), each with
+ * its count, so nobody has to scroll past hundreds of schools to reach Reach.
+ * They follow the search, and stay on screen as the page scrolls (CSS sticky).
+ */
+function jumpButtons(groups, favCount = null) {
+  const tierButtons = TIER_ORDER.map((tier) => {
+    const n = groups[tier]?.length ?? 0;
+    return html`<button type="button" class="pill pill-${tier} jump-btn" data-jump="tier-${tier}"
+      ${raw(n ? "" : "disabled")}>${TIER_COPY[tier].label} <span class="jump-count">${n}</span></button>`;
+  });
+  const mine = favCount == null ? "" : html`<button type="button" class="pill jump-btn jump-fav" data-jump="fit-favorites">
+      ★ My colleges <span class="jump-count">${favCount}</span></button>`;
+  return [mine, ...tierButtons].join("");
 }
 
 /** The star on each school: adds it to (or removes it from) "My colleges". */
@@ -385,6 +403,8 @@ export function bindFit(root, { profile, favorites = null }) {
   const searchEl = root.querySelector("#p-search");
   const resultsEl = root.querySelector("#fit-results");
   const favsEl = root.querySelector("#fit-favorites");
+  const jumpEl = root.querySelector("#fit-jump");
+  let groupsNow = groupByTier(rankSchools(profile, colleges, { search: searchEl?.value ?? "" }));
 
   // Tiers the golfer has opened with "Show all". A new search closes them
   // again, since a different query is a different list.
@@ -395,8 +415,12 @@ export function bindFit(root, { profile, favorites = null }) {
   const everySchool = rankSchools(profile, colleges, {});
   const known = new Set(everySchool.map((r) => r.school.id));
   let favIds = [];
+  const paintJump = () => {
+    if (jumpEl) jumpEl.innerHTML = jumpButtons(groupsNow, favorites ? favIds.length : null);
+  };
   const paintFavorites = (note = "") => {
     if (favsEl) favsEl.innerHTML = favoritesSection(everySchool, favIds, profile, note);
+    paintJump();
     const on = new Set(favIds);
     for (const btn of root.querySelectorAll("#fit-results [data-fav]")) {
       const id = btn.dataset.fav;
@@ -406,6 +430,7 @@ export function bindFit(root, { profile, favorites = null }) {
     }
   };
   if (!favorites) favsEl?.remove();
+  paintJump();
   favorites?.load().then((ids) => {
     if (signal.aborted) return;
     favIds = ids.filter((id) => known.has(id));
@@ -428,6 +453,8 @@ export function bindFit(root, { profile, favorites = null }) {
     const prefs = { search: searchEl?.value ?? "" };
     const ranked = rankSchools(profile, colleges, prefs);
     const groups = groupByTier(ranked);
+    groupsNow = groups;
+    paintJump();
     resultsEl.innerHTML = renderResults(ranked, groups, profile, expanded, new Set(favIds));
   };
 
@@ -450,6 +477,29 @@ export function bindFit(root, { profile, favorites = null }) {
   // Event delegation on `root` survives the innerHTML swap in applySearch,
   // which would detach any listener attached directly to a row element.
   root.addEventListener("click", (e) => {
+    const jump = e.target.closest("[data-jump]");
+    if (jump) {
+      // A button, not a #link: the app's routes live in the # part of the URL.
+      const target = root.querySelector(`#${jump.dataset.jump}`);
+      if (!target) return;
+      // Land just below the sticky bar, whatever its height (it wraps on
+      // phones). Rows can shift while a smooth scroll is moving (logos
+      // loading), so check once it stops and nudge if it landed off.
+      const land = (behavior) => {
+        const gap = target.getBoundingClientRect().top - ((jumpEl?.offsetHeight ?? 0) + 12);
+        if (Math.abs(gap) > 3) window.scrollTo({ top: window.scrollY + gap, behavior });
+      };
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      land(reduce ? "auto" : "smooth");
+      let settled;
+      const settle = () => { clearTimeout(settled); settled = setTimeout(() => {
+        window.removeEventListener("scroll", settle);
+        land("auto");
+      }, 150); };
+      window.addEventListener("scroll", settle);
+      settle();
+      return;
+    }
     const fav = e.target.closest("[data-fav]");
     if (fav) {
       toggleFavorite(fav.dataset.fav);
