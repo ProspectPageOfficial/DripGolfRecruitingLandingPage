@@ -66,13 +66,11 @@ export function fitView(profile, prefs = {}, title = "Your best-fit colleges.") 
         </h1>
       </div>
 
-      <nav id="fit-jump" class="tier-jump" aria-label="Jump to a tier">${raw(jumpButtons(groups))}</nav>
-
       ${raw(best ? summaryCard(profile, best) : "")}
 
       <div id="fit-favorites">${raw(favoritesSection(ranked, [], profile))}</div>
 
-      ${raw(searchBar(prefs))}
+      ${raw(searchBar(prefs, jumpButtons(groups)))}
 
       <div id="fit-results" class="stack-sm">
         ${raw(renderResults(ranked, groups, profile))}
@@ -120,7 +118,7 @@ function summaryCard(profile, best) {
  * away with this change. Anyone who wants those back should un-strip the
  * previous `filterBar` in git history rather than layering both.
  */
-function searchBar(prefs) {
+function searchBar(prefs, jump = "") {
   const initial = typeof prefs.search === "string" ? prefs.search : "";
   return html`
     <div class="card card-flat">
@@ -131,6 +129,7 @@ function searchBar(prefs) {
              spellcheck="false" placeholder="Stanford, ACC, ..."
              value="${initial}"
              class="search-input" />
+      <nav id="fit-jump" class="tier-jump" aria-label="Jump to a tier">${raw(jump)}</nav>
     </div>
   `;
 }
@@ -193,7 +192,7 @@ function renderResults(ranked, groups, profile, expanded = new Set(), favs = NO_
 /**
  * The buttons at the top: Likely / Target / Reach (and My colleges), each with
  * its count, so nobody has to scroll past hundreds of schools to reach Reach.
- * They follow the search, and stay on screen as the page scrolls (CSS sticky).
+ * They sit under the search box and follow what is typed in it.
  */
 function jumpButtons(groups, favCount = null) {
   const tierButtons = TIER_ORDER.map((tier) => {
@@ -482,11 +481,11 @@ export function bindFit(root, { profile, favorites = null }) {
       // A button, not a #link: the app's routes live in the # part of the URL.
       const target = root.querySelector(`#${jump.dataset.jump}`);
       if (!target) return;
-      // Land just below the sticky bar, whatever its height (it wraps on
-      // phones). Rows can shift while a smooth scroll is moving (logos
-      // loading), so check once it stops and nudge if it landed off.
+      // Land with the heading a little below the top of the screen. Rows can
+      // shift while a smooth scroll is moving (logos loading), so check once
+      // it stops and nudge if it landed off.
       const land = (behavior) => {
-        const gap = target.getBoundingClientRect().top - ((jumpEl?.offsetHeight ?? 0) + 12);
+        const gap = target.getBoundingClientRect().top - 16;
         if (Math.abs(gap) > 3) window.scrollTo({ top: window.scrollY + gap, behavior });
       };
       const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
