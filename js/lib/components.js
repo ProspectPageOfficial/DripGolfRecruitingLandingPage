@@ -7,7 +7,6 @@
  */
 import { html, raw, commas, initials } from "./dom.js";
 import { TIER_COPY, rankVerdict, gpaVerdict, satVerdict } from "./fit.js";
-import { COACHES_VERIFIED } from "../data/coaches.js";
 
 const TIER_STROKE = {
   likely: "var(--tier-likely)",
@@ -161,14 +160,6 @@ export function satVersus({ yourSat, schoolSat, tier = "target", size = "md", no
 /** Empty-state block. Better than rendering nothing and looking broken. */
 export const empty = (message) => html`<div class="empty">${message}</div>`;
 
-/** "2026-09-26" -> "Sep 2026". Parsed by hand so no timezone can shift it. */
-const monthYear = (iso) => {
-  const [y, m] = String(iso).split("-").map(Number);
-  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return MONTHS[m - 1] ? `${MONTHS[m - 1]} ${y}` : String(iso);
-};
-
 /** Digits only, so "(405) 269-6293" dials as tel:4052696293. Extensions drop. */
 const telHref = (phone) => "tel:" + String(phone).split(/ext/i)[0].replace(/[^\d+]/g, "");
 
@@ -178,7 +169,10 @@ const telHref = (phone) => "tel:" + String(phone).split(/ext/i)[0].replace(/[^\d
  * "not on file" line instead of an empty box.
  *
  * Email and phone are mailto:/tel: so a tap opens the golfer's own mail or
- * phone app -- the details stay readable on the card either way.
+ * phone app -- the details stay readable on the card either way. The card
+ * shows the name and contact only: the "Head coach" label already says the
+ * role, and the date the contact was read is kept in the data (data sources
+ * page), not on the card.
  *
  * @param {Object|null} coach
  * @param {"prominent"|"subtle"} style
@@ -206,9 +200,7 @@ export function coachCard(coach, style = "prominent") {
       <div class="coach-card-body">
         <span class="coach-card-eyebrow">Head coach</span>
         <b class="coach-card-name">${coach.name}</b>
-        <span class="coach-card-title muted">${coach.title}</span>
         <span class="coach-card-contact">${raw(email)}${raw(phone)}</span>
-        <span class="coach-card-verified">Checked ${monthYear(coach.checked || COACHES_VERIFIED)}</span>
       </div>
     </div>
   `;

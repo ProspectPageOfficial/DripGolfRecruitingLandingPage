@@ -817,7 +817,6 @@ table.data tbody tr:hover { background: var(--cream-2); }
   color: var(--muted);
 }
 .coach-card-name { font-size: 1rem; }
-.coach-card-title { font-size: 0.8rem; }
 .coach-card-contact {
   display: flex;
   flex-wrap: wrap;
@@ -831,7 +830,6 @@ table.data tbody tr:hover { background: var(--cream-2); }
   text-underline-offset: 2px;
   overflow-wrap: anywhere;
 }
-.coach-card-verified { font-size: 0.68rem; color: var(--muted); margin-top: 0.2rem; }
 
 /* Inline rank pair used inside a school-row's meta area. Same info as the
    full block, sized to sit next to the score without stealing the row. */
