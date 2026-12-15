@@ -21,7 +21,11 @@
  * A tour value that cannot be read (site down, page redesigned) changes
  * nothing: it is left as it was, never blanked.
  */
-import { PLAYER_ID, profileUrl, standingsUrl, parseProfile, parseStandings } from "../../../js/data/dripgolf.js";
+import {
+  PLAYER_ID, profileUrl, standingsUrl, parseProfile, parseStandings, autoMatch, mergeRosters, directoryPlayers,
+} from "../../../js/data/dripgolf.js";
+import { DRIP_HISTORY } from "../../../js/data/dripgolf-history.js";
+import { DRIP_DIRECTORY } from "../../../js/data/dripgolf-directory.js";
 import { page as fetchTourPage } from "../drip-golf.mjs";
 
 export const SYNC_KEY = "tour-sync";
@@ -86,4 +90,46 @@ export async function syncFromTour(store, tourPlayerId, {
 
   await store.setJSON(SYNC_KEY, { playerId: id, at: new Date(now).toISOString(), age, ...fresh });
   return true;
+}
+
+export const LINK_KEY = "golf-scoring";
+const AUTO_CHECK_EVERY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A page with no linked tour profile gets one saved when the golfer matches
+ * exactly one tour player (autoMatch: same full name, and hometown or class
+ * year agreeing, nothing disagreeing). The page already matched this way on
+ * screen to show tournaments; saving it lets the rank refresh (here and the
+ * nightly job) reach the page too. Never when the owner removed a link
+ * (`tourOff`). A page with no match is checked again at most once a day.
+ *
+ * @param store  the golfer's document store
+ * @param db     for tour_players (players found since the shipped snapshot)
+ * @returns {Promise<string|null>} the linked tour player id, if any
+ */
+export async function autoLinkTour(store, db, { now = Date.now() } = {}) {
+  const link = (await store.get(LINK_KEY)) || {};
+  if (link.tourPlayerId) return String(link.tourPlayerId);
+  if (link.tourOff) return null;
+  if (link.autoCheckedAt && now - Date.parse(link.autoCheckedAt) < AUTO_CHECK_EVERY_MS) return null;
+
+  const personal = (await store.get("personal-overrides")) || {};
+  const page = ((await store.get("portfolio")) || {}).personal || {};
+  const who = {
+    name: personal.name || page.name,
+    hometown: personal.hometown || page.hometown,
+    classYear: personal.class_year || page.class_year,
+  };
+  let found = [];
+  try { found = directoryPlayers((await db.listTourPlayers()).map((r) => [r.id, r.name, r.seasons, r.hometown, r.class_year])); }
+  catch { /* tour_players unavailable: the shipped lists still match */ }
+  const match = autoMatch(mergeRosters([], DRIP_HISTORY, [...found, ...directoryPlayers(DRIP_DIRECTORY)]), who);
+
+  if (!match) {
+    await store.setJSON(LINK_KEY, { ...link, autoCheckedAt: new Date(now).toISOString() });
+    return null;
+  }
+  const { autoCheckedAt, ...rest } = link;
+  await store.setJSON(LINK_KEY, { ...rest, tourPlayerId: match.id, autoLinked: true });
+  return match.id;
 }

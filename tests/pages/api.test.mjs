@@ -769,3 +769,49 @@ test("favorites: the owner saves and reads their list; nobody else can see or ch
   assert.ok(cleanFavorites(Array.from({ length: 201 }, (_, i) => `c-${i}`)).error, "the list has a sensible cap");
   assert.ok(cleanFavorites("stanford").error);
 });
+
+// ---- Saving a certain tour match, so the rank refresh reaches the page ----
+import { autoLinkTour } from "../../netlify/functions/_lib/tour-sync.mjs";
+
+test("a page with no tour link gets one saved when the match is certain", async () => {
+  const noDb = { listTourPlayers: async () => [] };
+  const store = memStore({ "personal-overrides": { name: "Grayson Dodge", hometown: "Durham, NC", class_year: "Class of 2029" } });
+  assert.equal(await autoLinkTour(store, noDb), "357557");
+  assert.deepEqual(store.docs["golf-scoring"], { tourPlayerId: "357557", autoLinked: true });
+  // Hand-typed scoring stats are kept alongside the new link.
+  const typed = memStore({ "personal-overrides": { name: "Grayson Dodge", class_year: "Class of 2029" }, "golf-scoring": { manual: { Pars: "10" } } });
+  assert.equal(await autoLinkTour(typed, noDb), "357557");
+  assert.deepEqual(typed.docs["golf-scoring"].manual, { Pars: "10" });
+});
+
+test("auto-linking never overrides the owner, and never guesses", async () => {
+  const noDb = { listTourPlayers: async () => [] };
+  // The owner removed a link: leave it off.
+  const off = memStore({ "personal-overrides": { name: "Grayson Dodge", class_year: "Class of 2029" }, "golf-scoring": { tourOff: true } });
+  assert.equal(await autoLinkTour(off, noDb), null);
+  assert.equal(off.docs["golf-scoring"].tourPlayerId, undefined);
+  // An existing link is kept as is.
+  const linked = memStore({ "golf-scoring": { tourPlayerId: "123" } });
+  assert.equal(await autoLinkTour(linked, noDb), "123");
+  // Two tour players share the name and nothing tells them apart: no link.
+  const twins = memStore({ "personal-overrides": { name: "Alisa Davidova", hometown: "Roanoke, VA" } });
+  assert.equal(await autoLinkTour(twins, noDb), null);
+  // The class year tells them apart: linked.
+  const one = memStore({ "personal-overrides": { name: "Alisa Davidova", hometown: "Roanoke, VA", class_year: "Class of 2027" } });
+  assert.equal(await autoLinkTour(one, noDb), "98757");
+  // A disagreeing hometown is not a match.
+  const wrongTown = memStore({ "personal-overrides": { name: "Grayson Dodge", hometown: "Tampa, FL", class_year: "Class of 2029" } });
+  assert.equal(await autoLinkTour(wrongTown, noDb), null);
+});
+
+test("no match is checked again at most once a day; players found by the jobs count", async () => {
+  let asked = 0;
+  const db = { listTourPlayers: async () => { asked++; return [{ id: "910001", name: "Zed Newplayer", seasons: "2027", hometown: "Cary, NC", class_year: "2030" }]; } };
+  const store = memStore({ "personal-overrides": { name: "Nobody Atall", class_year: "Class of 2030" } });
+  const t0 = Date.parse("2026-12-15T12:00:00Z");
+  assert.equal(await autoLinkTour(store, db, { now: t0 }), null);
+  assert.equal(await autoLinkTour(store, db, { now: t0 + 3600_000 }), null);
+  assert.equal(asked, 1, "not re-checked within the day");
+  const newcomer = memStore({ "personal-overrides": { name: "Zed Newplayer", hometown: "Cary, NC" } });
+  assert.equal(await autoLinkTour(newcomer, db), "910001");
+});

@@ -270,7 +270,9 @@ If you add a data field, add it there too.
   lists. Update it once a season.
 - A golfer page with no linked tour profile is matched to one automatically,
   and only when the match is certain (`autoMatch` in `js/data/dripgolf.js`).
-  Owners can turn it off.
+  The server saves that link the first time the page loads
+  (`autoLinkTour` in `netlify/functions/_lib/tour-sync.mjs`), so the rank
+  refresh reaches the page too. Owners can remove it, and it stays off.
 - The current tour season is read live by `/api/drip-golf`. It parses
   dripgolftour.com's HTML, so a redesign there can break the lookup. Sign-up
   still works if it does.
