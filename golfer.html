@@ -1882,7 +1882,7 @@ body.is-owner #analytics-section.is-empty { display: block; }
               title="Edit site theme colors" aria-label="Edit site theme colors">🎨 Edit Site Theme</button>
       <button type="button" id="rank-edit-btn" class="hero-tool"
               title="Edit your rankings"
-              aria-label="Edit your JGS, TUGR, CGA and Drip Golf rankings">✏️ Edit Rankings</button>
+              aria-label="Edit your CGA and Drip Golf rankings">✏️ Edit Rankings</button>
     </div>
 
     <div class="hero-content">
@@ -2365,15 +2365,12 @@ body.is-owner #analytics-section.is-empty { display: block; }
     <div class="theme-modal-card" role="document">
       <h3 id="rank-modal-title">✏️ Your Rankings</h3>
       <p class="theme-modal-help">
-        Update these whenever your rankings change. Type a number, <strong>N/A</strong>,
-        or leave a box blank to go back to the original value. Your
-        <strong>JGS rank</strong> also updates your College Best Fit scores.
+        Your <strong>JGS</strong> and <strong>TUGR</strong> ranks come from your
+        Drip Golf Tour profile and update automatically, so they can't be edited here.
+        For the ranks below, type a number, <strong>N/A</strong>, or leave a box
+        blank to go back to the original value.
       </p>
       <form id="rank-form" novalidate>
-        <label class="theme-field"><span>JGS Rank</span>
-          <input class="rank-input" name="Overall JGS Rank" inputmode="numeric" autocomplete="off" placeholder="e.g. 850"></label>
-        <label class="theme-field"><span>TUGR Rank</span>
-          <input class="rank-input" name="TUGR Rank" inputmode="numeric" autocomplete="off" placeholder="e.g. 1200"></label>
         <label class="theme-field"><span>CGA Rank</span>
           <input class="rank-input" name="CGA Rank" inputmode="numeric" autocomplete="off" placeholder="N/A"></label>
         <label class="theme-field"><span>Drip Golf Rank</span>
@@ -5383,14 +5380,16 @@ const PORTFOLIO_DATA = {
   })();
 
 
-  // ---------- RankEditor: the owner's JGS / TUGR / CGA / Drip Golf ranks ----------
+  // ---------- RankEditor: the owner's CGA / Drip Golf ranks ----------
   // Saves to /api/golf-stats (owner only). /api/golfer layers the saved
   // values over the imported stats on every load, so after a save the page
   // updates in place here, and the dashboard / College Best Fit pick the new
   // JGS rank up the next time they load.
   const RankEditor = (() => {
     const API = "/api/golf-stats";
-    const FIELDS = ["Overall JGS Rank", "TUGR Rank", "CGA Rank", "Drip Golf Rank"];
+    // JGS and TUGR are not here: they come from the Drip Golf Tour only and
+    // /api/golf-stats refuses them.
+    const FIELDS = ["CGA Rank", "Drip Golf Rank"];
 
     function open() {
       const form = document.getElementById("rank-form");

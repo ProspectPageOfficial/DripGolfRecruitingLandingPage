@@ -20,6 +20,7 @@
 import { tenant } from "./_lib/tenant.mjs";
 import { json, preflight } from "./_lib/http.mjs";
 import { syncFromTour } from "./_lib/tour-sync.mjs";
+import { ownerRanks } from "./golf-stats.mjs";
 
 /** How long a page view waits for the daily tour refresh before going on without it. */
 const SYNC_WAIT_MS = 4000;
@@ -53,9 +54,10 @@ export default async function handler(req) {
     store.get("portfolio"), store.get("golf-stats"), store.get("golf-scoring"),
   ]);
   const portfolio = { ...EMPTY_PORTFOLIO, ...(saved || {}) };
-  // The owner's own rankings (/api/golf-stats) over the imported ones, so
-  // the page, resume, dashboard and College Best Fit all follow an edit.
-  portfolio.golf = { ...portfolio.golf, stats: { ...(portfolio.golf?.stats || {}), ...(ranks || {}) } };
+  // The owner's own CGA / Drip Golf ranks (/api/golf-stats) over the imported
+  // ones. JGS and TUGR come from the tour only: ownerRanks() drops any value
+  // a family saved before those were locked.
+  portfolio.golf = { ...portfolio.golf, stats: { ...(portfolio.golf?.stats || {}), ...ownerRanks(ranks) } };
   // Scoring stats the owner typed in (/api/golf-scoring) over imported ones.
   // A linked Drip Golf Tour profile is read live by the page itself.
   portfolio.golf.scoring = { ...(portfolio.golf.scoring || {}), ...(scoring?.manual || {}) };

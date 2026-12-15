@@ -236,25 +236,42 @@ test("the survey can ask whether sign-ups are open", async () => {
   finally { process.env.SIGNUPS_ENABLED = "true"; }
 });
 
-test("an owner can edit their rankings and every reader sees them", async () => {
+test("an owner can edit their CGA and Drip Golf ranks, and every reader sees them", async () => {
   await ready;
   const put = await call(golfStats, "golf-stats", { method: "PUT", golfer: "ava-reed", token: ava.session.access_token,
-    body: { "Overall JGS Rank": "#1,234", "TUGR Rank": "900", "CGA Rank": "n/a", "Drip Golf Rank": "12" } });
+    body: { "CGA Rank": "n/a", "Drip Golf Rank": "#12" } });
   assert.equal(put.status, 200);
-  assert.deepEqual(put.body, { "Overall JGS Rank": "1234", "TUGR Rank": "900", "CGA Rank": "N/A", "Drip Golf Rank": "12" });
-
-  // /api/golfer layers them over the sign-up value (850), which is what the
-  // page, the dashboard and College Best Fit read.
+  assert.deepEqual(put.body, { "CGA Rank": "N/A", "Drip Golf Rank": "12" });
   const page = await call(golfer, "golfer", { golfer: "ava-reed" });
-  assert.equal(page.body.portfolio.golf.stats["Overall JGS Rank"], "1234");
   assert.equal(page.body.portfolio.golf.stats["CGA Rank"], "N/A");
+  assert.equal(page.body.portfolio.golf.stats["Drip Golf Rank"], "12");
 
-  // A blank box drops the owner's value and falls back to the original.
+  // A blank box drops the owner's value.
   await call(golfStats, "golf-stats", { method: "PUT", golfer: "ava-reed", token: ava.session.access_token,
-    body: { "Overall JGS Rank": "" } });
+    body: { "CGA Rank": "" } });
   const back = await call(golfer, "golfer", { golfer: "ava-reed" });
-  assert.equal(back.body.portfolio.golf.stats["Overall JGS Rank"], "850");
-  assert.equal(back.body.portfolio.golf.stats["TUGR Rank"], "900", "other ranks untouched");
+  assert.equal(back.body.portfolio.golf.stats["CGA Rank"], undefined);
+  assert.equal(back.body.portfolio.golf.stats["Drip Golf Rank"], "12", "other ranks untouched");
+});
+
+test("JGS and TUGR ranks come from the tour only: families cannot set them", async () => {
+  await ready;
+  const put = await call(golfStats, "golf-stats", { method: "PUT", golfer: "ava-reed", token: ava.session.access_token,
+    body: { "Overall JGS Rank": "1", "TUGR Rank": "1" } });
+  assert.equal(put.status, 400);
+  assert.match(put.body.error, /Drip Golf Tour/);
+
+  // A value saved before the lock is ignored everywhere.
+  const before = await call(golfer, "golfer", { golfer: "ava-reed" });
+  const signupRank = before.body.portfolio.golf.stats["Overall JGS Rank"];
+  const avaPage = await db.getGolferBySlug("ava-reed");
+  await db.setDoc(avaPage.id, "golf-stats", { "Overall JGS Rank": "1", "TUGR Rank": "1", "CGA Rank": "7" });
+  const after = await call(golfer, "golfer", { golfer: "ava-reed" });
+  assert.equal(after.body.portfolio.golf.stats["Overall JGS Rank"], signupRank, "old typed JGS rank ignored");
+  assert.notEqual(after.body.portfolio.golf.stats["TUGR Rank"], "1", "old typed TUGR rank ignored");
+  assert.equal(after.body.portfolio.golf.stats["CGA Rank"], "7");
+  const get = await call(golfStats, "golf-stats", { golfer: "ava-reed" });
+  assert.deepEqual(get.body, { "CGA Rank": "7" });
 });
 
 test("rankings are owner-only and must be real numbers", async () => {
@@ -265,7 +282,7 @@ test("rankings are owner-only and must be real numbers", async () => {
     body: { "TUGR Rank": "1" } });
   assert.equal(other.status, 401, "another family cannot set Ava's ranks");
   const bad = await call(golfStats, "golf-stats", { method: "PUT", golfer: "ava-reed", token: ava.session.access_token,
-    body: { "Overall JGS Rank": "top 10" } });
+    body: { "Drip Golf Rank": "top 10" } });
   assert.equal(bad.status, 400);
   assert.deepEqual(cleanRank(" 0 "), { error: cleanRank("x").error });
   assert.deepEqual(cleanRank("12,080"), { value: "12080" });

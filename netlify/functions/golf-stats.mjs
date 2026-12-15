@@ -1,15 +1,18 @@
 /**
- * /api/golf-stats — the owner's own rankings: JGS, TUGR, CGA, Drip Golf.
+ * /api/golf-stats — the owner's own rankings: CGA and Drip Golf.
  *
- * GET  → public. The owner's saved values, e.g. { "Overall JGS Rank": "850" }.
- * PUT  → owner only. Body: any of the four keys. A value is a rank number
+ * GET  → public. The owner's saved values, e.g. { "CGA Rank": "N/A" }.
+ * PUT  → owner only. Body: either key. A value is a rank number
  *        ("#1,234" is cleaned to "1234"), "N/A", or "" to drop the owner's
  *        value and fall back to the imported one.
  *
- * Rankings move every few weeks, and the imported/sign-up values never
- * would. /api/golfer layers these over the portfolio's golf.stats, so the
- * page, the resume PDF, the dashboard and College Best Fit (which scores on
- * "Overall JGS Rank") all follow an edit here.
+ * JGS and TUGR ranks are NOT editable (LOCKED_FIELDS): they come only from
+ * the golfer's Drip Golf Tour profile (sign-up and _lib/tour-sync.mjs), so a
+ * family cannot type in a better number. A PUT naming one is refused, and
+ * /api/golfer ignores any value saved before the lock.
+ *
+ * /api/golfer layers these over the portfolio's golf.stats, so the page,
+ * the resume PDF and the dashboard all follow an edit here.
  *
  * Storage: one JSON document per golfer in Supabase (golfer_docs table,
  * key "golf-stats"), reached through _lib/tenant.mjs.
@@ -23,7 +26,15 @@ import { json, preflight, readJson } from "./_lib/http.mjs";
 export const BLOB_KEY = "golf-stats";
 
 /** The page's own labels, so the values drop straight into golf.stats. */
-export const RANK_FIELDS = Object.freeze(["Overall JGS Rank", "TUGR Rank", "CGA Rank", "Drip Golf Rank"]);
+export const RANK_FIELDS = Object.freeze(["CGA Rank", "Drip Golf Rank"]);
+
+/** Read from the Drip Golf Tour only; families cannot set these. */
+export const LOCKED_FIELDS = Object.freeze(["Overall JGS Rank", "TUGR Rank"]);
+
+/** An owner's saved rankings with the tour-only ones taken out. */
+export const ownerRanks = (saved) =>
+  Object.fromEntries(Object.entries(saved && typeof saved === "object" ? saved : {})
+    .filter(([k]) => RANK_FIELDS.includes(k)));
 
 /**
  * "#1,234" -> "1234"; "n/a" -> "N/A"; "" -> null (clear). Anything else is
@@ -47,8 +58,7 @@ export default async function handler(req) {
   const { store } = t;
 
   if (req.method === "GET") {
-    const saved = await store.get(BLOB_KEY);
-    return json(200, saved && typeof saved === "object" ? saved : {});
+    return json(200, ownerRanks(await store.get(BLOB_KEY)));
   }
 
   if (req.method === "PUT") {
@@ -56,8 +66,11 @@ export default async function handler(req) {
     const body = await readJson(req);
     if (!body || typeof body !== "object") return json(400, { error: "Invalid JSON body" });
 
-    const current = (await store.get(BLOB_KEY)) || {};
-    const next = { ...current };
+    const locked = LOCKED_FIELDS.filter((f) => f in body);
+    if (locked.length) {
+      return json(400, { error: `${locked.join(" and ")} come from your Drip Golf Tour profile and update automatically.` });
+    }
+    const next = ownerRanks(await store.get(BLOB_KEY));
     for (const field of RANK_FIELDS) {
       if (!(field in body)) continue;
       const { value, error } = cleanRank(body[field]);
