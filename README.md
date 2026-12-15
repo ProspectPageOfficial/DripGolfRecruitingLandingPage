@@ -133,6 +133,7 @@ that the signed-in user owns that golfer.
 | `/api/theme` | Page colors |
 | `/api/drip-golf` | Drip Golf Tour standings and player profiles |
 | `/api/tour-players` | Tour players found by the scheduled jobs, for the sign-up name search |
+| `/api/fit-favorites` | The colleges a family starred in College Best Fit (owner only) |
 
 ### Scheduled jobs
 

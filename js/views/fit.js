@@ -67,6 +67,9 @@ export function fitView(profile, prefs = {}, title = "Your best-fit colleges.") 
       </div>
 
       ${raw(best ? summaryCard(profile, best) : "")}
+
+      <div id="fit-favorites">${raw(favoritesSection(ranked, [], profile))}</div>
+
       ${raw(searchBar(prefs))}
 
       <div id="fit-results" class="stack-sm">
@@ -153,7 +156,9 @@ function rosterNote(school, profile) {
   return o ? html`<div class="school-roster">${o.text}</div>` : "";
 }
 
-function tierBlock(tier, rows, profile, expanded = false) {
+const NO_FAVORITES = new Set();
+
+function tierBlock(tier, rows, profile, expanded = false, favs = NO_FAVORITES) {
   if (!rows.length) return "";
   const shown = expanded ? rows : rows.slice(0, PAGE);
   return html`
@@ -162,7 +167,7 @@ function tierBlock(tier, rows, profile, expanded = false) {
       <h3>${TIER_COPY[tier].blurb}</h3>
       <span class="count">${rows.length} ${rows.length === 1 ? "program" : "programs"}</span>
     </div>
-    <div class="stack-sm">${raw(shown.map((r) => schoolRow(r, profile)).join(""))}</div>
+    <div class="stack-sm">${raw(shown.map((r) => schoolRow(r, profile, favs)).join(""))}</div>
     ${raw(rows.length > shown.length
       ? html`<button class="btn btn-sm btn-ghost btn-block" type="button" data-more="${tier}">
           Show all ${rows.length} ${TIER_COPY[tier].label} programs
@@ -176,14 +181,45 @@ function tierBlock(tier, rows, profile, expanded = false) {
  * the live-search handler in bindFit can re-render just this container on
  * every keystroke without disturbing the search input's focus or caret.
  */
-function renderResults(ranked, groups, profile, expanded = new Set()) {
+function renderResults(ranked, groups, profile, expanded = new Set(), favs = NO_FAVORITES) {
   if (!ranked.length) {
     return empty("No schools match that search. Clear it to see the full list.");
   }
-  return TIER_ORDER.map((tier) => tierBlock(tier, groups[tier], profile, expanded.has(tier))).join("");
+  return TIER_ORDER.map((tier) => tierBlock(tier, groups[tier], profile, expanded.has(tier), favs)).join("");
 }
 
-function schoolRow({ school, fit }, profile) {
+/** The star on each school: adds it to (or removes it from) "My colleges". */
+function starButton(school, on) {
+  const label = on ? `Remove ${school.name} from my colleges` : `Add ${school.name} to my colleges`;
+  return html`<button type="button" class="fav-btn" data-fav="${school.id}"
+    aria-pressed="${String(on)}" aria-label="${label}" title="${label}">${on ? "★" : "☆"}</button>`;
+}
+
+/**
+ * "My colleges": the schools the family starred, in the order they starred
+ * them (newest first), scored like every other row. Shown above the search
+ * and not filtered by it, so the list is always in view.
+ */
+function favoritesSection(ranked, ids, profile, note = "") {
+  const byId = new Map(ranked.map((r) => [r.school.id, r]));
+  const rows = ids.map((id) => byId.get(id)).filter(Boolean);
+  const favs = new Set(rows.map((r) => r.school.id));
+  return html`
+    <div class="card card-flat stack-sm fav-card">
+      <div class="tier-head">
+        <span class="fav-star" aria-hidden="true">★</span>
+        <h3>My colleges</h3>
+        <span class="count">${rows.length} ${rows.length === 1 ? "school" : "schools"}</span>
+      </div>
+      ${raw(rows.length
+        ? html`<div class="stack-sm">${raw(rows.map((r) => schoolRow(r, profile, favs)).join(""))}</div>`
+        : html`<p class="muted" style="font-size:.88rem">Tap the ☆ on any school below to keep it here.</p>`)}
+      ${raw(note ? html`<p class="field-hint" role="status">${note}</p>` : "")}
+    </div>
+  `;
+}
+
+function schoolRow({ school, fit }, profile, favs = NO_FAVORITES) {
   return html`
     <div>
       <div class="school-row" data-school="${school.id}" role="button" tabindex="0"
@@ -206,7 +242,10 @@ function schoolRow({ school, fit }, profile) {
             </span>
           </div>
         </div>
-        ${raw(tierPill(fit.tier))}
+        <div class="school-end">
+          ${raw(tierPill(fit.tier))}
+          ${raw(starButton(school, favs.has(school.id)))}
+        </div>
       </div>
       <div class="school-detail" data-detail="${school.id}" hidden>
         ${raw(detailBody(school, fit, profile))}
@@ -337,7 +376,7 @@ function versusStack(profile, school, fit, size) {
  */
 const fitListeners = new WeakMap();
 
-export function bindFit(root, { profile }) {
+export function bindFit(root, { profile, favorites = null }) {
   fitListeners.get(root)?.abort();
   const listeners = new AbortController();
   fitListeners.set(root, listeners);
@@ -345,17 +384,51 @@ export function bindFit(root, { profile }) {
 
   const searchEl = root.querySelector("#p-search");
   const resultsEl = root.querySelector("#fit-results");
+  const favsEl = root.querySelector("#fit-favorites");
 
   // Tiers the golfer has opened with "Show all". A new search closes them
   // again, since a different query is a different list.
   const expanded = new Set();
+
+  // Favorites: ids, newest first. Every school, unfiltered, so "My colleges"
+  // keeps its rows whatever is typed in the search.
+  const everySchool = rankSchools(profile, colleges, {});
+  const known = new Set(everySchool.map((r) => r.school.id));
+  let favIds = [];
+  const paintFavorites = (note = "") => {
+    if (favsEl) favsEl.innerHTML = favoritesSection(everySchool, favIds, profile, note);
+    const on = new Set(favIds);
+    for (const btn of root.querySelectorAll("#fit-results [data-fav]")) {
+      const id = btn.dataset.fav;
+      if ((btn.getAttribute("aria-pressed") === "true") !== on.has(id)) {
+        btn.outerHTML = starButton(everySchool.find((r) => r.school.id === id).school, on.has(id));
+      }
+    }
+  };
+  if (!favorites) favsEl?.remove();
+  favorites?.load().then((ids) => {
+    if (signal.aborted) return;
+    favIds = ids.filter((id) => known.has(id));
+    paintFavorites();
+  });
+
+  const toggleFavorite = async (id) => {
+    if (!favorites || !known.has(id)) return;
+    const before = favIds;
+    favIds = favIds.includes(id) ? favIds.filter((x) => x !== id) : [id, ...favIds];
+    paintFavorites();
+    if (!(await favorites.save(favIds))) {
+      favIds = before;
+      paintFavorites("Couldn't save your list. Check your connection and try again.");
+    }
+  };
 
   const applySearch = () => {
     if (!resultsEl) return;
     const prefs = { search: searchEl?.value ?? "" };
     const ranked = rankSchools(profile, colleges, prefs);
     const groups = groupByTier(ranked);
-    resultsEl.innerHTML = renderResults(ranked, groups, profile, expanded);
+    resultsEl.innerHTML = renderResults(ranked, groups, profile, expanded, new Set(favIds));
   };
 
   searchEl?.addEventListener("input", () => {
@@ -363,10 +436,11 @@ export function bindFit(root, { profile }) {
     applySearch();
   });
 
+  // A school can be listed twice (in "My colleges" and in its tier), so the
+  // detail is found next to the row that was clicked, not by id.
   const toggle = (rowEl) => {
-    const id = rowEl.dataset.school;
-    const detail = root.querySelector(`[data-detail="${id}"]`);
-    if (!detail) return;
+    const detail = rowEl.nextElementSibling;
+    if (!detail?.matches("[data-detail]")) return;
     const open = detail.hasAttribute("hidden");
     detail.toggleAttribute("hidden", !open);
     rowEl.classList.toggle("open", open);
@@ -376,6 +450,11 @@ export function bindFit(root, { profile }) {
   // Event delegation on `root` survives the innerHTML swap in applySearch,
   // which would detach any listener attached directly to a row element.
   root.addEventListener("click", (e) => {
+    const fav = e.target.closest("[data-fav]");
+    if (fav) {
+      toggleFavorite(fav.dataset.fav);
+      return;
+    }
     const more = e.target.closest("[data-more]");
     if (more) {
       expanded.add(more.dataset.more);
@@ -387,6 +466,7 @@ export function bindFit(root, { profile }) {
   }, { signal });
   root.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target.closest("[data-fav]")) return; // the star is a real button
     const row = e.target.closest(".school-row");
     if (!row) return;
     e.preventDefault();

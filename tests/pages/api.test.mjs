@@ -746,3 +746,26 @@ test("weekly sweep: searches the players page and hands new names to the hourly 
   const uno = (await db.listTourPlayers()).find((p) => p.id === "990001");
   assert.deepEqual([uno.name, uno.hometown, uno.seasons, uno.source], ["Qqx Uno", "Durham, NC", "2027", "search"]);
 });
+
+// ---- College Best Fit favorites ----
+import fitFavorites, { cleanFavorites } from "../../netlify/functions/fit-favorites.mjs";
+
+test("favorites: the owner saves and reads their list; nobody else can see or change it", async () => {
+  await ready;
+  const own = { golfer: "ava-reed", token: ava.session.access_token };
+  assert.deepEqual((await call(fitFavorites, "fit-favorites", own)).body, { ids: [] });
+  const put = await call(fitFavorites, "fit-favorites", { ...own, method: "PUT", body: { ids: ["stanford", "naia-keiser", "stanford"] } });
+  assert.equal(put.status, 200);
+  assert.deepEqual(put.body.ids, ["stanford", "naia-keiser"], "duplicates dropped, order kept");
+  assert.deepEqual((await call(fitFavorites, "fit-favorites", own)).body.ids, ["stanford", "naia-keiser"]);
+
+  assert.equal((await call(fitFavorites, "fit-favorites", { golfer: "ava-reed" })).status, 401, "private: a visitor can't read it");
+  assert.equal((await call(fitFavorites, "fit-favorites", { golfer: "ava-reed", token: luke.session.access_token })).status, 401,
+    "another family can't read it");
+  assert.equal((await call(fitFavorites, "fit-favorites", { golfer: "ava-reed", token: luke.session.access_token,
+    method: "PUT", body: { ids: [] } })).status, 401);
+
+  assert.equal((await call(fitFavorites, "fit-favorites", { ...own, method: "PUT", body: { ids: ["<script>"] } })).status, 400);
+  assert.ok(cleanFavorites(Array.from({ length: 201 }, (_, i) => `c-${i}`)).error, "the list has a sensible cap");
+  assert.ok(cleanFavorites("stanford").error);
+});

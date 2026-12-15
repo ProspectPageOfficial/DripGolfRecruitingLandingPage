@@ -466,6 +466,32 @@ table.data tbody tr:hover { background: var(--cream-2); }
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 .school-row:hover { border-color: var(--sage); transform: translateX(2px); }
+
+/* Tier pill with the favorite star under it, in the row's last column. */
+.school-end { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+.fav-btn {
+  width: 34px; height: 34px;
+  display: inline-grid; place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 1.05rem; line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.fav-btn:hover { color: var(--tier-target); border-color: var(--tier-target); }
+.fav-btn[aria-pressed="true"] { color: var(--tier-target); border-color: var(--tier-target); background: var(--tier-target-bg); }
+.fav-btn:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+.fav-card .tier-head { margin-top: 0; }
+.fav-star { color: var(--tier-target); font-size: 1.1rem; }
+.school-row > div { min-width: 0; }
+/* Phones: the tier pill and star get their own line under the school, so
+   nothing is pushed off the right edge. */
+@media (max-width: 560px) {
+  .school-row { grid-template-columns: 38px 44px 1fr; }
+  .school-end { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; align-items: center; gap: 0.6rem; }
+}
 .school-row.open { border-color: var(--sage); }
 .school-score {
   font-family: var(--font-display);

@@ -24,6 +24,7 @@ import {
 import { loadAccount, saveAccount, clearAccount, fetchAccountGolfer } from "./data/account.js";
 import { dashboardView, bindDeleteAccount, exampleBanner, examplePagePanel } from "./views/dashboard.js";
 import { fitView, bindFit } from "./views/fit.js";
+import { accountFavorites, browserFavorites } from "./data/favorites.js";
 import { provenanceView } from "./views/provenance.js";
 import { faqView } from "./views/faq.js";
 import { termsView, privacyView } from "./views/legal.js";
@@ -195,7 +196,7 @@ function paint(ctx, active, body) {
 
 /** Per-route event wiring. Views stay pure-ish; binding is explicit. */
 function bindFor(key, ctx = {}) {
-  if (key === "my-fit") bindFit(root, { profile: ctx.mine });
+  if (key === "my-fit") bindFit(root, { profile: ctx.mine, favorites: accountFavorites(ctx.account.slug) });
   if (key === "my" || key === "welcome") {
     bindDeleteAccount(root, {
       email: key === "my" ? ctx.account.session?.user?.email || "" : ctx.answers?.email || "",
@@ -223,9 +224,9 @@ function bindFor(key, ctx = {}) {
   }
 
   if (key === "welcome") bindWelcome(root);
-  if (key === "welcome-fit") bindFit(root, { profile: mockGolfer(loadAnswers()) });
+  if (key === "welcome-fit") bindFit(root, { profile: mockGolfer(loadAnswers()), favorites: browserFavorites("preview") });
 
-  if (key === "example-fit") bindFit(root, { profile: buildGolfer(ui.live) });
+  if (key === "example-fit") bindFit(root, { profile: buildGolfer(ui.live), favorites: browserFavorites("example") });
 
 }
 

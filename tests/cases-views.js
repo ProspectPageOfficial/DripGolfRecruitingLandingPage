@@ -283,6 +283,19 @@ export const viewCases = [
     },
   },
   {
+    name: "fit view: every school has a favorite star, and an empty My colleges list explains it",
+    run: (assert) => {
+      const out = fitView(luke, {});
+      assert.ok(out.includes('id="fit-favorites"'), "My colleges slot");
+      assert.ok(out.includes("My colleges"));
+      assert.ok(out.includes("Tap the ☆ on any school"), "empty list says how to add one");
+      const stars = out.match(/data-fav="/g) || [];
+      assert.ok(stars.length >= 25, `a star per listed school (found ${stars.length})`);
+      assert.ok(out.includes('aria-pressed="false"'), "stars start off");
+      assert.ok(/aria-label="Add [^"]+ to my colleges"/.test(out), "each star says what it does");
+    },
+  },
+  {
     name: "fit view shows the top pick's head coach contact in place",
     run: (assert) => {
       // The summary card shows the coach's name and contact details directly,
