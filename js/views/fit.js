@@ -340,6 +340,7 @@ function versusStack(profile, school, fit, size) {
           teamRank: teamRankFor(school),
         tier: fit.tier,
         size,
+        note: false,
       })
     : "";
 
@@ -349,6 +350,7 @@ function versusStack(profile, school, fit, size) {
         schoolGpa: school.avgGPA,
         tier: fit.tier,
         size,
+        note: false,
       })
     : "";
 
@@ -358,6 +360,7 @@ function versusStack(profile, school, fit, size) {
         schoolSat: school.avgSAT,
         tier: fit.tier,
         size,
+        note: false,
       })
     : "";
 

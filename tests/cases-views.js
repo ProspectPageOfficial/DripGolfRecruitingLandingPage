@@ -283,6 +283,15 @@ export const viewCases = [
     },
   },
   {
+    name: "fit view: comparisons show the two numbers only, no explanation line under them",
+    run: (assert) => {
+      const out = fitView({ ...luke, gpa: 3.8, sat: 1390 }, {});
+      assert.ok(out.includes("stat-versus"), "comparisons are still there");
+      assert.ok(!out.includes("stat-versus-phrase"), "no explanation line in College Best Fit");
+      assert.ok(!out.includes("Estimated from the team"), "no ranking note");
+    },
+  },
+  {
     name: "fit view: every school has a favorite star, and an empty My colleges list explains it",
     run: (assert) => {
       const out = fitView(luke, {});

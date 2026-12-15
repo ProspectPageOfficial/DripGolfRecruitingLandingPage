@@ -109,7 +109,7 @@ export function statVersus({
 }
 
 /** JGS rank versus the roster's average senior-year JGS rank. */
-export function rankVersus({ yourRank, rosterRank, estimated = false, teamRank = null, tier = "target", size = "md" }) {
+export function rankVersus({ yourRank, rosterRank, estimated = false, teamRank = null, tier = "target", size = "md", note = true }) {
   const { direction, phrase } = rankVerdict(yourRank, rosterRank);
   // Every roster number is modelled (data/colleges.js): from the team's own
   // national ranking when it has one, else from its conference. Say which.
@@ -121,7 +121,7 @@ export function rankVersus({ yourRank, rosterRank, estimated = false, teamRank =
     yourLabel: "Your JGS rank",
     yourDisplay: `#${commas(yourRank)}`,
     theirDisplay: `#${commas(rosterRank)}`,
-    direction, phrase: phrase + basis, tier, size,
+    direction, phrase: note ? phrase + basis : "", tier, size,
   });
 }
 
@@ -135,26 +135,26 @@ export const teamRankFor = (school) =>
     : school.rankScale === "girls" ? school.womenTeamRank ?? null : school.teamRank ?? null;
 
 /** GPA versus the school's admitted average. */
-export function gpaVersus({ yourGpa, schoolGpa, tier = "target", size = "md" }) {
+export function gpaVersus({ yourGpa, schoolGpa, tier = "target", size = "md", note = true }) {
   const { direction, phrase } = gpaVerdict(yourGpa, schoolGpa);
   return statVersus({
     label: "School avg GPA",
     yourLabel: "Your GPA",
     yourDisplay: Number(yourGpa).toFixed(2),
     theirDisplay: Number(schoolGpa).toFixed(2),
-    direction, phrase, tier, size,
+    direction, phrase: note ? phrase : "", tier, size,
   });
 }
 
 /** SAT versus the school's admitted average. */
-export function satVersus({ yourSat, schoolSat, tier = "target", size = "md" }) {
+export function satVersus({ yourSat, schoolSat, tier = "target", size = "md", note = true }) {
   const { direction, phrase } = satVerdict(yourSat, schoolSat);
   return statVersus({
     label: "School avg SAT",
     yourLabel: "Your SAT",
     yourDisplay: commas(yourSat),
     theirDisplay: commas(schoolSat),
-    direction, phrase, tier, size,
+    direction, phrase: note ? phrase : "", tier, size,
   });
 }
 
