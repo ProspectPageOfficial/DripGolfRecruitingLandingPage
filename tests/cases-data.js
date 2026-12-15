@@ -26,6 +26,7 @@ import {
   ACT_TO_SAT,
 } from "../js/data/live.js";
 import { colleges, collegeById } from "../js/data/colleges.js";
+import { pageStats } from "../js/data/account.js";
 import { GOLFER_SNAPSHOT, buildGolfer } from "../js/data/golfer.js";
 import { lukeSeason, lukePublished } from "../js/data/luke-season.js";
 import { PROVENANCE, STATUS, hasFabricatedData } from "../js/data/provenance.js";
@@ -479,6 +480,16 @@ export const dataCases = [
           seasons: "2027, 2026", hometown: "Greensboro, NC", classYear: "2027" },
         { id: "8", name: "Ada Lee", firstName: "Ada", lastName: "Lee", directory: true, seasons: "2024" },
       ]);
+    },
+  },
+  {
+    name: "a golfer page's published ranks are read in the fit engine's shape, missing ones left out",
+    run: (assert) => {
+      assert.deepEqual(
+        pageStats({ "Overall JGS Rank": "7606", "TUGR Rank": "5816", "Drip Golf Rank": "30", "CGA Rank": "N/A", "Scoring Average": "79.40" }),
+        { nationalRank: 7606, tugrRank: 5816, dripRank: 30, scoringAvg: 79.4 });
+      assert.deepEqual(pageStats({}), {}, "nothing published: the example's snapshot stands");
+      assert.deepEqual(pageStats(undefined), {});
     },
   },
   {

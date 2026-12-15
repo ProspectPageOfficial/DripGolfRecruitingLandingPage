@@ -51,6 +51,36 @@ const num = (v) => {
  * read (the same shape signup.js's mockGolfer builds from survey answers).
  * Null when the page cannot be read.
  */
+/**
+ * The numbers a golfer page publishes in golf.stats, in the fit engine's
+ * shape. Only what the page actually has: a missing or "N/A" rank is left
+ * out, so a caller's fallback stands.
+ */
+export function pageStats(stats = {}) {
+  const out = {
+    nationalRank: num(stats["Overall JGS Rank"]),
+    tugrRank: num(stats["TUGR Rank"]),
+    dripRank: num(stats["Drip Golf Rank"]),
+    cgaRank: num(stats["CGA Rank"]),
+    scoringAvg: num(stats["Scoring Average"]),
+  };
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
+}
+
+/**
+ * The example golfer's live numbers, read from his real page the same way a
+ * signed-in family's are. {} when the page can't be read: the snapshot stands.
+ */
+export async function fetchPageStats(slug) {
+  try {
+    const res = await fetch("/api/golfer", { headers: { "X-Golfer": slug }, cache: "no-store" });
+    const page = res.ok ? await res.json() : null;
+    return pageStats(page?.portfolio?.golf?.stats);
+  } catch {
+    return {};
+  }
+}
+
 export async function fetchAccountGolfer(slug) {
   const get = (path) =>
     fetch(path, { headers: { "X-Golfer": slug }, cache: "no-store" })
@@ -65,8 +95,7 @@ export async function fetchAccountGolfer(slug) {
     id: slug,
     slug,
     gender: p.team === "women" ? "women" : "men",
-    nationalRank: num(stats["Overall JGS Rank"]),
-    scoringAvg: num(stats["Scoring Average"]),
+    ...pageStats(stats),
     // The parent's edits win over the generated defaults, as on the page.
     ...normalizeLive({ name: page.name, ...(p.personal || {}), ...(personal || {}) }),
   };

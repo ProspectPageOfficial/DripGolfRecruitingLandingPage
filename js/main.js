@@ -21,7 +21,7 @@ import {
   signupView, bindSignup, bindWelcome, loadAnswers, mockGolfer, mockPagePanel, mockBanner, MOCK_KEY,
   livePagePanel,
 } from "./views/signup.js";
-import { loadAccount, saveAccount, clearAccount, fetchAccountGolfer } from "./data/account.js";
+import { loadAccount, saveAccount, clearAccount, fetchAccountGolfer, fetchPageStats } from "./data/account.js";
 import { dashboardView, bindDeleteAccount, exampleBanner, examplePagePanel } from "./views/dashboard.js";
 import { fitView, bindFit } from "./views/fit.js";
 import { accountFavorites, browserFavorites } from "./data/favorites.js";
@@ -309,8 +309,10 @@ async function boot() {
 
   // Read the golfer's own website. Never throws; on failure the snapshot
   // stands and the UI says so rather than pretending the read succeeded.
-  const live = await fetchLiveProfile();
-  ui.live = live.ok ? normalizeLive(live.data) : {};
+  // His ranks and scoring average come from his page too (kept current from
+  // the Drip Golf Tour), over the generated snapshot in luke-season.js.
+  const [live, ranks] = await Promise.all([fetchLiveProfile(), fetchPageStats(PUBLIC_SITE.slug)]);
+  ui.live = live.ok ? { ...normalizeLive(live.data), ...ranks } : { ...ranks };
   ui.liveOk = live.ok;
 
   window.addEventListener("hashchange", router);
