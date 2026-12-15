@@ -190,18 +190,19 @@ function renderResults(ranked, groups, profile, expanded = new Set(), favs = NO_
 }
 
 /**
- * The buttons at the top: Likely / Target / Reach (and My colleges), each with
- * its count, so nobody has to scroll past hundreds of schools to reach Reach.
+ * The buttons at the top: Likely / Target / Reach (and My colleges), so nobody
+ * has to scroll past hundreds of schools to reach Reach. A tier with no
+ * schools is greyed out.
  * They sit under the search box and follow what is typed in it.
  */
 function jumpButtons(groups, favCount = null) {
   const tierButtons = TIER_ORDER.map((tier) => {
     const n = groups[tier]?.length ?? 0;
     return html`<button type="button" class="pill pill-${tier} jump-btn" data-jump="tier-${tier}"
-      ${raw(n ? "" : "disabled")}>${TIER_COPY[tier].label} <span class="jump-count">${n}</span></button>`;
+      ${raw(n ? "" : "disabled")}>${TIER_COPY[tier].label}</button>`;
   });
   const mine = favCount == null ? "" : html`<button type="button" class="pill jump-btn jump-fav" data-jump="fit-favorites">
-      ★ My colleges <span class="jump-count">${favCount}</span></button>`;
+      ★ My colleges</button>`;
   return [mine, ...tierButtons].join("");
 }
 

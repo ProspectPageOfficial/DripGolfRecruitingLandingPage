@@ -544,7 +544,6 @@ table.data tbody tr:hover { background: var(--cream-2); }
 .jump-btn:hover:not(:disabled) { filter: brightness(0.96); }
 .jump-btn:disabled { opacity: 0.45; cursor: default; }
 .jump-btn:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
-.jump-count { font-weight: 700; margin-left: 0.25rem; }
 .jump-fav { color: var(--tier-target); border-color: var(--tier-target); background: var(--card); }
 
 /* ---------------- misc ---------------- */
