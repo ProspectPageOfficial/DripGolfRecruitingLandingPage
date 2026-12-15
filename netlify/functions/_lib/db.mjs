@@ -24,6 +24,12 @@
  *   setPassword(userId, password)  -> {} | { error }
  *   deleteAccount(userId, golferIds) -> removes the user, their golfers,
  *                                       docs and uploaded files
+ *   Drip Golf Tour sync (netlify/functions/tour-*.mjs):
+ *   listLinkedGolfers()            -> [{ golferId, tourPlayerId }]
+ *   listTourPlayers() / upsertTourPlayers(rows)  -- rows: { id, name, seasons,
+ *                                     hometown, class_year, source }
+ *   getTourState(key) / setTourState(key, value)
+ *   logTourRun({ job, ok, summary })
  *
  * A golfer is { id, owner_id, slug, name, domain }. A session is
  * { access_token, refresh_token, expires_at, user: { id, email } }.

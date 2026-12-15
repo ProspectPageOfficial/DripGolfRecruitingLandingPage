@@ -125,18 +125,39 @@ that the signed-in user owns that golfer.
 | `/api/delete-account` | Permanently delete an account, its pages and uploads |
 | `/api/golfer` | Public page data |
 | `/api/personal` | Personal bio fields |
-| `/api/golf-stats` | Rankings |
+| `/api/golf-stats` | CGA and Drip Golf ranks (JGS and TUGR come from the tour only) |
 | `/api/golf-scoring` | Linked Drip Golf Tour profile, and the scoring stats shown on the resume |
 | `/api/tournaments`, `/api/upcoming-tournaments` | Results and schedule |
 | `/api/swing-videos`, `/api/featured-swing` | Swing videos |
 | `/api/resume` | The owner's edits to the generated resume |
 | `/api/theme` | Page colors |
 | `/api/drip-golf` | Drip Golf Tour standings and player profiles |
+| `/api/tour-players` | Tour players found by the scheduled jobs, for the sign-up name search |
+
+### Scheduled jobs
+
+Three Netlify scheduled functions keep tour data current (logic in
+`netlify/functions/_lib/tour-jobs.mjs`). Netlify schedules are in UTC, so in
+summer each runs an hour later by the Eastern clock.
+
+| Function | When (Eastern) | What it does |
+|---|---|---|
+| `tour-hourly` | Every hour at 20 past | Reads the tour schedule, every tournament's field and this season's standings. Any player id not seen before gets its profile read once and is saved to `tour_players`, so new players are searchable at sign-up within the hour. |
+| `tour-nightly` | 3:15 AM, re-run every 5 min until 3:55 | Refreshes every linked golfer page's JGS, TUGR and Drip Golf ranks, scoring average and age. A queue in `tour_state` lets the work span several runs. |
+| `tour-sweep` | Monday 1:00-4:50 AM, every 10 min (not at 20 past) | Searches the tour's players page (8 results per search) in slices, for players registered on the tour who have not entered an event. New names go to the hourly job for their profile details. |
+
+- Every run is logged in `tour_runs` (job, ok, what it found). Check there
+  that the jobs are working.
+- A tour page that is down, empty or redesigned writes nothing; saved data is
+  never blanked.
+- To stop all three, set `TOUR_SYNC=off` in Netlify's environment variables.
+- Each run stops starting new work after 22 seconds (Netlify's limit is 30).
 
 ### Database and security
 
-Two tables: `golfers` (one row per page) and `golfer_docs` (one JSON document
-per golfer per key). Both have Row Level Security on with **no policies**, so
+Two tables hold the pages: `golfers` (one row per page) and `golfer_docs`
+(one JSON document per golfer per key). Three more belong to the scheduled tour
+jobs: `tour_players`, `tour_state` and `tour_runs`. All of them have Row Level Security on with **no policies**, so
 the public key cannot read or write them. All access goes through the API,
 which uses the service role key and checks ownership.
 
@@ -161,6 +182,7 @@ signed-out visitor (`#/example`). There is no demo account to sign in to.
 | `SUPABASE_PUBLISHABLE_KEY` | Yes | Public key the page uses for uploads |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | **Secret.** Server-side only, bypasses Row Level Security |
 | `SIGNUPS_ENABLED` | No | `true` lets the survey create real accounts |
+| `TOUR_SYNC` | No | `off` stops the scheduled tour jobs and the on-view rank refresh |
 | `UPLOAD_MAX_MB` | No | Upload size limit, default 50. Match it to the Supabase plan |
 
 To move an existing single-golfer site onto this one, use

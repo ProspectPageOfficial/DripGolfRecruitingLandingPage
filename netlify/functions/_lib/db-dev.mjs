@@ -138,6 +138,30 @@ export function devDb(file = process.env.DRIP_DEV_DB || ".dev-data/db.json") {
       save(d);
     },
 
+    // ---- Drip Golf Tour sync ----
+    async listLinkedGolfers() {
+      return Object.entries(load().docs)
+        .filter(([k, v]) => k.endsWith("/golf-scoring") && v?.tourPlayerId && !v.tourOff)
+        .map(([k, v]) => ({ golferId: k.split("/")[0], tourPlayerId: String(v.tourPlayerId) }));
+    },
+    async listTourPlayers() {
+      return Object.values(load().tourPlayers || {}).sort((a, b) => a.id.localeCompare(b.id));
+    },
+    async upsertTourPlayers(rows) {
+      const d = load();
+      d.tourPlayers ||= {};
+      for (const r of rows) d.tourPlayers[r.id] = { ...(d.tourPlayers[r.id] || {}), ...r };
+      save(d);
+    },
+    async getTourState(key) { return (load().tourState || {})[key] ?? null; },
+    async setTourState(key, value) { const d = load(); (d.tourState ||= {})[key] = value; save(d); },
+    async logTourRun({ job, ok, summary = {} }) {
+      const d = load();
+      (d.tourRuns ||= []).push({ job, ok, summary, finished_at: new Date().toISOString() });
+      save(d);
+    },
+    async listTourRuns() { return load().tourRuns || []; },
+
     async userFromToken(token) {
       const d = load();
       const t = d.tokens[token];

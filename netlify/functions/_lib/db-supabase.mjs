@@ -163,6 +163,49 @@ export function supabaseDb() {
       if (authError) throw new Error(authError.message);
     },
 
+    // ---- Drip Golf Tour sync (tour_players / tour_state / tour_runs) ----
+    async listLinkedGolfers() {
+      const { data, error } = await admin.from("golfer_docs").select("golfer_id, value").eq("key", "golf-scoring");
+      if (error) throw new Error(error.message);
+      return (data || [])
+        .filter((r) => r.value?.tourPlayerId && !r.value.tourOff)
+        .map((r) => ({ golferId: r.golfer_id, tourPlayerId: String(r.value.tourPlayerId) }));
+    },
+
+    async listTourPlayers() {
+      const out = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await admin.from("tour_players")
+          .select("id, name, seasons, hometown, class_year").order("id").range(from, from + 999);
+        if (error) throw new Error(error.message);
+        out.push(...(data || []));
+        if (!data || data.length < 1000) return out;
+      }
+    },
+
+    async upsertTourPlayers(rows) {
+      if (!rows.length) return;
+      const now = new Date().toISOString();
+      const { error } = await admin.from("tour_players")
+        .upsert(rows.map((r) => ({ ...r, updated_at: now })), { onConflict: "id" });
+      if (error) throw new Error(error.message);
+    },
+
+    async getTourState(key) {
+      const row = await one(admin.from("tour_state").select("value").eq("key", key));
+      return row ? row.value : null;
+    },
+
+    async setTourState(key, value) {
+      const { error } = await admin.from("tour_state").upsert({ key, value, updated_at: new Date().toISOString() });
+      if (error) throw new Error(error.message);
+    },
+
+    async logTourRun({ job, ok, summary = {} }) {
+      const { error } = await admin.from("tour_runs").insert({ job, ok, summary });
+      if (error) throw new Error(error.message);
+    },
+
     async userFromToken(token) {
       const { data, error } = await admin.auth.getUser(token);
       return error || !data?.user ? null : { id: data.user.id, email: data.user.email };

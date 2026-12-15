@@ -59,6 +59,41 @@ create index if not exists agreements_user_idx on public.agreements (user_id);
 create index if not exists agreements_ip_time_idx on public.agreements (ip, accepted_at);
 
 alter table public.golfers     enable row level security;
+-- ------------------------------------------------------- Drip Golf Tour sync
+-- Every Drip Golf Tour player the scheduled jobs have found (netlify/functions
+-- tour-*.mjs), on top of the snapshot shipped in js/data/dripgolf-directory.js.
+-- The sign-up name search reads it through /api/tour-players.
+create table if not exists public.tour_players (
+  id          text primary key check (id ~ '^[0-9]{1,9}$'),
+  name        text not null,
+  seasons     text,
+  hometown    text,
+  class_year  text,
+  source      text,               -- 'standings', 'tournament' or 'search'
+  first_seen  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+-- Where each job left off (e.g. the nightly queue, the weekly sweep queue).
+create table if not exists public.tour_state (
+  key         text primary key,
+  value       jsonb not null,
+  updated_at  timestamptz not null default now()
+);
+
+-- One row per job run: what it found, so you can check the jobs are working.
+create table if not exists public.tour_runs (
+  id          bigint generated always as identity primary key,
+  job         text not null,
+  ok          boolean not null,
+  summary     jsonb not null default '{}'::jsonb,
+  finished_at timestamptz not null default now()
+);
+create index if not exists tour_runs_job_time_idx on public.tour_runs (job, finished_at desc);
+
+alter table public.tour_players enable row level security;
+alter table public.tour_state   enable row level security;
+alter table public.tour_runs    enable row level security;
 alter table public.golfer_docs enable row level security;
 alter table public.agreements  enable row level security;
 

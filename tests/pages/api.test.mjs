@@ -581,3 +581,168 @@ test("one internet address can make only a few accounts an hour", async () => {
   assert.equal(blocked.status, 429);
   assert.equal((await signupFrom("198.51.100.8", 100)).status, 201, "another address is unaffected");
 });
+
+// ---- Scheduled Drip Golf Tour jobs (fake tour site: no network) ----
+import { runHourly, runNightly, runSweep, easternDate } from "../../netlify/functions/_lib/tour-jobs.mjs";
+import tourPlayers from "../../netlify/functions/tour-players.mjs";
+
+const profileHtml = (name, bio, jgs = 4000, tugr = 3000) => `
+  <h1 class="player-profile__name">${name}</h1>
+  <div class="player-profile__bio">${bio}</div>
+  <div class="player-profile__rankorg"><img alt="Junior Golf Scoreboard" />
+    <span class="player-profile__rankorg-rank">Overall Rank: <strong>${jgs}</strong></span></div>
+  <div class="player-profile__rankorg"><img alt="The Universal Golf Rankings" />
+    <span class="player-profile__rankorg-rank">Overall Rank: <strong>${tugr}</strong></span></div>`;
+const standingsHtml = (rows) => `
+  <div class="standings__division js-standings-divpanel"><span class="standings__division-name">High School Boys</span>
+    <table><tbody>${rows.map((r) => `<tr class="standings__row"><td class="standings__td standings__td--rank">${r.rank}</td>
+      <td><a class="standings__name" href="/profile/${r.id}/x">${r.name}</a></td>
+      <td class="standings__td standings__td--hometown">${r.town}</td><td class="standings__td standings__td--grad">${r.grad}</td>
+      <td data-label="Scoring Average">${r.avg}</td></tr>`).join("")}</tbody></table></div>`;
+
+/** A fake tour: URL -> page, with a log of what was asked for. */
+const tourSite = (routes) => {
+  const asked = [];
+  return {
+    asked,
+    fetchPage: async (url) => {
+      asked.push(url);
+      for (const [pattern, reply] of routes) {
+        const m = url.match(pattern);
+        if (m) { const out = typeof reply === "function" ? reply(m) : reply; if (out instanceof Error) throw out; return out; }
+      }
+      throw new Error(`404 from ${url}`);
+    },
+  };
+};
+
+test("hourly: new players come from tournament fields and standings; known ones are skipped", async () => {
+  await ready;
+  let flaky = true;
+  const site = tourSite([
+    [/\/schedule$/, `<a href="/tournament/1">A</a><a href="/tournament/2/x">B</a>`],
+    [/\/tournament\/1$/, `<a href="/profile/357557/grayson-dodge">known</a><a href="/profile/900001/new">new</a>`],
+    [/\/tournament\/2$/, `<a href="/profile/900002/flaky">flaky</a>`],
+    [/\/standings$/, standingsHtml([{ id: "900003", name: "Nova Field", rank: "T4", town: "Cary, NC", grad: "2030", avg: "74.25" }])],
+    [/\/profile\/900001\b/, profileHtml("Ada New", "Apex, NC &#xB7; Class of 2031 &#xB7; Age 12")],
+    [/\/profile\/900002\b/, () => (flaky ? "<p>redesigned</p>" : profileHtml("Bo Later", "4235 Some Dr, Charlotte, NC &#xB7; Class of 2029"))],
+  ]);
+  const first = await runHourly({ db, fetchPage: site.fetchPage });
+  assert.equal(first.tournaments, 2);
+  assert.equal(first.newPlayers, 2);
+  assert.equal(first.pending, 1, "an unreadable profile waits for the next hour");
+  assert.ok(!site.asked.some((u) => u.includes("/profile/357557")), "a known player's profile is never fetched");
+  const saved = Object.fromEntries((await db.listTourPlayers()).map((p) => [p.id, p]));
+  assert.deepEqual(
+    { name: saved["900001"].name, hometown: saved["900001"].hometown, class_year: saved["900001"].class_year, source: saved["900001"].source },
+    { name: "Ada New", hometown: "Apex, NC", class_year: "2031", source: "tournament" });
+  assert.equal(saved["900003"].hometown, "Cary, NC");
+
+  flaky = false;
+  const second = await runHourly({ db, fetchPage: site.fetchPage });
+  assert.equal(second.pending, 0);
+  const bo = (await db.listTourPlayers()).find((p) => p.id === "900002");
+  assert.equal(bo.name, "Bo Later");
+  assert.equal(bo.hometown, null, "an address is never saved as a hometown");
+  assert.ok((await db.listTourRuns()).filter((r) => r.job === "hourly").every((r) => r.ok));
+
+  // The sign-up search reads them.
+  const api = await call(tourPlayers, "tour-players");
+  assert.ok(api.body.players.some((r) => r[0] === "900001" && r[1] === "Ada New" && r[3] === "Apex, NC"));
+});
+
+test("hourly: a tour site that is down writes nothing and logs a failed run", async () => {
+  await ready;
+  const before = (await db.listTourPlayers()).length;
+  const down = tourSite([]); // every page 404s
+  await runHourly({ db, fetchPage: down.fetchPage });
+  assert.equal((await db.listTourPlayers()).length, before);
+  const last = (await db.listTourRuns()).at(-1);
+  assert.equal(last.job, "hourly");
+  assert.equal(last.ok, false);
+});
+
+test("nightly: every linked page gets fresh ranks and scoring average, once a night", async () => {
+  await ready;
+  const avaPage = await db.getGolferBySlug("ava-reed");
+  await db.setDoc(avaPage.id, "golf-scoring", { tourPlayerId: "700001" });
+  await db.setDoc(avaPage.id, "tour-sync", { playerId: "700001", at: new Date().toISOString() }); // synced today already
+  const site = tourSite([
+    [/\/standings$/, standingsHtml([{ id: "700001", name: "Ava Reed", rank: "3", town: "Austin, TX", grad: "2029", avg: "72.4" }])],
+    [/\/profile\/700001\b/, profileHtml("Ava Reed", "Austin, TX &#xB7; Class of 2029 &#xB7; Age 15", 640, 512)],
+    [/\/profile\/\d+/, profileHtml("Someone", "Raleigh, NC &#xB7; Class of 2030 &#xB7; Age 14")],
+  ]);
+  let t = Date.parse("2026-12-15T08:15:00Z");
+  const run = await runNightly({ db, fetchPage: site.fetchPage, clock: () => t });
+  assert.equal(run.finished, true);
+  assert.equal(run.remaining, 0);
+  const stats = (await db.getDoc(avaPage.id, "portfolio")).golf.stats;
+  assert.equal(stats["Overall JGS Rank"], "640", "refreshed even though the page synced today");
+  assert.equal(stats["TUGR Rank"], "512");
+  assert.equal(stats["Drip Golf Rank"], "3");
+  assert.equal(stats["Scoring Average"], "72.40");
+  const profiles = site.asked.filter((u) => u.includes("/profile/")).length;
+  assert.equal(site.asked.filter((u) => u.endsWith("/standings")).length, 1, "one standings read for every golfer");
+
+  t += 5 * 60_000; // the 3:20 run: tonight's work is done
+  assert.deepEqual(await runNightly({ db, fetchPage: site.fetchPage, clock: () => t }), { skipped: true });
+  assert.equal(site.asked.filter((u) => u.includes("/profile/")).length, profiles);
+
+  t += 24 * 3600_000; // tomorrow night starts over
+  assert.equal((await runNightly({ db, fetchPage: site.fetchPage, clock: () => t })).finished, true);
+  assert.equal(easternDate(Date.parse("2026-12-15T08:15:00Z")), "2026-12-15");
+});
+
+test("nightly: the night's work spans several short runs when there is a lot of it", async () => {
+  await ready;
+  await db.setTourState("nightly", null);
+  for (let i = 0; i < 10; i++) {
+    const g = await db.createGolfer({ ownerId: "nightly-owner", slug: `nightly-${i}`, name: `Nightly ${i}` });
+    await db.setDoc(g.id, "golf-scoring", { tourPlayerId: String(800000 + i) });
+  }
+  let t = Date.parse("2026-12-20T08:15:00Z");
+  const slow = tourSite([[/./, async () => { t += 1000; return "<p></p>"; }]]); // every page takes "a second"
+  const linked = (await db.listLinkedGolfers()).length;
+  assert.ok(linked >= 1);
+  const first = await runNightly({ db, fetchPage: slow.fetchPage, clock: () => t, budgetMs: 1500 });
+  assert.ok(linked >= 10);
+  assert.equal(first.finished, false);
+  assert.ok(first.remaining > 0);
+  let guard = 0;
+  let res = first;
+  while (!res.finished && guard++ < 50) res = await runNightly({ db, fetchPage: slow.fetchPage, clock: () => t, budgetMs: 1500 });
+  assert.equal(res.finished, true, "the window's later runs finish the queue");
+});
+
+test("weekly sweep: searches the players page and hands new names to the hourly job", async () => {
+  await ready;
+  const world = [
+    { id: "990001", name: "Qqx Uno", seasons: "2027" },
+    { id: "990002", name: "Qqx Dos", seasons: "2027" },
+    { id: "357557", name: "Grayson Dodge", seasons: "2027" }, // already known
+  ];
+  const search = tourSite([[/handler=Suggest&q=([^&]*)/, (m) => {
+    const q = decodeURIComponent(m[1]).toLowerCase();
+    return JSON.stringify(world.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8)
+      .map((p) => ({ name: p.name, seasons: p.seasons, href: `/profile/${p.id}/x` })));
+  }]]);
+  let t = Date.parse("2026-12-21T06:00:00Z"); // Monday 1 AM Eastern
+  const res = await runSweep({ db, fetchPage: search.fetchPage, clock: () => t });
+  assert.equal(res.finished, true);
+  assert.ok(res.searches >= 676);
+  assert.equal(res.found, 2);
+  const pending = (await db.getTourState("hourly")).pending;
+  assert.equal(pending["990001"].name, "Qqx Uno");
+  assert.equal(pending["357557"], undefined);
+  assert.deepEqual(await runSweep({ db, fetchPage: search.fetchPage, clock: () => t + 600_000 }), { skipped: true });
+
+  // The next hourly run reads their profiles and saves them.
+  const site = tourSite([
+    [/\/schedule$/, ""], [/\/standings$/, ""],
+    [/\/profile\/990001\b/, profileHtml("Qqx Uno", "Durham, NC &#xB7; Class of 2032 &#xB7; Age 10")],
+    [/\/profile\/990002\b/, profileHtml("Qqx Dos", "Durham, NC &#xB7; Class of 2033 &#xB7; Age 9")],
+  ]);
+  await runHourly({ db, fetchPage: site.fetchPage });
+  const uno = (await db.listTourPlayers()).find((p) => p.id === "990001");
+  assert.deepEqual([uno.name, uno.hometown, uno.seasons, uno.source], ["Qqx Uno", "Durham, NC", "2027", "search"]);
+});

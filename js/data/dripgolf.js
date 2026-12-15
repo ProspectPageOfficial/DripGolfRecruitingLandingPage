@@ -42,6 +42,40 @@ export const profileUrl = (playerId) =>
 
 export const PLAYER_ID = /^\d{1,9}$/;
 
+// Pages the scheduled jobs read (netlify/functions/tour-*.mjs).
+export const scheduleUrl = () => `${TOUR_ORIGIN}/schedule`;
+export const tournamentUrl = (id) => `${TOUR_ORIGIN}/tournament/${id}`;
+/** The players page's own search box: up to 8 matches as JSON. */
+export const playerSearchUrl = (q) => `${TOUR_ORIGIN}/players?handler=Suggest&q=${encodeURIComponent(q)}`;
+
+/** Every tournament the schedule page links to, as ids. */
+export function parseTournamentIds(page) {
+  return [...new Set([...String(page).matchAll(/href="\/tournament\/(\d{1,9})\b/g)].map((m) => m[1]))];
+}
+
+/** Every player profile a page links to (a tournament's field, standings...). */
+export function parseProfileIds(page) {
+  return [...new Set([...String(page).matchAll(/href="\/profile\/(\d{1,9})\b/g)].map((m) => m[1]))];
+}
+
+/** The player's name on their profile page, or "" if the layout changed. */
+export const parseProfileName = (page) => byClass(page, "player-profile__name");
+
+/**
+ * The players page's search answer -> [{ id, name, seasons }]. Anything that
+ * is not the expected shape is dropped, never guessed at.
+ */
+export function parsePlayerSearch(text) {
+  let list;
+  try { list = JSON.parse(text); } catch { return null; }
+  if (!Array.isArray(list)) return null;
+  return list.map((p) => ({
+    id: String(p?.href ?? "").match(/\/profile\/(\d{1,9})\b/)?.[1],
+    name: decode(String(p?.name ?? "")).trim(),
+    seasons: String(p?.seasons ?? "").trim(),
+  })).filter((p) => p.id && p.name);
+}
+
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
 function decode(s) {
@@ -272,7 +306,7 @@ export function mergeRosters(current, past, directory = []) {
   // The tour's full player list (data/dripgolf-directory.js) fills in everyone
   // the standings never listed: no division, rank or scoring average, just who
   // they are and which seasons they played.
-  return [...rows, ...directory.filter((p) => !seen.has(p.id))];
+  return [...rows, ...directory.filter((p) => !seen.has(p.id) && seen.add(p.id))];
 }
 
 /** A girls' division ("Female Elite"); every other division on the tour is boys'. */
@@ -280,7 +314,8 @@ export const isGirlsDivision = (division) => /female|girls|women/i.test(division
 
 /**
  * Lazy, once per page load: this season (live, via /api/drip-golf), every
- * past season (the generated snapshot), and the tour's full player list. Either half can fail on its own --
+ * past season (the generated snapshot), players the scheduled jobs found
+ * (/api/tour-players) and the tour's full player list (snapshot). Either half can fail on its own --
  * under `python serve.py` there is no /api, and past seasons still match.
  * The snapshot is a dynamic import so the landing page never downloads it.
  */
@@ -294,10 +329,15 @@ export function loadRoster() {
     import("./dripgolf-history.js")
       .then((m) => m.DRIP_HISTORY)
       .catch(() => []),
+    // Players the scheduled jobs found since the snapshot, then the snapshot.
+    fetch("/api/tour-players")
+      .then((r) => (r.ok ? r.json() : { players: [] }))
+      .then((d) => directoryPlayers(Array.isArray(d.players) ? d.players : []))
+      .catch(() => []),
     import("./dripgolf-directory.js")
       .then((m) => directoryPlayers(m.DRIP_DIRECTORY))
       .catch(() => []),
-  ]).then(([current, past, directory]) => mergeRosters(current, past, directory));
+  ]).then(([current, past, found, directory]) => mergeRosters(current, past, [...found, ...directory]));
   return roster;
 }
 
