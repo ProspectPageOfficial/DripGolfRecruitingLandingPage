@@ -261,6 +261,7 @@ export function parseShotstatJson(body, tour, origin) {
       url: absUrl(`/Tournament/TournamentDetails?TID=${id}`, origin),
       kind: decode(String(t.CategoryName || "")).trim(),
       status: decode(String(t?.RegistrationNotice?.RegNoticeTableView || "")).trim(),
+      ...(typeof t?.RegistrationNotice?.AllowRegistration === "boolean" && { regOpen: t.RegistrationNotice.AllowRegistration }),
       // Ranked by the AJGA = awards Performance Based Entry stars.
       stars: (Array.isArray(t.RankedBy) ? t.RankedBy : []).some((r) => /^AJGA/i.test(String(r?.RankingAbbreviation || r?.RankedByDisplay || ""))),
     });
@@ -322,6 +323,9 @@ export function parseUsKidsTour(page, tourInfo) {
     if (!link || !d || !monthNo(d[1])) continue;
     const day = iso(d[3], monthNo(d[1]), d[2]);
     const course = text(link[3]);
+    // Registration window: data-value is two Unix times run together (opens, closes).
+    const win = row.match(/event-reg-date">\s*<span data-value="(\d{10})(\d{10})"/);
+    const eastern = (sec) => msDate(`/Date(${Number(sec) * 1000})/`);
     out.push({
       id: `uskids:${link[2]}`, tour: "uskids",
       name: `${title} – ${course}`,
@@ -329,9 +333,46 @@ export function parseUsKidsTour(page, tourInfo) {
       city: "", state: tourInfo.state, location: `${tourInfo.name}, ${tourInfo.state}`.replace(/,\s*([A-Z]{2}),\s*\1$/, ", $1"),
       url: absUrl(link[1], USKIDS_ORIGIN),
       kind: /championship/i.test(course) ? "Tour Championship" : "Local Tour",
+      ...(win && { regStart: eastern(win[1]), regEnd: eastern(win[2]) }),
     });
   }
   return out;
+}
+
+/* ----------------------------------------------------------- registration */
+
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "12/28/2026" or "2026-12-28" -> "Dec 28"; anything else as it came. */
+const shortDay = (s) => {
+  let m = String(s).match(/(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?/);
+  if (m) return `${SHORT_MONTHS[Number(m[1]) - 1] || m[1]} ${Number(m[2])}`;
+  m = String(s).match(/\d{4}-(\d{2})-(\d{2})/);
+  return m ? `${SHORT_MONTHS[Number(m[1]) - 1]} ${Number(m[2])}` : String(s).trim();
+};
+
+/**
+ * Where an event's registration stands, from what its tour shows:
+ *   { state: "open" | "soon" | "closed" | "full" | "waitlist" | "", note }
+ * note is "Closes Dec 28" or "Opens Feb 1" when the tour gives a date.
+ * "" when the tour says nothing (AJGA's schedule doesn't).
+ */
+export function registration(e, today = "") {
+  if (!e) return { state: "", note: "" };
+  if (e.regStart && e.regEnd && today) {
+    if (today < e.regStart) return { state: "soon", note: `Opens ${shortDay(e.regStart)}` };
+    if (today > e.regEnd) return { state: "closed", note: "" };
+    return { state: "open", note: `Closes ${shortDay(e.regEnd)}` };
+  }
+  const s = String(e.status || "").trim();
+  const low = s.toLowerCase();
+  if (/full/.test(low)) return { state: "full", note: "" };
+  if (/wait/.test(low)) return { state: "waitlist", note: "" };
+  if (/closed|qualifying players only|invitation only/.test(low)) return { state: "closed", note: "" };
+  if (/^opens?\b/.test(low) && low !== "open") return { state: "soon", note: `Opens ${shortDay(s.replace(/^opens?\s*/i, ""))}` };
+  if (/^closes?\b/.test(low)) return { state: "open", note: `Closes ${shortDay(s.replace(/^closes?\s*/i, ""))}` };
+  if (low === "open" || /registration open|register now/.test(low) || e.regOpen === true) return { state: "open", note: "" };
+  if (e.regOpen === false) return { state: "closed", note: "" };
+  return { state: "", note: "" };
 }
 
 /* ------------------------------------------------------------------ tiers */
@@ -404,10 +445,11 @@ export const NATIONAL_TOURS = new Set(TOURS.filter((t) => t.source && !t.states.
  * with `national`, every event of a national tour wherever it is played.
  * `tour` and the words of `q` narrow it further.
  */
-export function filterEvents(events, { state = "", national = false, tour = "", q = "", tier = 0 } = {}) {
+export function filterEvents(events, { state = "", national = false, tour = "", q = "", tier = 0, openOnly = false, today = "" } = {}) {
   const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
   return events.filter((e) =>
     (!tour || e.tour === tour)
+    && (!openOnly || registration(e, today).state === "open")
     && (!tier || eventTier(e) === Number(tier))
     && (!state || e.state === state || (national && NATIONAL_TOURS.has(e.tour)))
     && words.every((w) => `${e.name} ${e.course} ${e.location}`.toLowerCase().includes(w)));

@@ -5009,7 +5009,7 @@ const PORTFOLIO_DATA = {
       const notesHtml = t.notes ? `<div class="upcoming-card-notes">${esc(t.notes)}</div>` : "";
       const linkHtml  = t.registrationUrl
         ? `<a class="upcoming-card-link" href="${esc(t.registrationUrl)}"
-             target="_blank" rel="noopener noreferrer">🔗 Tournament info →</a>`
+             target="_blank" rel="noopener noreferrer">🔗 Tournament info &amp; registration →</a>`
         : "";
       const soonClass = isSoon(t.date) ? " is-soon" : "";
 

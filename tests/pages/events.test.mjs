@@ -12,7 +12,7 @@ import { join } from "node:path";
 
 import {
   parseDripSchedule, parseAjgaSchedule, ajgaPageKey, parseShotstatJson, parseShotstatHtml,
-  parseUsKidsIndex, parseUsKidsTour, yearlessRange, filterEvents, homeState, linkTours, upcomingOnly, TOURS, eventTier, TIERS,
+  parseUsKidsIndex, parseUsKidsTour, yearlessRange, filterEvents, homeState, linkTours, upcomingOnly, TOURS, eventTier, TIERS, registration,
 } from "../../js/data/event-sources.js";
 import { runEvents, nightTasks } from "../../netlify/functions/_lib/event-jobs.mjs";
 import { setDbForTests } from "../../netlify/functions/_lib/db.mjs";
@@ -81,7 +81,8 @@ const USKIDS_TOUR = `<h1 class="title">Piedmont Triad, NC Local Tour</h1><table>
 <tr class="odd event-complete views-row-first"><td class="views-field views-field-title"><a href="/tournaments/local/find-tournament/518800/gillespie">Gillespie Park Golf Course</a></td>
 <td class="views-field views-field-field-event-date"><span class="friendly-date"> Mar 8, 2026</span></td></tr>
 <tr class="even"><td class="views-field views-field-title"><a href="/tournaments/local/find-tournament/518807/blair-park">Blair Park Golf Course</a></td>
-<td class="views-field views-field-field-event-date"><span class="friendly-date"> Apr 12, 2027</span></td></tr>
+<td class="views-field views-field-field-event-date"><span class="friendly-date"> Apr 12, 2027</span></td>
+<td class="views-field views-field-php event-reg-date"> <span data-value="17986608001807556000">Jan 20 - Apr 7</span></td></tr>
 <tr class="odd"><td class="views-field views-field-title"><a href="/tournaments/local/find-tournament/518808/the-valley">The Valley Golf Course (Tour Championship)</a></td>
 <td class="views-field views-field-field-event-date"><span class="friendly-date"> May 24, 2027</span></td></tr></table>`;
 
@@ -145,6 +146,8 @@ test("U.S. Kids Golf: tours by state, then each tour's unplayed events", () => {
     [["uskids:518807", "2027-04-12", "Local Tour"], ["uskids:518808", "2027-05-24", "Tour Championship"]]);
   assert.equal(events[0].state, "NC");
   assert.equal(events[0].location, "Piedmont Triad, NC");
+  assert.equal(events[0].regStart, "2026-12-30");
+  assert.equal(events[0].regEnd, "2027-04-12");
 });
 
 /* ------------------------------------------------------------------ tiers */
@@ -164,6 +167,26 @@ test("tiers follow the key: rounds, AJGA stars, invitationals", () => {
   assert.equal(parseShotstatJson({ Upcoming: [{ ...HJGT_JSON.Upcoming[0], RankedBy: [{ RankingAbbreviation: "AJGA" }] }] }, "hjgt", "https://x.test")[0].stars, true);
   assert.equal(parseShotstatJson(HJGT_JSON, "hjgt", "https://x.test")[0].stars, false);
   assert.equal(filterEvents([ev({}), ev({ id: "b", end: "2027-03-07" })], { tier: 2 }).length, 1);
+});
+
+/* ----------------------------------------------------------- registration */
+
+test("registration status from what each tour shows", () => {
+  const r = (status, extra = {}) => registration({ status, ...extra }, "2026-12-23");
+  assert.deepEqual(r("Open"), { state: "open", note: "" }, "Drip Golf Tour");
+  assert.deepEqual(r("Closes 12/28/2026"), { state: "open", note: "Closes Dec 28" }, "Shotstat");
+  assert.deepEqual(r("Opens Feb 1"), { state: "soon", note: "Opens Feb 1" });
+  assert.deepEqual(r("Opens 1/1/2027"), { state: "soon", note: "Opens Jan 1" });
+  assert.equal(r("Registration Closed").state, "closed");
+  assert.equal(r("Full").state, "full");
+  assert.equal(r("Tournament Full").state, "full");
+  assert.equal(r("Waitlist").state, "waitlist");
+  assert.equal(r("").state, "", "AJGA's schedule says nothing");
+  assert.equal(r("", { regOpen: true }).state, "open");
+  assert.deepEqual(r("", { regStart: "2027-01-20", regEnd: "2027-04-07" }), { state: "soon", note: "Opens Jan 20" }, "U.S. Kids window");
+  assert.deepEqual(registration({ regStart: "2026-12-01", regEnd: "2027-01-05" }, "2026-12-23"), { state: "open", note: "Closes Jan 5" });
+  const list = [{ id: "a", status: "Open" }, { id: "b", status: "Full" }];
+  assert.deepEqual(filterEvents(list, { openOnly: true, today: "2026-12-23" }).map((e) => e.id), ["a"]);
 });
 
 /* ---------------------------------------------------------------- filters */

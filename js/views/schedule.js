@@ -14,7 +14,7 @@
  * its buttons lead to sign-up instead of adding anything.
  */
 import { html, raw, escapeHtml } from "../lib/dom.js";
-import { TOURS, tourById, STATE_NAMES, filterEvents, linkTours, homeState, TIERS, eventTier } from "../data/event-sources.js";
+import { TOURS, tourById, STATE_NAMES, filterEvents, linkTours, homeState, TIERS, eventTier, registration } from "../data/event-sources.js";
 import { ownerFetch } from "../data/account.js";
 
 const PAGE = 30;
@@ -64,6 +64,10 @@ export const scheduleSection = (profile, { example = false } = {}) => {
         <label for="sched-q">Search</label>
         <input id="sched-q" type="search" placeholder="Course, city or event" autocomplete="off">
       </div>
+      <label class="sched-national sched-open-only">
+        <input type="checkbox" id="sched-open">
+        <span>Registration open only</span>
+      </label>
       <label class="sched-national">
         <input type="checkbox" id="sched-national" checked>
         <span>Include national tours (AJGA, HJGT, Drip Golf Tour)</span>
@@ -91,6 +95,10 @@ export const tierKey = () => html`
     <p class="muted">Tiers are worked out from each tour's schedule: how many rounds it plays and whether it awards AJGA stars.</p>
   </details>`;
 
+const REG_LABELS = { open: "Registration open", soon: "Registration soon", closed: "Registration closed", full: "Full", waitlist: "Waitlist" };
+/** Today on this device, "2026-12-23". */
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
 const tierBadge = (n) => (n ? `<span class="tier-badge tier-${n}" title="${escapeHtml(TIERS[n - 1].text)}">${TIERS[n - 1].label}</span>` : "");
 
 /* ----------------------------------------------------------------- render */
@@ -106,7 +114,8 @@ const weekday = (e) => fmt(e.start, { weekday: "short" }) + (e.end && e.end !== 
 function rowHtml(e, added, example) {
   const meta = [tourLabel(e.tour), e.kind && e.kind !== tourLabel(e.tour) ? e.kind : "", e.course, e.location]
     .filter(Boolean).map((m) => `<span>${escapeHtml(m)}</span>`).join("");
-  const status = /full|waitlist|closed/i.test(e.status || "") ? `<span class="pill pill-plain">${escapeHtml(e.status)}</span>` : "";
+  const reg = registration(e, today());
+  const status = reg.state ? `<span class="reg reg-${reg.state}">${escapeHtml(REG_LABELS[reg.state])}${reg.note ? ` · ${escapeHtml(reg.note)}` : ""}</span>` : "";
   const action = example
     ? `<a class="btn btn-sm" href="#/signup">Add to schedule</a>`
     : added
@@ -116,12 +125,14 @@ function rowHtml(e, added, example) {
     <div class="sched-row" data-event="${escapeHtml(e.id)}">
       <div class="sched-date"><b>${escapeHtml(dateLabel(e))}</b><small>${escapeHtml(weekday(e))}</small></div>
       <div class="sched-body">
-        <div class="sched-name">${tierBadge(eventTier(e))} ${escapeHtml(e.name)} ${status}</div>
+        <div class="sched-name">${tierBadge(eventTier(e))} ${escapeHtml(e.name)}</div>
         <div class="sched-meta">${meta}</div>
+        ${status ? `<div class="sched-reg">${status}</div>` : ""}
       </div>
       <div class="sched-actions">
         ${action}
-        ${e.url ? `<a class="sched-details" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer">Details ↗</a>` : ""}
+        ${e.url ? `<a class="sched-details${reg.state === "open" ? " is-register" : ""}" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer"
+            title="Opens ${escapeHtml(tourLabel(e.tour))}'s own page for this event">${reg.state === "open" ? `Register on ${escapeHtml(tourLabel(e.tour))}` : "Event page"} ↗</a>` : ""}
       </div>
     </div>`;
 }
@@ -196,6 +207,7 @@ export async function bindSchedule(root, { schedule = null, loadEvents = default
     const shown = filterEvents(events, {
       state, national: $("#sched-national").checked, tour: $("#sched-tour").value, q: $("#sched-q").value,
       tier: Number($("#sched-tier").value) || 0,
+      openOnly: $("#sched-open").checked, today: today(),
     });
     $(".sched-count").textContent = events.length
       ? `${shown.length} upcoming ${shown.length === 1 ? "tournament" : "tournaments"}`
@@ -216,7 +228,7 @@ export async function bindSchedule(root, { schedule = null, loadEvents = default
   };
 
   const rerender = () => { limit = PAGE; render(); };
-  for (const id of ["#sched-state", "#sched-tour", "#sched-tier", "#sched-national"]) $(id).addEventListener("change", rerender);
+  for (const id of ["#sched-state", "#sched-tour", "#sched-tier", "#sched-national", "#sched-open"]) $(id).addEventListener("change", rerender);
   $("#sched-q").addEventListener("input", rerender);
   $(".sched-more").addEventListener("click", () => { limit += PAGE; render(); });
 
