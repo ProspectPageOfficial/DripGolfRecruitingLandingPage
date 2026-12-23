@@ -134,6 +134,7 @@ that the signed-in user owns that golfer.
 | `/api/drip-golf` | Drip Golf Tour standings and player profiles |
 | `/api/tour-players` | Tour players found by the scheduled jobs, for the sign-up name search |
 | `/api/fit-favorites` | The colleges a family starred in College Best Fit (owner only) |
+| `/api/events` | Upcoming junior tournaments for the dashboard's "Build your schedule" (made nightly by `tour-events`) |
 
 ### Scheduled jobs
 
@@ -145,13 +146,15 @@ summer each runs an hour later by the Eastern clock.
 |---|---|---|
 | `tour-hourly` | Every hour at 20 past | Reads the tour schedule, every tournament's field and this season's standings. Any player id not seen before gets its profile read once and is saved to `tour_players`, so new players are searchable at sign-up within the hour. |
 | `tour-nightly` | 3:15 AM, re-run every 5 min until 3:55 | Refreshes every linked golfer page's JGS, TUGR and Drip Golf ranks, scoring average and age. A queue in `tour_state` lets the work span several runs. |
+| `tour-events` | 4:05 AM, re-run every 10 min until 4:45 | Reads the junior tours' schedules for "Build your schedule": Drip Golf Tour, AJGA (this year and next), HJGT, PKBGT, TJGT and every U.S. Kids Golf local tour. Saved as `tour_state` key `events` (logic in `_lib/event-jobs.mjs`, readers in `js/data/event-sources.js`). A tour whose site is down keeps the previous night's events. |
 | `tour-sweep` | Monday 1:00-4:50 AM, every 10 min (not at 20 past) | Searches the tour's players page (8 results per search) in slices, for players registered on the tour who have not entered an event. New names go to the hourly job for their profile details. |
 
 - Every run is logged in `tour_runs` (job, ok, what it found). Check there
   that the jobs are working.
 - A tour page that is down, empty or redesigned writes nothing; saved data is
   never blanked.
-- To stop all three, set `TOUR_SYNC=off` in Netlify's environment variables.
+- The tours without a readable schedule are listed in `js/data/event-sources.js` (`TOURS`, no `source`) and show on the dashboard as links.
+- To stop all of them, set `TOUR_SYNC=off` in Netlify's environment variables.
 - Each run stops starting new work after 22 seconds (Netlify's limit is 30).
 
 ### Database and security

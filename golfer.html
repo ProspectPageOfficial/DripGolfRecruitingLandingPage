@@ -4884,7 +4884,7 @@ const PORTFOLIO_DATA = {
     }
 
     function cardHtml(t) {
-      const metaParts = [t.fromTour ? "Drip Golf Tour" : "", t.location, t.division].filter(Boolean).map(esc);
+      const metaParts = [t.fromTour ? "Drip Golf Tour" : t.tour || "", t.location, t.division].filter(Boolean).map(esc);
       const metaHtml  = metaParts.length
         ? `<div class="upcoming-card-meta">${metaParts.map((m) => `<span>${m}</span>`).join("")}</div>`
         : "";

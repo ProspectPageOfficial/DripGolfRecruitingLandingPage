@@ -1156,3 +1156,53 @@ table.data tbody tr:hover { background: var(--cream-2); }
 
 /* Sign-up bot trap (views/signup.js): off-screen, never shown to people. */
 .hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------------- Build your schedule (dashboard) ---------------- */
+.sched-filters {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(180px, 1.3fr) minmax(180px, 1.5fr);
+  gap: var(--s-2) var(--s-3);
+  align-items: end;
+}
+.sched-national { grid-column: 1 / -1; display: flex; gap: 0.5rem; align-items: center; font-size: 0.84rem; cursor: pointer; }
+.sched-national input { width: 1rem; height: 1rem; accent-color: var(--sage); }
+.sched-count { font-size: 0.8rem; }
+.sched-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.sched-month {
+  font-family: var(--font-display); font-weight: 500; font-size: 1.1rem;
+  margin: var(--s-3) 0 0.2rem;
+}
+.sched-list .sched-month:first-child { margin-top: 0; }
+.sched-row {
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  gap: var(--s-3);
+  align-items: center;
+  padding: 0.75rem var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+.sched-row > div { min-width: 0; }
+.sched-date b { display: block; font-size: 0.92rem; }
+.sched-date small { color: var(--muted); font-size: 0.72rem; }
+.sched-name { font-weight: 600; font-size: 0.93rem; }
+.sched-name .pill { margin-left: 0.3rem; vertical-align: middle; font-size: 0.6rem; }
+.sched-meta { font-size: 0.76rem; color: var(--muted); }
+.sched-meta span + span::before { content: "·"; margin: 0 0.4rem; }
+.sched-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; }
+.sched-details { font-size: 0.74rem; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.sched-added { color: var(--sage-deep); border-color: var(--sage); }
+.sched-more-wrap { text-align: center; }
+.sched-more-wrap[hidden] { display: none; }
+.sched-link-list { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.sched-link-list .pill { text-transform: none; letter-spacing: 0; font-size: 0.76rem; font-weight: 500; }
+.sched-updated { font-size: 0.74rem; }
+@media (max-width: 760px) {
+  .sched-filters { grid-template-columns: 1fr 1fr; }
+  .sched-search { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .sched-row { grid-template-columns: 72px 1fr; }
+  .sched-actions { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; align-items: center; gap: 0.8rem; }
+}

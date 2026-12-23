@@ -8,7 +8,7 @@
  *
  * Both stores share one shape: load() -> string[] (newest first), save(ids).
  */
-import { loadAccount, saveAccount } from "./account.js";
+import { ownerFetch } from "./account.js";
 
 /** A list kept in this browser only. */
 export function browserFavorites(scope) {
@@ -27,31 +27,7 @@ export function browserFavorites(scope) {
 
 /** A signed-in family's list, saved to their account. */
 export function accountFavorites(slug) {
-  // The access token lasts an hour; trade the refresh token for a new one
-  // when the server says it has expired, then try once more.
-  const send = async (method, body, retry = true) => {
-    const account = loadAccount();
-    const res = await fetch("/api/fit-favorites", {
-      method,
-      headers: {
-        "X-Golfer": slug,
-        "Content-Type": "application/json",
-        ...(account?.session?.access_token ? { Authorization: `Bearer ${account.session.access_token}` } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-      cache: "no-store",
-    });
-    if (res.status === 401 && retry && account?.session?.refresh_token) {
-      const r = await fetch("/api/login", {
-        method: "POST",
-        headers: { "X-Golfer": slug, "Content-Type": "application/json" },
-        body: JSON.stringify({ refresh_token: account.session.refresh_token }),
-      }).catch(() => null);
-      const fresh = r?.ok ? (await r.json().catch(() => null))?.session : null;
-      if (fresh) { saveAccount(account.slug, fresh); return send(method, body, false); }
-    }
-    return res;
-  };
+  const send = (method, body) => ownerFetch(slug, "/api/fit-favorites", { method, body });
   return {
     async load() {
       try {

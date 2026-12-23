@@ -41,6 +41,35 @@ export function clearAccount() {
   } catch { /* nothing stored */ }
 }
 
+/**
+ * A request to one of the account's own /api endpoints, signed in. The access
+ * token lasts an hour; when the server says it has expired, trade the
+ * refresh token for a new one and try once more.
+ */
+export async function ownerFetch(slug, url, { method = "GET", body, retry = true } = {}) {
+  const account = loadAccount();
+  const res = await fetch(url, {
+    method,
+    headers: {
+      "X-Golfer": slug,
+      "Content-Type": "application/json",
+      ...(account?.session?.access_token ? { Authorization: `Bearer ${account.session.access_token}` } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+  });
+  if (res.status === 401 && retry && account?.session?.refresh_token) {
+    const r = await fetch("/api/login", {
+      method: "POST",
+      headers: { "X-Golfer": slug, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: account.session.refresh_token }),
+    }).catch(() => null);
+    const fresh = r?.ok ? (await r.json().catch(() => null))?.session : null;
+    if (fresh) { saveAccount(account.slug, fresh); return ownerFetch(slug, url, { method, body, retry: false }); }
+  }
+  return res;
+}
+
 const num = (v) => {
   const n = Number(String(v ?? "").replace(/[^\d.]/g, ""));
   return Number.isFinite(n) && n > 0 ? n : undefined;

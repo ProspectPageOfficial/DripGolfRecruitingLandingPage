@@ -24,6 +24,7 @@ import {
 import { loadAccount, saveAccount, clearAccount, fetchAccountGolfer, fetchPageStats } from "./data/account.js";
 import { dashboardView, bindDeleteAccount, exampleBanner, examplePagePanel } from "./views/dashboard.js";
 import { fitView, bindFit } from "./views/fit.js";
+import { bindSchedule, accountSchedule } from "./views/schedule.js";
 import { accountFavorites, browserFavorites } from "./data/favorites.js";
 import { provenanceView } from "./views/provenance.js";
 import { faqView } from "./views/faq.js";
@@ -197,6 +198,8 @@ function paint(ctx, active, body) {
 /** Per-route event wiring. Views stay pure-ish; binding is explicit. */
 function bindFor(key, ctx = {}) {
   if (key === "my-fit") bindFit(root, { profile: ctx.mine, favorites: accountFavorites(ctx.account.slug) });
+  if (key === "my") bindSchedule(root, { schedule: accountSchedule(ctx.account.slug) });
+  if (key === "example") bindSchedule(root);
   if (key === "my" || key === "welcome") {
     bindDeleteAccount(root, {
       email: key === "my" ? ctx.account.session?.user?.email || "" : ctx.answers?.email || "",

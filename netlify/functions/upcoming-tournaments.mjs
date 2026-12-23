@@ -47,6 +47,9 @@ function safeUrl(input) {
   }
 }
 
+/** "ajga:2027001" -- a source and an id, nothing else. */
+const cleanEventId = (v) => (/^[a-z]{2,12}:\d{1,12}$/.test(String(v ?? "")) ? String(v) : "");
+
 // Sanitize incoming input to a known shape. Keeps the blob schema
 // predictable even if a malicious caller throws junk at us.
 function normalizeUpcoming(input) {
@@ -61,6 +64,10 @@ function normalizeUpcoming(input) {
     division:        (input.division        || "").toString().trim(),
     registrationUrl: safeUrl(input.registrationUrl),
     notes:           (input.notes           || "").toString().trim().slice(0, 500),
+    // Added from "Build your schedule": which tour, and the event's id in
+    // /api/events, so the same event is never listed twice.
+    ...(cleanEventId(input.eventId) && { eventId: cleanEventId(input.eventId) }),
+    ...(input.tour && { tour: input.tour.toString().trim().slice(0, 80) }),
     addedAt:         new Date().toISOString(),
   };
 }
@@ -108,6 +115,9 @@ export default async function handler(req) {
     if (!tournament) return json(400, { error: "Tournament name is required" });
 
     const current = await readAll(store);
+    // Clicking "Add to schedule" twice (or on two devices) adds it once.
+    const same = tournament.eventId && current.find((t) => t.eventId === tournament.eventId);
+    if (same) return json(200, { tournament: same });
     current.push(tournament);
     await store.setJSON(BLOB_KEY, current);
     return json(201, { tournament });

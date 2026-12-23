@@ -22,6 +22,7 @@ import {
 } from "../lib/fit.js";
 import { colleges } from "../data/colleges.js";
 import { PUBLIC_SITE } from "../config.js";
+import { scheduleSection } from "./schedule.js";
 
 /**
  * The "N% complete" dial and the "still missing: bio" prompt both used to live
@@ -67,6 +68,8 @@ export function dashboardView(profile, liveOk = true, mock = null) {
       </div>
 
       ${raw(mock || academics || !isScorable(profile) ? "" : academicsNotice())}
+
+      ${raw(mock?.canDelete || mock?.example ? scheduleSection(profile, { example: !!mock.example }) : "")}
 
       ${raw(mock?.canDelete ? deleteAccountPanel(profile) : "")}
 
