@@ -1457,9 +1457,6 @@ input[type="date"]:focus::-webkit-datetime-edit  { color: var(--charcoal); }
 body.is-owner .owner-only { display: revert !important; }
 body.is-owner .user-badge.owner-only { display: inline-block !important; }
 
-.under-construction { text-align: center; padding: 2.5rem 1rem; }
-.under-construction-icon { font-size: 2.8rem; }
-.under-construction-title { font-size: 1.3rem; font-weight: 700; margin: 0.6rem 0 0.3rem; }
 /* ...unless the page has hidden it on purpose. Without this, the !important
    above beat [hidden], so in owner mode "Gallery is full" showed with no
    videos and the upload form never hid at the limit. */
@@ -2231,7 +2228,8 @@ body.is-owner #analytics-section.is-empty { display: block; }
 
     <!-- ===================== Schedule =====================
          Upcoming Tournaments (public read, owner add/delete; wired by
-         window.UpcomingTournaments) and Build a Schedule. -->
+         window.UpcomingTournaments). Building a schedule from the tours'
+         events lives on the app's dashboard ("Build your schedule"). -->
     <section class="tab-panel" id="schedule" role="tabpanel">
       <article class="card" id="upcoming">
         <div class="card-head">
@@ -2317,16 +2315,7 @@ body.is-owner #analytics-section.is-empty { display: block; }
         </div>
       </article>
 
-      <article class="card" id="build-schedule">
-        <div class="card-head">
-          <h2 class="card-title">Build a Schedule</h2>
-        </div>
-        <div class="under-construction">
-          <span class="under-construction-icon" aria-hidden="true">🚧</span>
-          <p class="under-construction-title">Under construction</p>
-          <p class="muted">We're working on this. Check back soon.</p>
-        </div>
-      </article>
+
     </section>
 
     <!-- ===================== Video =====================
