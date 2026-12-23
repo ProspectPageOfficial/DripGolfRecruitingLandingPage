@@ -45,10 +45,13 @@ const ajgaRow = (id, start, end, name, course, loc, icon) => `<tr class="Schedul
   <td class="ScheduleRow-location"> ${loc} </td></tr>`;
 const AJGA_1 = `<table>${ajgaRow("2027001", "2027-01-07", "2027-01-10", "Discover Puerto Rico Junior Championship", "Grand Reserve Golf Club", "Rio Grande, PR", "o")}
 ${ajgaRow("2027040", "2027-03-19", "2027-03-21", "AJGA Preview presented by Visit Sevierville / Tennessee Tourism", "Sevierville Golf Club - River Course", "Sevierville, TN", "p")}
-${ajgaRow("2027090", "2027-04-02", "2027-04-02", "Punta Cana Qualifier", "Corales Golf Club", "Punta Cana, Dominican Republic", "q")}
+${ajgaRow("2027090q", "2027-04-02", "2027-04-02", "Qualifier - Punta Cana Junior", "Corales Golf Club", "Punta Cana, Dominican Republic", "q")}
+${ajgaRow("2027090", "2027-04-03", "2027-04-06", "Punta Cana Junior", "Corales Golf Club", "Punta Cana, Dominican Republic", "o")}
 <tr class="ScheduleRow"><td><ps-dateformat range-start="2027-12-11" range-end="2027-12-13"></ps-dateformat></td><td class="ScheduleRow-tournament"><div class="ScheduleRow-title"></div></td></tr>
 </table><a href="#" class="SearchResults-loadMore-target" data-load-more="" data-query="000001a1-0d80-p" data-query-value="2" rel="next">Load More</a>`;
+// No "Load More" link on this page: the job keeps the key from page 1.
 const AJGA_2 = `<table>${ajgaRow("2027100", "2027-06-01", "2027-06-04", "AJGA New Orleans Classic", "Bayou Oaks at City Park - South Course", "New Orleans, LA", "o")}</table>`;
+const AJGA_3 = `<table>${ajgaRow("2027200", "2027-08-03", "2027-08-06", "AJGA Maryville Junior", "Mozingo Lake Golf Course", "Maryville, MO", "o")}</table>`;
 const AJGA_END = "<table></table>";
 
 const HJGT_JSON = { Upcoming: [
@@ -62,8 +65,10 @@ const TJGT_HTML = `<table><tr class="upcomingrow upcomingtnmtaltrow" data-tourli
  <td class="datecol"><div class="upcomdatedisplay day-date-separated"> December 28 - 29 <span class="day-date-upcoming">Monday - Tuesday</span></div>
  <div class="upcomtnmtmobile citystate">San Antonio, TX</div></td>
  <td class="tnmtcol"><div class="upcomingtnmtdate upcomtnmtname">The Hill Country Holiday Classic <span class="tnmtattribute">P</span></div>
- <div class="upcomingtnmtcitystate upcoming-d">Hill Country Golf Club - Lakes | Hill Country Golf Club - Oaks</div></td>
- <td class="seriescol"><div class="upcomseriestext">Elite Series</div></td></tr>
+ <div class="upcomingtnmtcitystate upcoming-day-display">Monday - Tuesday</div>
+ <div class="upcomingtnmtcitystate">Hill Country Golf Club - Lakes | Hill Country Golf Club - Oaks</div></td>
+ <td Class="seriescol"><div Class="upcomseriestext">Elite Series</div></td>
+ <td class="regcol"><div Class="tnmtregnotice"> Closes 12/27/2026 </div></td></tr>
 <tr class="upcomingrow" data-tourlink="/Tournament/TournamentDetails?TID=33800"><td class="datecol"><div class="upcomdatedisplay"> January 30 - February 1 </div>
  <div class="upcomtnmtmobile citystate">Austin, TX</div></td><td><div class="upcomingtnmtdate upcomtnmtname">Winter Classic</div></td></tr></table>`;
 
@@ -95,7 +100,8 @@ test("Drip Golf Tour schedule: full dates from each card", () => {
 
 test("AJGA schedule: rows, kinds, non-US places and the paging key", () => {
   const rows = parseAjgaSchedule(AJGA_1);
-  assert.equal(rows.length, 3, "the untitled row is skipped");
+  assert.equal(rows.length, 4, "the untitled row is skipped");
+  assert.deepEqual(rows.slice(2).map((r) => r.id), ["ajga:2027090q", "ajga:2027090"], "a qualifier keeps its own id");
   assert.equal(rows[0].state, "PR");
   assert.equal(rows[1].kind, "Preview");
   assert.equal(rows[1].state, "TN");
@@ -123,6 +129,8 @@ test("Shotstat page (TJGT): yearless dates roll into the next year", () => {
   assert.equal(rows[0].start, "2026-12-28");
   assert.equal(rows[0].course, "Hill Country Golf Club - Lakes / Hill Country Golf Club - Oaks");
   assert.equal(rows[0].name, "The Hill Country Holiday Classic");
+  assert.equal(rows[0].kind, "Elite Series");
+  assert.equal(rows[0].status, "Closes 12/27/2026");
   assert.equal(rows[1].start, "2027-01-30");
   assert.equal(rows[1].end, "2027-02-01");
   assert.deepEqual(yearlessRange("December 30 - January 2", "2026-12-23"), { start: "2026-12-30", end: "2027-01-02" });
@@ -191,7 +199,8 @@ function fakeSite(overrides = {}) {
     "https://www.ajga.org/schedule/2026": AJGA_END,
     "https://www.ajga.org/schedule/2027": AJGA_1,
     "https://www.ajga.org/schedule/2027?000001a1-0d80-p=2": AJGA_2,
-    "https://www.ajga.org/schedule/2027?000001a1-0d80-p=3": AJGA_END,
+    "https://www.ajga.org/schedule/2027?000001a1-0d80-p=3": AJGA_3,
+    "https://www.ajga.org/schedule/2027?000001a1-0d80-p=4": AJGA_END,
     "https://tournaments.tjgt.com/tournament": TJGT_HTML,
     "https://tournaments.uskidsgolf.com/tournaments/local-tours/find-local-tour/us-spring-local-tours": USKIDS_INDEX,
     "https://tournaments.uskidsgolf.com/tournaments/local/find-local-tour/507164/piedmont-triad": USKIDS_TOUR,
@@ -221,7 +230,7 @@ test("the nightly job reads every tour, spans runs, and saves the schedule", asy
   assert.ok(summary.events > 0, JSON.stringify(summary));
   const saved = await db.getTourState("events");
   const ids = saved.events.map((e) => e.id);
-  for (const id of ["dgt:33542", "ajga:2027001", "ajga:2027100", "hjgt:33022", "tjgt:33745", "uskids:518807"]) {
+  for (const id of ["dgt:33542", "ajga:2027001", "ajga:2027100", "ajga:2027200", "ajga:2027090q", "ajga:2027090", "hjgt:33022", "tjgt:33745", "uskids:518807"]) {
     assert.ok(ids.includes(id), `${id} saved`);
   }
   assert.ok(!ids.includes("uskids:518800"), "played events are not saved");
@@ -238,6 +247,7 @@ test("a tour whose site is down keeps last night's events", async () => {
   assert.ok(saved.events.some((e) => e.id === "dgt:33542"), "Drip Golf events kept");
   assert.equal(saved.tours.dgt.ok, false);
   assert.equal(saved.tours.ajga.ok, true);
+  assert.match(saved.tours.dgt.errors[0], /503/, "why a tour failed is saved");
 });
 
 /* ----------------------------------------------------------------- the API */

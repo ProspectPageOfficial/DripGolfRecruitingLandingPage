@@ -36,6 +36,8 @@ const CONCURRENCY = 4;
 const MAX_AJGA_PAGES = 40;
 const MAX_USKIDS_TOURS = 400;
 const SOURCES = ["dgt", "ajga", "hjgt", "pkbgt", "tjgt", "uskids"];
+/** Bump when the readers change: a night already read starts over with the new code. */
+const RUN_VERSION = 2;
 
 /** The first tasks of a night. */
 export function nightTasks(today) {
@@ -51,15 +53,20 @@ export function nightTasks(today) {
 const tourOf = (task) => (task.kind === "shotstat" ? task.tour : task.kind.split("-")[0]);
 
 /** Run one task: { events, more: [tasks] }. Throws when the page can't be read. */
-async function runTask(task, { fetchPage, today }) {
+async function runTask(task, { fetchPage, today, known }) {
   if (task.kind === "dgt") return { events: parseDripSchedule(await fetchPage(DGT_SCHEDULE)) };
 
   if (task.kind === "ajga") {
     const html = await fetchPage(ajgaScheduleUrl(task.year, task.key, task.n));
     const events = parseAjgaSchedule(html);
-    const key = ajgaPageKey(html);
-    const more = events.length && key && task.n < MAX_AJGA_PAGES ? [{ ...task, key, n: task.n + 1 }] : [];
-    return { events, more };
+    // The paging key is the same on every page; a page that leaves out its
+    // "Load More" link keeps the last one. Stop on a page with no rows, or
+    // one that only repeats events already read (paging ignored).
+    const key = ajgaPageKey(html) || task.key || "";
+    const rows = (html.match(/<tr class="ScheduleRow"/g) || []).length;
+    const fresh = events.filter((e) => !known.has(e.id));
+    const more = rows && key && task.n < MAX_AJGA_PAGES && (fresh.length || !events.length) ? [{ ...task, key, n: task.n + 1 }] : [];
+    return { events: fresh, more };
   }
 
   if (task.kind === "shotstat") {
@@ -89,7 +96,9 @@ export async function runEvents({ db, fetchPage = fetchTourPage, clock = Date.no
   const deadline = clock() + budgetMs;
   const today = easternDate(clock());
   let run = (await db.getTourState("events-run")) || {};
-  if (run.date !== today) run = { date: today, queue: nightTasks(today), seen: [], found: {}, failed: {}, finished: false };
+  if (run.date !== today || run.v !== RUN_VERSION) {
+    run = { v: RUN_VERSION, date: today, queue: nightTasks(today), seen: [], found: {}, failed: {}, pages: {}, errors: {}, finished: false };
+  }
   if (run.finished) return { skipped: true };
 
   const seen = new Set(run.seen);
@@ -106,11 +115,16 @@ export async function runEvents({ db, fetchPage = fetchTourPage, clock = Date.no
       }
       const tour = tourOf(task);
       try {
-        const { events, more = [] } = await runTask(task, { fetchPage, today });
+        const known = new Set((run.found[tour] || []).map((e) => e.id));
+        const { events, more = [] } = await runTask(task, { fetchPage, today, known });
         (run.found[tour] ||= []).push(...events);
         run.queue.push(...more);
-      } catch {
+        run.pages[tour] = (run.pages[tour] || 0) + 1;
+      } catch (err) {
         run.failed[tour] = true;
+        // The first few errors per tour, so tour_runs shows why a tour failed.
+        const list = (run.errors[tour] ||= []);
+        if (list.length < 3) list.push(String(err?.message || err).slice(0, 160));
         summary.errors++;
       }
       summary.tasks++;
@@ -143,12 +157,17 @@ export async function runEvents({ db, fetchPage = fetchTourPage, clock = Date.no
     }
     list = upcomingOnly(list, today);
     events.push(...list);
-    tours[tour] = { count: list.length, read: fresh.length, ok: !run.failed[tour] && fresh.length > 0, at: fresh.length ? new Date(clock()).toISOString() : prev.tours?.[tour]?.at || null };
+    tours[tour] = {
+      count: list.length, read: fresh.length, pages: run.pages[tour] || 0,
+      ok: !run.failed[tour] && fresh.length > 0,
+      at: fresh.length ? new Date(clock()).toISOString() : prev.tours?.[tour]?.at || null,
+      ...(run.errors[tour]?.length && { errors: run.errors[tour] }),
+    };
   }
   await db.setTourState("events", { updatedAt: new Date(clock()).toISOString(), tours, events: upcomingOnly(events, today) });
-  await db.setTourState("events-run", { date: today, finished: true });
+  await db.setTourState("events-run", { v: RUN_VERSION, date: today, finished: true });
   summary.events = events.length;
-  summary.tours = Object.fromEntries(Object.entries(tours).map(([k, v]) => [k, v.count]));
+  summary.tours = Object.fromEntries(Object.entries(tours).map(([k, v]) => [k, v.errors ? `${v.count} (${v.errors[0]})` : v.count]));
   const ok = Object.values(tours).some((t) => t.ok);
   await db.logTourRun({ job: "events", ok, summary });
   return summary;

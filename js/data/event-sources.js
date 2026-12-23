@@ -225,7 +225,9 @@ export function parseAjgaSchedule(page) {
     const body = row.split("</tr>")[0];
     const start = body.match(/range-start="(\d{4}-\d{2}-\d{2})"/)?.[1];
     const end = body.match(/range-end="(\d{4}-\d{2}-\d{2})"/)?.[1] || start;
-    const link = body.match(/<div class="ScheduleRow-title">\s*<a[^>]*href="([^"]*\/tournaments\/(\d{4,9})[^"]*)"[^>]*>([\s\S]*?)<\/a>/);
+    // A qualifier is its tournament's id plus "q" (2027006q): keep the letter,
+    // or the qualifier and the tournament would share one id.
+    const link = body.match(/<div class="ScheduleRow-title">\s*<a[^>]*href="([^"]*\/tournaments\/(\d{4,9}[a-z]?)\b[^"]*)"[^>]*>([\s\S]*?)<\/a>/);
     if (!start || !link || !text(link[3])) continue;
     const kind = AJGA_KINDS[body.match(/data-icon="icon-letter-([a-z])"/)?.[1]] || "";
     out.push({
@@ -277,10 +279,12 @@ export function parseShotstatHtml(page, tour, origin, today) {
     if (!tid || !when || !name) continue;
     out.push({
       id: `${tour}:${tid}`, tour, name, ...when,
-      course: text(body.match(/class="upcomingtnmtcitystate[^"]*">([\s\S]*?)<\/div>/)?.[1]).replace(/\s*\|\s*/g, " / "),
+      // The course div has no other class; its siblings (weekdays, "Ranked By") do.
+      course: text(body.match(/class="upcomingtnmtcitystate">([\s\S]*?)<\/div>/)?.[1]).replace(/\s*\|\s*/g, " / "),
       ...place(body.match(/class="upcomtnmtmobile citystate">([^<]*)</)?.[1]),
       url: absUrl(`/Tournament/TournamentDetails?TID=${tid}`, origin),
-      kind: text(body.match(/class="upcomseriestext">([^<]*)</)?.[1]),
+      kind: text(body.match(/class="upcomseriestext">([^<]*)</i)?.[1]),
+      status: text(body.match(/class="tnmtregnotice[^"]*">([\s\S]*?)<\/div>/i)?.[1]),
     });
   }
   return out;
