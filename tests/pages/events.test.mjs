@@ -12,7 +12,7 @@ import { join } from "node:path";
 
 import {
   parseDripSchedule, parseAjgaSchedule, ajgaPageKey, parseShotstatJson, parseShotstatHtml,
-  parseUsKidsIndex, parseUsKidsTour, yearlessRange, filterEvents, homeState, linkTours, upcomingOnly, TOURS,
+  parseUsKidsIndex, parseUsKidsTour, yearlessRange, filterEvents, homeState, linkTours, upcomingOnly, TOURS, eventTier, TIERS,
 } from "../../js/data/event-sources.js";
 import { runEvents, nightTasks } from "../../netlify/functions/_lib/event-jobs.mjs";
 import { setDbForTests } from "../../netlify/functions/_lib/db.mjs";
@@ -147,6 +147,25 @@ test("U.S. Kids Golf: tours by state, then each tour's unplayed events", () => {
   assert.equal(events[0].location, "Piedmont Triad, NC");
 });
 
+/* ------------------------------------------------------------------ tiers */
+
+test("tiers follow the key: rounds, AJGA stars, invitationals", () => {
+  const ev = (o) => ({ tour: "hjgt", name: "Open", kind: "", start: "2027-03-06", end: "2027-03-06", ...o });
+  assert.equal(eventTier(ev({})), 1, "one day");
+  assert.equal(eventTier(ev({ end: "2027-03-07" })), 2, "36 holes, no stars");
+  assert.equal(eventTier(ev({ end: "2027-03-07", stars: true })), 3, "36 holes with AJGA stars");
+  assert.equal(eventTier(ev({ end: "2027-03-08", stars: true })), 4, "54 holes with stars");
+  assert.equal(eventTier(ev({ end: "2027-03-08", name: "Carolina Crown Invitational" })), 4);
+  assert.equal(eventTier(ev({ end: "2027-03-08" })), 3, "54 holes, open, no stars");
+  assert.equal(eventTier({ tour: "ajga", kind: "Qualifier", name: "Qualifier - X", start: "2027-03-11", end: "2027-03-11" }), 1);
+  assert.equal(eventTier({ tour: "ajga", kind: "Preview", name: "X", start: "2027-03-19", end: "2027-03-21" }), 3);
+  assert.equal(eventTier({ tour: "ajga", kind: "Invitational", name: "X", start: "2027-01-08", end: "2027-01-11" }), 4);
+  assert.equal(TIERS.length, 4);
+  assert.equal(parseShotstatJson({ Upcoming: [{ ...HJGT_JSON.Upcoming[0], RankedBy: [{ RankingAbbreviation: "AJGA" }] }] }, "hjgt", "https://x.test")[0].stars, true);
+  assert.equal(parseShotstatJson(HJGT_JSON, "hjgt", "https://x.test")[0].stars, false);
+  assert.equal(filterEvents([ev({}), ev({ id: "b", end: "2027-03-07" })], { tier: 2 }).length, 1);
+});
+
 /* ---------------------------------------------------------------- filters */
 
 const SAMPLE = [
@@ -274,7 +293,7 @@ test("adding an event puts it on the Upcoming Schedule once, with its tour", asy
   const slug = made.slug;
   const session = (await (await login(req("/api/login", { method: "POST", slug, body: { email: "sched@example.com", password: "sched-password-1" } }))).json()).session;
   assert.ok(slug && session?.access_token, JSON.stringify(made));
-  const event = { name: "Eagle Creek Holiday Open", date: "2027-12-26", location: "Orlando, FL", registrationUrl: "https://tournaments.hjgt.org/Tournament/TournamentDetails?TID=33022", tour: "HJGT", eventId: "hjgt:33022" };
+  const event = { name: "Eagle Creek Holiday Open", date: "2027-12-26", endDate: "2027-12-27", location: "Orlando, FL", registrationUrl: "https://tournaments.hjgt.org/Tournament/TournamentDetails?TID=33022", tour: "HJGT", eventId: "hjgt:33022", tier: 2 };
 
   const anon = await upcoming(req("/api/upcoming-tournaments", { method: "POST", slug, body: event }));
   assert.equal(anon.status, 401, "only the owner adds");
@@ -291,4 +310,6 @@ test("adding an event puts it on the Upcoming Schedule once, with its tour", asy
   const mine = list.filter((t) => t.eventId === "hjgt:33022");
   assert.equal(mine.length, 1);
   assert.equal(mine[0].tour, "HJGT");
+  assert.equal(mine[0].tier, 2);
+  assert.equal(mine[0].endDate, "2027-12-27");
 });

@@ -67,6 +67,8 @@ function normalizeUpcoming(input) {
     // Added from "Build your schedule": which tour, and the event's id in
     // /api/events, so the same event is never listed twice.
     ...(cleanEventId(input.eventId) && { eventId: cleanEventId(input.eventId) }),
+    // Event tier 1-4 (the key on the dashboard and the add form).
+    ...([1, 2, 3, 4].includes(Number(input.tier)) && { tier: Number(input.tier) }),
     // Last day of a multi-day event, for the page's calendar.
     ...(/^\d{4}-\d{2}-\d{2}$/.test(String(input.endDate ?? "")) && String(input.endDate) > String(input.date ?? "") && { endDate: String(input.endDate) }),
     ...(input.tour && { tour: input.tour.toString().trim().slice(0, 80) }),

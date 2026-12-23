@@ -263,6 +263,8 @@ export function parseShotstatJson(body, tour, origin) {
       url: absUrl(`/Tournament/TournamentDetails?TID=${id}`, origin),
       kind: decode(String(t.CategoryName || "")).trim(),
       status: decode(String(t?.RegistrationNotice?.RegNoticeTableView || "")).trim(),
+      // Ranked by the AJGA = awards Performance Based Entry stars.
+      stars: (Array.isArray(t.RankedBy) ? t.RankedBy : []).some((r) => /^AJGA/i.test(String(r?.RankingAbbreviation || r?.RankedByDisplay || ""))),
     });
   }
   return out;
@@ -285,6 +287,7 @@ export function parseShotstatHtml(page, tour, origin, today) {
       url: absUrl(`/Tournament/TournamentDetails?TID=${tid}`, origin),
       kind: text(body.match(/class="upcomseriestext">([^<]*)</i)?.[1]),
       status: text(body.match(/class="tnmtregnotice[^"]*">([\s\S]*?)<\/div>/i)?.[1]),
+      stars: /\bAJGA\b/.test(text(body.match(/class="upcomingrankedby">([\s\S]*?)<\/div>/i)?.[1])),
     });
   }
   return out;
@@ -333,6 +336,49 @@ export function parseUsKidsTour(page, tourInfo) {
   return out;
 }
 
+/* ------------------------------------------------------------------ tiers */
+
+/**
+ * The tiering key families see on the dashboard and when adding an event.
+ */
+export const TIERS = Object.freeze([
+  { tier: 1, label: "Tier One",   text: "Single Day 9 or 18-hole event" },
+  { tier: 2, label: "Tier Two",   text: "36-Hole Event without AJGA Stars or Pending Star Approval" },
+  { tier: 3, label: "Tier Three", text: "36-Hole Event with AJGA Stars Already Awarded, More Competitive Fields" },
+  { tier: 4, label: "Tier Four",  text: "Elite Events-54 Holes, AJGA Stars, Typically Invitationals" },
+]);
+
+const daysLong = (e) => {
+  if (!e?.start) return 0;
+  const end = e.end && e.end >= e.start ? e.end : e.start;
+  return Math.round((Date.parse(`${end}T12:00:00Z`) - Date.parse(`${e.start}T12:00:00Z`)) / 86_400_000) + 1;
+};
+
+/**
+ * An event's tier, worked out from what its tour publishes: how many days
+ * it runs (one round a day), whether the AJGA ranks it (awards stars), and
+ * whether it is an invitational. 0 when there is not enough to tell.
+ *
+ *   AJGA's own events: Qualifier 1, Preview 3, Open / Invitational /
+ *   Junior All-Star 4 (54 holes, stars).
+ *   Everyone else: 1 day -> 1; 2 days -> 3 with AJGA stars, else 2;
+ *   3+ days -> 4 with stars or as an invitational, else 3.
+ */
+export function eventTier(e) {
+  if (!e) return 0;
+  if (e.tour === "ajga") {
+    if (/qualifier/i.test(e.kind || e.name)) return 1;
+    if (/preview/i.test(e.kind || "")) return 3;
+    return 4;
+  }
+  const days = daysLong(e);
+  if (!days) return 0;
+  if (days === 1) return 1;
+  const invitational = /invitational|invitation only|tournament of champions/i.test(`${e.name} ${e.kind}`);
+  if (days === 2) return e.stars ? 3 : 2;
+  return e.stars || invitational ? 4 : 3;
+}
+
 /* ------------------------------------------------------------ for the page */
 
 /** Upcoming (not finished before `today`), soonest first, one per id. */
@@ -360,10 +406,11 @@ export const NATIONAL_TOURS = new Set(TOURS.filter((t) => t.source && !t.states.
  * with `national`, every event of a national tour wherever it is played.
  * `tour` and the words of `q` narrow it further.
  */
-export function filterEvents(events, { state = "", national = false, tour = "", q = "" } = {}) {
+export function filterEvents(events, { state = "", national = false, tour = "", q = "", tier = 0 } = {}) {
   const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
   return events.filter((e) =>
     (!tour || e.tour === tour)
+    && (!tier || eventTier(e) === Number(tier))
     && (!state || e.state === state || (national && NATIONAL_TOURS.has(e.tour)))
     && words.every((w) => `${e.name} ${e.course} ${e.location}`.toLowerCase().includes(w)));
 }

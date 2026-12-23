@@ -14,7 +14,7 @@
  * its buttons lead to sign-up instead of adding anything.
  */
 import { html, raw, escapeHtml } from "../lib/dom.js";
-import { TOURS, tourById, STATE_NAMES, filterEvents, linkTours, homeState } from "../data/event-sources.js";
+import { TOURS, tourById, STATE_NAMES, filterEvents, linkTours, homeState, TIERS, eventTier } from "../data/event-sources.js";
 import { ownerFetch } from "../data/account.js";
 
 const PAGE = 30;
@@ -53,6 +53,13 @@ export const scheduleSection = (profile, { example = false } = {}) => {
           ${raw(TOURS.filter((t) => t.source).map((t) => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join(""))}
         </select>
       </div>
+      <div class="field">
+        <label for="sched-tier">Tier</label>
+        <select id="sched-tier">
+          <option value="">All tiers</option>
+          ${raw(TIERS.map((t) => `<option value="${t.tier}">${t.label}</option>`).join(""))}
+        </select>
+      </div>
       <div class="field sched-search">
         <label for="sched-q">Search</label>
         <input id="sched-q" type="search" placeholder="Course, city or event" autocomplete="off">
@@ -63,6 +70,8 @@ export const scheduleSection = (profile, { example = false } = {}) => {
       </label>
     </div>
 
+    ${raw(tierKey())}
+
     <p class="sched-count muted" aria-live="polite"></p>
     <div class="sched-list"><p class="empty">Loading tournaments…</p></div>
     <div class="sched-more-wrap" hidden><button type="button" class="btn btn-sm btn-ghost sched-more">Show more</button></div>
@@ -71,6 +80,18 @@ export const scheduleSection = (profile, { example = false } = {}) => {
     <p class="sched-updated muted"></p>
   </div>`;
 };
+
+/** The tier key: what each tier means. Shared with nothing else on purpose -- the golfer page has its own copy. */
+export const tierKey = () => html`
+  <details class="tier-key">
+    <summary>Tier key: what the tiers mean</summary>
+    <dl>
+      ${raw(TIERS.map((t) => `<div class="tier-key-row"><dt><span class="tier-badge tier-${t.tier}">${t.label}</span></dt><dd>${escapeHtml(t.text)}</dd></div>`).join(""))}
+    </dl>
+    <p class="muted">Tiers are worked out from each tour's schedule: how many rounds it plays and whether it awards AJGA stars.</p>
+  </details>`;
+
+const tierBadge = (n) => (n ? `<span class="tier-badge tier-${n}" title="${escapeHtml(TIERS[n - 1].text)}">${TIERS[n - 1].label}</span>` : "");
 
 /* ----------------------------------------------------------------- render */
 
@@ -95,7 +116,7 @@ function rowHtml(e, added, example) {
     <div class="sched-row" data-event="${escapeHtml(e.id)}">
       <div class="sched-date"><b>${escapeHtml(dateLabel(e))}</b><small>${escapeHtml(weekday(e))}</small></div>
       <div class="sched-body">
-        <div class="sched-name">${escapeHtml(e.name)} ${status}</div>
+        <div class="sched-name">${tierBadge(eventTier(e))} ${escapeHtml(e.name)} ${status}</div>
         <div class="sched-meta">${meta}</div>
       </div>
       <div class="sched-actions">
@@ -134,7 +155,7 @@ export function accountSchedule(slug) {
       const res = await ownerFetch(slug, api, { method: "POST", body: {
         name: e.name, date: e.start, endDate: e.end || "", location: e.location || "", registrationUrl: e.url || "",
         notes: e.course || "",
-        tour: tourLabel(e.tour), eventId: e.id,
+        tour: tourLabel(e.tour), eventId: e.id, tier: eventTier(e) || "",
       } });
       return res.ok ? (await res.json()).tournament : null;
     },
@@ -174,6 +195,7 @@ export async function bindSchedule(root, { schedule = null, loadEvents = default
     const state = $("#sched-state").value;
     const shown = filterEvents(events, {
       state, national: $("#sched-national").checked, tour: $("#sched-tour").value, q: $("#sched-q").value,
+      tier: Number($("#sched-tier").value) || 0,
     });
     $(".sched-count").textContent = events.length
       ? `${shown.length} upcoming ${shown.length === 1 ? "tournament" : "tournaments"}`
@@ -194,7 +216,7 @@ export async function bindSchedule(root, { schedule = null, loadEvents = default
   };
 
   const rerender = () => { limit = PAGE; render(); };
-  for (const id of ["#sched-state", "#sched-tour", "#sched-national"]) $(id).addEventListener("change", rerender);
+  for (const id of ["#sched-state", "#sched-tour", "#sched-tier", "#sched-national"]) $(id).addEventListener("change", rerender);
   $("#sched-q").addEventListener("input", rerender);
   $(".sched-more").addEventListener("click", () => { limit += PAGE; render(); });
 

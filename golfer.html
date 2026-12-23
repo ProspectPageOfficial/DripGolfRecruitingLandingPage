@@ -1045,6 +1045,26 @@ h3 {
   .ucal-btn { padding: 0.3rem 0.55rem; font-size: 0.8rem; }
 }
 
+/* Event tiers (same key as the app's dashboard). */
+.tier-badge {
+  display: inline-block; padding: 0.08rem 0.45rem; border-radius: 5px; margin-left: 0.35rem;
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  vertical-align: 1px; white-space: nowrap; border: 1px solid transparent;
+}
+.tier-key-box dt .tier-badge { margin-left: 0; }
+.tier-1 { background: #f1efe7; color: #555; border-color: #ddd8c8; }
+.tier-2 { background: #e8f3ec; color: var(--green-deep); border-color: var(--green-soft); }
+.tier-3 { background: #fbf1dc; color: #9a6510; border-color: #c98a1a; }
+.tier-4 { background: var(--green-deep); color: #fff; border-color: var(--green-deep); }
+.tier-key-box {
+  background: var(--ivory); border: 1px solid rgba(31, 77, 43, 0.15); border-radius: 10px;
+  padding: 0.6rem 0.8rem; font-size: 0.82rem;
+}
+.tier-key-title { font-weight: 700; margin: 0 0 0.4rem; }
+.tier-key-box dl { margin: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.tier-key-box dl > div { display: grid; grid-template-columns: 96px 1fr; gap: 0.5rem; align-items: baseline; }
+.tier-key-box dd { margin: 0; color: #444; }
+
 /* Owner-only add form — same spacing/divider treatment as swing controls. */
 .upcoming-owner-controls {
   margin-top: 2.5rem;
@@ -1101,7 +1121,7 @@ h3 {
   font-weight: 700;
   letter-spacing: 0.005em;
 }
-.swing-field input {
+.swing-field input, .swing-field > select {
   font: inherit;
   font-size: 0.95rem;
   font-weight: 400;
@@ -1112,7 +1132,7 @@ h3 {
   background: #fafafa;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
-.swing-field input:focus {
+.swing-field input:focus, .swing-field > select:focus {
   outline: none;
   border-color: var(--green-deep);
   background: #fff;
@@ -2299,6 +2319,26 @@ body.is-owner #analytics-section.is-empty { display: block; }
               <input type="text" name="location" maxlength="160"
                      placeholder="e.g. Sea Island Golf Club, GA">
             </label>
+
+            <label class="swing-field">
+              <span>Tier (optional)</span>
+              <select name="tier">
+                <option value="">Not sure</option>
+                <option value="1">Tier One — Single day, 9 or 18 holes</option>
+                <option value="2">Tier Two — 36 holes, no AJGA stars yet</option>
+                <option value="3">Tier Three — 36 holes, AJGA stars awarded</option>
+                <option value="4">Tier Four — Elite, 54 holes, AJGA stars</option>
+              </select>
+            </label>
+            <div class="tier-key-box">
+              <p class="tier-key-title">Tier key</p>
+              <dl>
+                <div><dt><span class="tier-badge tier-1">Tier One</span></dt><dd>Single Day 9 or 18-hole event</dd></div>
+                <div><dt><span class="tier-badge tier-2">Tier Two</span></dt><dd>36-Hole Event without AJGA Stars or Pending Star Approval</dd></div>
+                <div><dt><span class="tier-badge tier-3">Tier Three</span></dt><dd>36-Hole Event with AJGA Stars Already Awarded, More Competitive Fields</dd></div>
+                <div><dt><span class="tier-badge tier-4">Tier Four</span></dt><dd>Elite Events-54 Holes, AJGA Stars, Typically Invitationals</dd></div>
+              </dl>
+            </div>
 
             <label class="swing-field">
               <span>Division (optional)</span>
@@ -4939,6 +4979,8 @@ const PORTFOLIO_DATA = {
       });
     }
 
+    const TIER_NAMES = { 1: "Tier One", 2: "Tier Two", 3: "Tier Three", 4: "Tier Four" };
+
     // "Thu, Jan 7 – Sun, Jan 10, 2027" for a multi-day event; formatDate otherwise.
     function formatRange(start, end) {
       const iso = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -4973,7 +5015,7 @@ const PORTFOLIO_DATA = {
 
       return `
         <article class="upcoming-card${soonClass}" data-id="${esc(t._id)}">
-          <div class="upcoming-card-date">${esc(formatRange(t.date, t.endDate))}</div>
+          <div class="upcoming-card-date">${esc(formatRange(t.date, t.endDate))}${TIER_NAMES[t.tier] ? ` <span class="tier-badge tier-${t.tier}">${TIER_NAMES[t.tier]}</span>` : ""}</div>
           <div class="upcoming-card-title">${esc(t.name)}</div>
           ${metaHtml}
           ${notesHtml}
@@ -5064,7 +5106,7 @@ const PORTFOLIO_DATA = {
           const chips = events.slice(0, 3).map(({ t, cont }) => {
             const picked = document.getElementById("ucal-detail")?.dataset.id === t._id;
             const cls = ["ucal-chip", cont ? "is-cont" : "", t.fromTour ? "is-tour" : "", isSoon(t.date) ? "is-soon" : "", picked ? "is-picked" : ""].filter(Boolean).join(" ");
-            const label = `${t.name}${t.location ? " — " + t.location : ""}`;
+            const label = `${TIER_NAMES[t.tier] ? TIER_NAMES[t.tier] + ": " : ""}${t.name}${t.location ? " — " + t.location : ""}`;
             return `<button type="button" class="${cls}" data-cal-event="${esc(t._id)}" title="${esc(label)}" aria-label="${esc(label)}">${cont ? "&nbsp;" : esc(t.name)}</button>`;
           }).join("");
           const more = events.length > 3 ? `<span class="ucal-more">+${events.length - 3} more</span>` : "";
@@ -5264,6 +5306,7 @@ const PORTFOLIO_DATA = {
           date:            buildUpcomingDate(form),
           location:        (data.get("location")        || "").toString().trim(),
           division:        (data.get("division")        || "").toString().trim(),
+          tier:            (data.get("tier")            || "").toString(),
           registrationUrl: (data.get("registrationUrl") || "").toString().trim(),
           notes:           (data.get("notes")           || "").toString().trim(),
         };
