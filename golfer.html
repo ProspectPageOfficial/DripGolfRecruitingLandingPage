@@ -1027,7 +1027,15 @@ h3 {
 .ucal-more { font-size: 0.7rem; color: var(--muted); padding-left: 0.2rem; }
 .ucal-empty { font-size: 0.85rem; color: var(--muted); margin-top: 0.6rem; text-align: center; }
 .ucal-list-title { font-size: 1rem; font-weight: 700; color: var(--charcoal); margin-top: 1.6rem; }
-.upcoming-card.is-flash { box-shadow: 0 0 0 3px #c98a1a; transition: box-shadow 0.3s ease; }
+.ucal-chip.is-picked { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #c98a1a; }
+.ucal-detail { position: relative; margin-top: 1rem; max-width: 520px; }
+.ucal-detail[hidden] { display: none; }
+.ucal-detail .upcoming-card { padding-right: 2.4rem; }
+.ucal-close {
+  position: absolute; top: 0.45rem; right: 0.5rem; z-index: 1;
+  border: none; background: transparent; color: var(--muted); font-size: 0.95rem; cursor: pointer; padding: 0.2rem 0.4rem;
+}
+.ucal-close:hover { color: var(--charcoal); }
 @media (max-width: 640px) {
   .ucal-day { min-height: 58px; padding: 0.2rem; gap: 2px; }
   .ucal-chip { font-size: 0; height: 6px; padding: 0; border-radius: 3px; }
@@ -2239,7 +2247,10 @@ body.is-owner #analytics-section.is-empty { display: block; }
         <div class="upcoming">
           <!-- Month calendar of the same list, drawn by UpcomingTournaments.renderCalendar(). -->
           <div id="upcoming-cal" class="ucal" hidden></div>
-          <h3 class="ucal-list-title" id="upcoming-list-title" hidden>All upcoming tournaments</h3>
+          <!-- The tournament picked on the calendar: its card, with link and Remove. -->
+          <div id="ucal-detail" class="ucal-detail" hidden></div>
+          <!-- Only tournaments with no date yet are listed as cards (they can't go on the calendar). -->
+          <h3 class="ucal-list-title" id="upcoming-list-title" hidden>Date not set yet</h3>
           <div id="upcoming-grid" class="upcoming-grid">
             <p class="upcoming-empty">Loading upcoming tournaments…</p>
           </div>
@@ -4994,7 +5005,12 @@ const PORTFOLIO_DATA = {
         grid.innerHTML = `<p class="upcoming-empty">No upcoming tournaments on the schedule yet.</p>`;
         return;
       }
-      grid.innerHTML = all.map(cardHtml).join("");
+      // Dated tournaments live on the calendar; only undated ones get cards here.
+      const undated = all.filter((t) => !isoDay(t.date));
+      const title = document.getElementById("upcoming-list-title");
+      if (title) title.hidden = !undated.length;
+      grid.innerHTML = undated.map(cardHtml).join("");
+      showDetail(document.getElementById("ucal-detail")?.dataset.id || "");
     }
 
     // ---------- Month calendar ----------
@@ -5007,11 +5023,10 @@ const PORTFOLIO_DATA = {
     const isoDay = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "");
     function renderCalendar(all) {
       const box = document.getElementById("upcoming-cal");
-      const listTitle = document.getElementById("upcoming-list-title");
       if (!box) return;
       const dated = all.filter((t) => isoDay(t.date));
       box.hidden = !dated.length;
-      if (listTitle) listTitle.hidden = !dated.length;
+      box._all = all;
       if (!dated.length) { box.innerHTML = ""; return; }
 
       const today = ymd(new Date());
@@ -5047,7 +5062,8 @@ const PORTFOLIO_DATA = {
           const inMonth = cur.getMonth() === m - 1;
           const events = byDay.get(key) || [];
           const chips = events.slice(0, 3).map(({ t, cont }) => {
-            const cls = ["ucal-chip", cont ? "is-cont" : "", t.fromTour ? "is-tour" : "", isSoon(t.date) ? "is-soon" : ""].filter(Boolean).join(" ");
+            const picked = document.getElementById("ucal-detail")?.dataset.id === t._id;
+            const cls = ["ucal-chip", cont ? "is-cont" : "", t.fromTour ? "is-tour" : "", isSoon(t.date) ? "is-soon" : "", picked ? "is-picked" : ""].filter(Boolean).join(" ");
             const label = `${t.name}${t.location ? " — " + t.location : ""}`;
             return `<button type="button" class="${cls}" data-cal-event="${esc(t._id)}" title="${esc(label)}" aria-label="${esc(label)}">${cont ? "&nbsp;" : esc(t.name)}</button>`;
           }).join("");
@@ -5072,8 +5088,7 @@ const PORTFOLIO_DATA = {
           ${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<div class="ucal-dow">${d}</div>`).join("")}
           ${cells.join("")}
         </div>
-        ${inMonth ? "" : `<p class="ucal-empty">No tournaments this month.</p>`}`;
-      box._all = all;
+        ${inMonth ? `<p class="ucal-empty">Tap a tournament to see its details.</p>` : `<p class="ucal-empty">No tournaments this month.</p>`}`;
     }
 
     function stepCalendar(step) {
@@ -5091,15 +5106,24 @@ const PORTFOLIO_DATA = {
     document.addEventListener("click", (ev) => {
       const step = ev.target.closest("[data-cal-step]");
       if (step) { stepCalendar(Number(step.dataset.calStep)); return; }
+      if (ev.target.closest("[data-cal-close]")) { showDetail(""); return; }
       const chip = ev.target.closest("[data-cal-event]");
       if (!chip) return;
-      const card = [...document.querySelectorAll("#upcoming-grid .upcoming-card")]
-        .find((c) => c.dataset.id === chip.dataset.calEvent);
-      if (!card) return;
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
-      card.classList.add("is-flash");
-      setTimeout(() => card.classList.remove("is-flash"), 1600);
+      showDetail(chip.dataset.calEvent);
+      const panel = document.getElementById("ucal-detail");
+      panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
+
+    // The picked tournament's card under the calendar ("" closes it).
+    function showDetail(id) {
+      const panel = document.getElementById("ucal-detail");
+      if (!panel) return;
+      const t = id && (document.getElementById("upcoming-cal")?._all || []).find((x) => x._id === id);
+      panel.dataset.id = t ? id : "";
+      panel.hidden = !t;
+      document.querySelectorAll("[data-cal-event]").forEach((c) => c.classList.toggle("is-picked", !!t && c.dataset.calEvent === id));
+      panel.innerHTML = t ? `<button type="button" class="ucal-close" data-cal-close aria-label="Close">✕</button>${cardHtml(t)}` : "";
+    }
 
     // "Mar 15, 2025" for the Overview's compact list.
     function shortDate(raw) {
