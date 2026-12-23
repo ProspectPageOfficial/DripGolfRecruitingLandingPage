@@ -8,7 +8,7 @@
  * it is empty and the page says the schedules are on their way. Past events
  * are dropped here too, so a night the job did not run never shows one.
  *
- * Netlify's CDN holds the answer for an hour.
+ * Netlify's CDN holds the answer for 10 minutes (an hour is plenty once testing is done).
  */
 import { getDb } from "./_lib/db.mjs";
 import { easternDate } from "./_lib/tour-jobs.mjs";
@@ -20,7 +20,7 @@ const json = (body, status = 200) =>
     headers: {
       "Content-Type": "application/json",
       "Cache-Control": "public, max-age=0, must-revalidate",
-      ...(status === 200 && { "Netlify-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" }),
+      ...(status === 200 && { "Netlify-CDN-Cache-Control": "public, s-maxage=600, stale-while-revalidate=86400" }),
     },
   });
 
