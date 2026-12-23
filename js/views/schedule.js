@@ -132,8 +132,8 @@ export function accountSchedule(slug) {
     },
     async add(e) {
       const res = await ownerFetch(slug, api, { method: "POST", body: {
-        name: e.name, date: e.start, location: e.location || "", registrationUrl: e.url || "",
-        notes: [e.course, e.end && e.end !== e.start ? dateLabel(e) : ""].filter(Boolean).join(" · "),
+        name: e.name, date: e.start, endDate: e.end || "", location: e.location || "", registrationUrl: e.url || "",
+        notes: e.course || "",
         tour: tourLabel(e.tour), eventId: e.id,
       } });
       return res.ok ? (await res.json()).tournament : null;

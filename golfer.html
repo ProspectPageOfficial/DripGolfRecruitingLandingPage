@@ -974,6 +974,69 @@ h3 {
 }
 .upcoming-card-delete:hover { background: #b3261e; color: #fff; }
 
+/* ---------- Upcoming Tournaments: month calendar ----------
+   A wall-calendar view of the same list as the cards below it. Each event
+   is a chip on every day it runs; on a phone the chips shrink to bars. */
+.ucal { margin-top: 1rem; }
+.ucal[hidden], .ucal-list-title[hidden] { display: none; }
+.ucal-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+.ucal-title { font-size: 1.25rem; font-weight: 700; color: var(--charcoal); }
+.ucal-nav { display: flex; gap: 0.35rem; }
+.ucal-btn {
+  border: 1px solid rgba(31, 77, 43, 0.25); background: #fff; color: var(--green-deep);
+  border-radius: 8px; padding: 0.35rem 0.7rem; font: inherit; font-size: 0.85rem; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+}
+.ucal-btn:hover:not(:disabled) { background: var(--ivory); }
+.ucal-btn:disabled { opacity: 0.4; cursor: default; }
+.ucal-grid {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid rgba(31, 77, 43, 0.15); border-radius: var(--radius);
+  overflow: hidden; background: #fff;
+}
+.ucal-dow {
+  padding: 0.45rem 0.4rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted); background: var(--ivory); text-align: center;
+  border-bottom: 1px solid rgba(31, 77, 43, 0.12);
+}
+.ucal-day {
+  min-height: 96px; padding: 0.3rem 0.3rem 0.4rem;
+  border-right: 1px solid rgba(31, 77, 43, 0.08); border-bottom: 1px solid rgba(31, 77, 43, 0.08);
+  display: flex; flex-direction: column; gap: 3px; min-width: 0;
+}
+.ucal-day:nth-child(7n) { border-right: none; }
+.ucal-day.is-out { background: #fbfaf6; }
+.ucal-day.is-out .ucal-num { color: #c4c4bd; }
+.ucal-num { font-size: 0.78rem; font-weight: 600; color: #555; line-height: 1.4; padding-left: 0.15rem; }
+.ucal-day.is-today .ucal-num {
+  align-self: flex-start; background: var(--green-deep); color: #fff; border-radius: 999px; padding: 0 0.45rem;
+}
+.ucal-chip {
+  display: block; width: 100%; text-align: left; border: none; cursor: pointer; font: inherit;
+  font-size: 0.72rem; font-weight: 600; line-height: 1.25; padding: 0.2rem 0.35rem; border-radius: 5px;
+  background: var(--green-deep); color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ucal-chip.is-soon { background: #c98a1a; }
+.ucal-chip.is-tour { background: var(--green); }
+.ucal-chip.is-cont { opacity: 0.55; }
+.ucal-chip:hover, .ucal-chip:focus-visible { filter: brightness(1.12); outline: none; }
+.ucal-more { font-size: 0.7rem; color: var(--muted); padding-left: 0.2rem; }
+.ucal-empty { font-size: 0.85rem; color: var(--muted); margin-top: 0.6rem; text-align: center; }
+.ucal-list-title { font-size: 1rem; font-weight: 700; color: var(--charcoal); margin-top: 1.6rem; }
+.upcoming-card.is-flash { box-shadow: 0 0 0 3px #c98a1a; transition: box-shadow 0.3s ease; }
+@media (max-width: 640px) {
+  .ucal-day { min-height: 58px; padding: 0.2rem; gap: 2px; }
+  .ucal-chip { font-size: 0; height: 6px; padding: 0; border-radius: 3px; }
+  .ucal-more { font-size: 0.62rem; }
+  .ucal-dow { font-size: 0.62rem; padding: 0.35rem 0; }
+  .ucal-title { font-size: 1.05rem; }
+  .ucal-btn { padding: 0.3rem 0.55rem; font-size: 0.8rem; }
+}
+
 /* Owner-only add form — same spacing/divider treatment as swing controls. */
 .upcoming-owner-controls {
   margin-top: 2.5rem;
@@ -2176,6 +2239,9 @@ body.is-owner #analytics-section.is-empty { display: block; }
         </div>
 
         <div class="upcoming">
+          <!-- Month calendar of the same list, drawn by UpcomingTournaments.renderCalendar(). -->
+          <div id="upcoming-cal" class="ucal" hidden></div>
+          <h3 class="ucal-list-title" id="upcoming-list-title" hidden>All upcoming tournaments</h3>
           <div id="upcoming-grid" class="upcoming-grid">
             <p class="upcoming-empty">Loading upcoming tournaments…</p>
           </div>
@@ -4873,6 +4939,16 @@ const PORTFOLIO_DATA = {
       });
     }
 
+    // "Thu, Jan 7 – Sun, Jan 10, 2027" for a multi-day event; formatDate otherwise.
+    function formatRange(start, end) {
+      const iso = /^(\d{4})-(\d{2})-(\d{2})$/;
+      const a = iso.exec(start || ""), b = iso.exec(end || "");
+      if (!a || !b || end <= start) return formatDate(start);
+      const day = (m) => new Date(+m[1], +m[2] - 1, +m[3]);
+      const short = { weekday: "short", month: "short", day: "numeric" };
+      return `${day(a).toLocaleDateString(undefined, a[1] === b[1] ? short : { ...short, year: "numeric" })} – ${day(b).toLocaleDateString(undefined, { ...short, year: "numeric" })}`;
+    }
+
     // "Soon" = within 14 days. Used purely to switch the card's accent
     // color so the most-imminent events visually pop. Anything past or
     // far-future just gets the default green stripe.
@@ -4897,7 +4973,7 @@ const PORTFOLIO_DATA = {
 
       return `
         <article class="upcoming-card${soonClass}" data-id="${esc(t._id)}">
-          <div class="upcoming-card-date">${esc(formatDate(t.date))}</div>
+          <div class="upcoming-card-date">${esc(formatRange(t.date, t.endDate))}</div>
           <div class="upcoming-card-title">${esc(t.name)}</div>
           ${metaHtml}
           ${notesHtml}
@@ -4924,12 +5000,117 @@ const PORTFOLIO_DATA = {
       const all = [...cache, ...tourEvents()].sort((a, b) =>
         String(a.date || "9999").localeCompare(String(b.date || "9999")));
       renderOverview(all);
+      renderCalendar(all);
       if (all.length === 0) {
         grid.innerHTML = `<p class="upcoming-empty">No upcoming tournaments on the schedule yet.</p>`;
         return;
       }
       grid.innerHTML = all.map(cardHtml).join("");
     }
+
+    // ---------- Month calendar ----------
+    // The same list as the cards, on a Sunday-first month grid. Opens on the
+    // month of the next event; the arrows move a month at a time, no further
+    // back than this month or forward than the last event. A chip scrolls to
+    // that event's card. A multi-day event (endDate) gets a chip on each day.
+    let calMonth = null; // "2027-01"
+    const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const isoDay = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "");
+    function renderCalendar(all) {
+      const box = document.getElementById("upcoming-cal");
+      const listTitle = document.getElementById("upcoming-list-title");
+      if (!box) return;
+      const dated = all.filter((t) => isoDay(t.date));
+      box.hidden = !dated.length;
+      if (listTitle) listTitle.hidden = !dated.length;
+      if (!dated.length) { box.innerHTML = ""; return; }
+
+      const today = ymd(new Date());
+      const first = today.slice(0, 7);
+      const last = dated.map((t) => isoDay(t.endDate) || t.date).sort().pop().slice(0, 7);
+      if (!calMonth || calMonth < first || calMonth > last) {
+        calMonth = (dated.find((t) => (isoDay(t.endDate) || t.date) >= today) || dated[0]).date.slice(0, 7);
+        if (calMonth < first) calMonth = first;
+      }
+
+      // Day -> events on it.
+      const byDay = new Map();
+      for (const t of dated) {
+        const end = isoDay(t.endDate) && t.endDate >= t.date ? t.endDate : t.date;
+        const d = new Date(+t.date.slice(0, 4), +t.date.slice(5, 7) - 1, +t.date.slice(8, 10));
+        for (let i = 0; i < 14; i++) {
+          const key = ymd(d);
+          if (key > end) break;
+          if (!byDay.has(key)) byDay.set(key, []);
+          byDay.get(key).push({ t, cont: key !== t.date });
+          d.setDate(d.getDate() + 1);
+        }
+      }
+
+      const [y, m] = calMonth.split("-").map(Number);
+      const start = new Date(y, m - 1, 1);
+      start.setDate(1 - start.getDay());
+      const cells = [];
+      const cur = new Date(start);
+      do {
+        for (let i = 0; i < 7; i++) {
+          const key = ymd(cur);
+          const inMonth = cur.getMonth() === m - 1;
+          const events = byDay.get(key) || [];
+          const chips = events.slice(0, 3).map(({ t, cont }) => {
+            const cls = ["ucal-chip", cont ? "is-cont" : "", t.fromTour ? "is-tour" : "", isSoon(t.date) ? "is-soon" : ""].filter(Boolean).join(" ");
+            const label = `${t.name}${t.location ? " — " + t.location : ""}`;
+            return `<button type="button" class="${cls}" data-cal-event="${esc(t._id)}" title="${esc(label)}" aria-label="${esc(label)}">${cont ? "&nbsp;" : esc(t.name)}</button>`;
+          }).join("");
+          const more = events.length > 3 ? `<span class="ucal-more">+${events.length - 3} more</span>` : "";
+          cells.push(`<div class="ucal-day${inMonth ? "" : " is-out"}${key === today ? " is-today" : ""}">
+            <span class="ucal-num">${cur.getDate()}</span>${chips}${more}</div>`);
+          cur.setDate(cur.getDate() + 1);
+        }
+      } while (cur.getMonth() === m - 1);
+
+      const inMonth = dated.filter((t) => t.date.slice(0, 7) === calMonth || (isoDay(t.endDate) || "").slice(0, 7) === calMonth).length;
+      box.innerHTML = `
+        <div class="ucal-head">
+          <div class="ucal-title">${esc(new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }))}</div>
+          <div class="ucal-nav">
+            <button type="button" class="ucal-btn" data-cal-step="-1" aria-label="Previous month"${calMonth <= first ? " disabled" : ""}>‹</button>
+            <button type="button" class="ucal-btn" data-cal-step="0">Next event</button>
+            <button type="button" class="ucal-btn" data-cal-step="1" aria-label="Next month"${calMonth >= last ? " disabled" : ""}>›</button>
+          </div>
+        </div>
+        <div class="ucal-grid" role="grid">
+          ${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<div class="ucal-dow">${d}</div>`).join("")}
+          ${cells.join("")}
+        </div>
+        ${inMonth ? "" : `<p class="ucal-empty">No tournaments this month.</p>`}`;
+      box._all = all;
+    }
+
+    function stepCalendar(step) {
+      const box = document.getElementById("upcoming-cal");
+      if (!box?._all) return;
+      if (step === 0) { calMonth = null; }
+      else {
+        const [y, m] = calMonth.split("-").map(Number);
+        const d = new Date(y, m - 1 + step, 1);
+        calMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      }
+      renderCalendar(box._all);
+    }
+
+    document.addEventListener("click", (ev) => {
+      const step = ev.target.closest("[data-cal-step]");
+      if (step) { stepCalendar(Number(step.dataset.calStep)); return; }
+      const chip = ev.target.closest("[data-cal-event]");
+      if (!chip) return;
+      const card = [...document.querySelectorAll("#upcoming-grid .upcoming-card")]
+        .find((c) => c.dataset.id === chip.dataset.calEvent);
+      if (!card) return;
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.add("is-flash");
+      setTimeout(() => card.classList.remove("is-flash"), 1600);
+    });
 
     // "Mar 15, 2025" for the Overview's compact list.
     function shortDate(raw) {
