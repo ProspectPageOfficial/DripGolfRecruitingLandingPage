@@ -66,7 +66,7 @@ export const scheduleSection = (profile, { example = false } = {}) => {
       </div>
       <label class="sched-national">
         <input type="checkbox" id="sched-national" checked>
-        <span>Include national tours (AJGA, HJGT, Drip Golf Tour, PKBGT)</span>
+        <span>Include national tours (AJGA, HJGT, Drip Golf Tour)</span>
       </label>
     </div>
 

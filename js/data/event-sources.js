@@ -33,7 +33,6 @@ export const TOURS = Object.freeze([
   { id: "ajga",   name: "AJGA",                          states: [], source: "ajga",   url: "https://www.ajga.org/schedule" },
   { id: "hjgt",   name: "Hurricane Junior Golf Tour",    short: "HJGT", states: [], source: "shotstat", url: "https://tournaments.hjgt.org/tournament" },
   { id: "dgt",    name: "Drip Golf Tour",                short: "DGT",  states: [], source: "dgt",    url: "https://www.dripgolftour.com/schedule" },
-  { id: "pkbgt",  name: "Peggy Kirk Bell Girls Golf Tour", short: "PKBGT", states: [], source: "shotstat", url: "https://tournaments.pkbgt.org/tournament" },
   { id: "uskids", name: "U.S. Kids Golf Local Tours",    states: [], source: "uskids", url: "https://tournaments.uskidsgolf.com/tournaments/local" },
   { id: "tjgt",   name: "Texas Junior Golf Tour",        short: "TJGT", states: ["TX"], source: "shotstat", url: "https://tournaments.tjgt.com/tournament" },
 
@@ -93,10 +92,9 @@ export const TOURS = Object.freeze([
 
 export const tourById = (id) => TOURS.find((t) => t.id === id) || null;
 
-/** Shotstat-run tour sites: one reader for all three. `tourId` uses its JSON feed. */
+/** Shotstat-run tour sites: one reader for both. `tourId` uses its JSON feed. */
 export const SHOTSTAT = Object.freeze({
   hjgt:  { origin: "https://tournaments.hjgt.org",  tourId: 183 },
-  pkbgt: { origin: "https://tournaments.pkbgt.org", tourId: 190 },
   tjgt:  { origin: "https://tournaments.tjgt.com" },
 });
 export const shotstatJsonUrl = ({ origin, tourId }) =>
@@ -247,7 +245,7 @@ export const ajgaPageKey = (page) =>
 
 /* ---------------------------------------------------------------- Shotstat */
 
-/** A Shotstat tour's GetScheduleJson feed (HJGT, PKBGT). */
+/** A Shotstat tour's GetScheduleJson feed (HJGT). */
 export function parseShotstatJson(body, tour, origin) {
   const list = Array.isArray(body?.Upcoming) ? body.Upcoming : [];
   const out = [];

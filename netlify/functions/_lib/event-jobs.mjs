@@ -6,8 +6,8 @@
  *
  *   dgt     dripgolftour.com/schedule (one page)
  *   ajga    ajga.org/schedule/<year>, this year and next, page by page
- *   hjgt,   the Shotstat tour sites: HJGT and PKBGT through their JSON
- *   pkbgt,  feed, TJGT from the rows in its schedule page
+ *   hjgt,   the Shotstat tour sites: HJGT through its JSON feed,
+ *   tjgt    TJGT from the rows in its schedule page
  *   tjgt
  *   uskids  every U.S. Kids Golf local tour listed on the season pages,
  *           then each tour's own page
@@ -35,7 +35,7 @@ import { RUN_BUDGET_MS, easternDate } from "./tour-jobs.mjs";
 const CONCURRENCY = 4;
 const MAX_AJGA_PAGES = 40;
 const MAX_USKIDS_TOURS = 400;
-const SOURCES = ["dgt", "ajga", "hjgt", "pkbgt", "tjgt", "uskids"];
+const SOURCES = ["dgt", "ajga", "hjgt", "tjgt", "uskids"];
 /** Bump when the readers change: a night already read starts over with the new code. */
 const RUN_VERSION = 2;
 
@@ -45,7 +45,7 @@ export function nightTasks(today) {
   return [
     { kind: "dgt" },
     { kind: "ajga", year, n: 1 }, { kind: "ajga", year: year + 1, n: 1 },
-    { kind: "shotstat", tour: "hjgt" }, { kind: "shotstat", tour: "pkbgt" }, { kind: "shotstat", tour: "tjgt" },
+    { kind: "shotstat", tour: "hjgt" }, { kind: "shotstat", tour: "tjgt" },
     ...USKIDS_INDEXES.map((url) => ({ kind: "uskids-index", url })),
   ];
 }

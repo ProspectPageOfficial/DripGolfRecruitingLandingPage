@@ -12,7 +12,10 @@
  */
 import { getDb } from "./_lib/db.mjs";
 import { easternDate } from "./_lib/tour-jobs.mjs";
-import { upcomingOnly } from "../../js/data/event-sources.js";
+import { upcomingOnly, TOURS } from "../../js/data/event-sources.js";
+
+/** Tours the site reads; events saved for a tour since dropped are not served. */
+const READ = new Set(TOURS.filter((t) => t.source).map((t) => t.id));
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -30,8 +33,8 @@ export default async () => {
     const saved = (await db.getTourState("events")) || {};
     return json({
       updatedAt: saved.updatedAt || null,
-      tours: saved.tours || {},
-      events: upcomingOnly(saved.events || [], easternDate()),
+      tours: Object.fromEntries(Object.entries(saved.tours || {}).filter(([id]) => READ.has(id))),
+      events: upcomingOnly((saved.events || []).filter((e) => READ.has(e.tour)), easternDate()),
     });
   } catch (err) {
     console.error("events:", err?.message);

@@ -112,7 +112,7 @@ test("AJGA schedule: rows, kinds, non-US places and the paging key", () => {
   assert.equal(ajgaPageKey(AJGA_END), "");
 });
 
-test("Shotstat JSON (HJGT, PKBGT): Eastern calendar days, details link", () => {
+test("Shotstat JSON (HJGT): Eastern calendar days, details link", () => {
   const [e, ...rest] = parseShotstatJson(HJGT_JSON, "hjgt", "https://tournaments.hjgt.org");
   assert.equal(rest.length, 0);
   assert.equal(e.id, "hjgt:33022");
@@ -229,7 +229,6 @@ function fakeSite(overrides = {}) {
   const fetchPage = async (url) => {
     asked.push(url);
     if (url.includes("tournaments.hjgt.org/Tournament/GetScheduleJson")) return JSON.stringify(HJGT_JSON);
-    if (url.includes("tournaments.pkbgt.org/Tournament/GetScheduleJson")) return JSON.stringify({ Upcoming: [] });
     if (url in pages) { if (pages[url] instanceof Error) throw pages[url]; return pages[url]; }
     return "<html></html>";
   };
