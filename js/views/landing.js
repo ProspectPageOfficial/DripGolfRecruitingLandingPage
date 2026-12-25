@@ -8,6 +8,7 @@ import { sitePreview } from "../lib/thumbs.js";
 import { colleges } from "../data/colleges.js";
 import { PUBLIC_SITE } from "../config.js";
 import { SIGNUPS_FROZEN } from "../signups.js";
+import { NON_MEMBER_PLAN } from "./domain.js";
 
 /**
  * Each step is a screenshot of this app run for "Ava Reed", a made-up golfer
@@ -43,6 +44,7 @@ const STEPS = [
  */
 const TIERS = [
   {
+    key: "nonMember",
     name: "Non-Members",
     price: "$50",
     cadence: "/ month",
@@ -116,8 +118,8 @@ export function landing() {
           <a href="https://www.dripgolftour.com/membership" target="_blank" rel="noopener noreferrer"
             >Click here to become a member &rarr;<span class="sr-only"> (opens in a new tab)</span></a>
         </p>
-        <div class="ticket">
-          ${raw(TIERS.map(ticketHalf).join(""))}
+        <div class="ticket${NON_MEMBER_PLAN ? "" : " ticket-single"}">
+          ${raw(TIERS.filter((t) => NON_MEMBER_PLAN || t.key !== "nonMember").map(ticketHalf).join(""))}
         </div>
       </div>
     </section>

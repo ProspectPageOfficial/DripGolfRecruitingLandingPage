@@ -8,6 +8,7 @@
  */
 import { html, raw } from "../lib/dom.js";
 import { SIGNUPS_FROZEN } from "../signups.js";
+import { NON_MEMBER_PLAN } from "./domain.js";
 import { WEIGHTS, TIERS, ACADEMIC_GATE } from "../lib/fit.js";
 
 const pct = (n) => `${Math.round(n * 100)}%`;
@@ -41,9 +42,14 @@ const FAQ = [
       },
       {
         q: "How much does it cost?",
-        a: html`<p><b>Non-members:</b> $50 a month plus a one-time $399 setup
+        a: NON_MEMBER_PLAN
+          ? html`<p><b>Non-members:</b> $50 a month plus a one-time $399 setup
           fee.<br /><b>Drip Golf Premium members:</b> services are included.</p>
           <p>Both plans include the personal recruiting page, College Best Fit
+          scores, tournament and stat history, and a live preview of what
+          coaches see.</p>`
+          : html`<p><b>Drip Golf Premium members:</b> services are included.</p>
+          <p>That covers the personal recruiting page, College Best Fit
           scores, tournament and stat history, and a live preview of what
           coaches see.</p>`,
       },

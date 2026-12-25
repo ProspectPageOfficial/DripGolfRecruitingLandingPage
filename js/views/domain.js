@@ -27,6 +27,13 @@ export const FREE_HOST = "dripgolfrecruiting.com";
 /** Placeholder registrar price. Real numbers come back from the registrar API. */
 export const DOMAIN_PRICE = 11.08;
 
+/**
+ * Whether the non-member plan ($50/month + $399 setup) is offered. Off for
+ * now: the landing page, the FAQ and the sign-up checkout show only the Drip
+ * Golf Premium member plan. Set to true to bring the price back everywhere.
+ */
+export const NON_MEMBER_PLAN = false;
+
 /** Monthly / setup prices per plan. Mirrors the TIERS cards on the landing page. */
 export const PLANS = Object.freeze({
   nonMember: { label: "Non-member", monthly: 50, setup: 399 },
@@ -199,7 +206,7 @@ export function bindDomainStep(form) {
 export const checkoutStep = () => html`
   <div class="stack-sm">
     <div class="dom-plans" role="radiogroup" aria-label="Plan">
-      ${raw(Object.entries(PLANS).map(([key, p]) => html`
+      ${raw(Object.entries(PLANS).filter(([key]) => NON_MEMBER_PLAN || key !== "nonMember").map(([key, p]) => html`
         <label class="dom-plan">
           <input type="radio" name="plan" value="${key}" ${raw(key === "member" ? "checked" : "")} />
           <span><b>${p.label}</b>
