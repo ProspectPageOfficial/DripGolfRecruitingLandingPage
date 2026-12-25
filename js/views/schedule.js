@@ -10,13 +10,12 @@
  * tour can be picked. Tours whose schedule the site can't read yet are listed
  * underneath as links to their own schedule pages.
  *
- * The example dashboard shows the list too, but nobody is signed in there, so
- * its buttons lead to sign-up instead of adding anything.
+ * The example dashboard shows the list too, read-only: it has no "Add to
+ * schedule" buttons at all, so nothing can be added to the example golfer.
  */
 import { html, raw, escapeHtml } from "../lib/dom.js";
 import { TOURS, tourById, STATE_NAMES, filterEvents, linkTours, homeState, TIERS, eventTier, registration } from "../data/event-sources.js";
 import { ownerFetch } from "../data/account.js";
-import { SIGNUPS_FROZEN } from "../signups.js";
 
 const PAGE = 30;
 const STATES = Object.entries(STATE_NAMES)
@@ -34,7 +33,7 @@ export const scheduleSection = (profile, { example = false } = {}) => {
       <h2 class="serif" style="font-size:1.6rem;margin:.45rem 0 .25rem">Upcoming tournaments</h2>
       <p class="muted" style="font-size:.88rem">
         ${example
-          ? "Families add events here and they appear in the Upcoming Schedule on their page."
+          ? "Example only: adding is turned off here. On their own dashboard, families add events and they appear in the Upcoming Schedule on their page."
           : "Add an event and it joins the Upcoming Schedule on your page, where coaches can see it."}
       </p>
     </div>
@@ -117,8 +116,9 @@ function rowHtml(e, added, example) {
     .filter(Boolean).map((m) => `<span>${escapeHtml(m)}</span>`).join("");
   const reg = registration(e, today());
   const status = reg.state ? `<span class="reg reg-${reg.state}">${escapeHtml(REG_LABELS[reg.state])}${reg.note ? ` · ${escapeHtml(reg.note)}` : ""}</span>` : "";
+  // The example is read-only: no add button at all.
   const action = example
-    ? `<a class="btn btn-sm" href="${SIGNUPS_FROZEN ? "#/login" : "#/signup"}">Add to schedule</a>`
+    ? ""
     : added
       ? `<button type="button" class="btn btn-sm btn-ghost sched-added" data-remove="${escapeHtml(added._id)}" aria-pressed="true" title="Remove from your schedule">✓ Added</button>`
       : `<button type="button" class="btn btn-sm" data-add="${escapeHtml(e.id)}">Add to schedule</button>`;
