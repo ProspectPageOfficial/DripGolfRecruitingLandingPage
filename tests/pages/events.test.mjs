@@ -270,12 +270,29 @@ test("upcomingOnly drops finished and duplicate events, soonest first", () => {
   assert.deepEqual(list.map((e) => e.id), ["c", "a"]);
 });
 
+/* ------------------------------------------------------------- sign-ups */
+
+test("sign-ups are paused unless SIGNUPS_FROZEN=false; the server follows js/signups.js by default", async () => {
+  const { signupsFrozen, SIGNUPS_FROZEN } = await import("../../js/signups.js");
+  assert.equal(signupsFrozen({}), SIGNUPS_FROZEN);
+  assert.equal(signupsFrozen({ SIGNUPS_FROZEN: "true" }), true);
+  assert.equal(signupsFrozen({ SIGNUPS_FROZEN: "false" }), false);
+  process.env.SIGNUPS_FROZEN = "true";
+  try {
+    const res = await signup(req("/api/signup", { method: "POST", body: { guardian: true, email: "paused@example.com", password: "paused-password-1", firstName: "P", lastName: "Q" } }));
+    assert.equal(res.status, 403);
+    assert.match((await res.json()).error, /paused/);
+    assert.equal((await (await signup(req("/api/signup"))).json()).open, false);
+  } finally { process.env.SIGNUPS_FROZEN = "false"; }
+});
+
 /* -------------------------------------------------------------------- job */
 
 const DB_FILE = join(mkdtempSync(join(tmpdir(), "dgp-ev-")), "db.json");
 const db = devDb(DB_FILE);
 setDbForTests(db);
 process.env.SIGNUPS_ENABLED = "true";
+process.env.SIGNUPS_FROZEN = "false";
 process.env.TOUR_SYNC = "off";
 const NOW = Date.parse("2026-12-23T09:05:00Z");
 

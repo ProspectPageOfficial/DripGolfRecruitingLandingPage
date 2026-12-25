@@ -7,6 +7,7 @@
  */
 import { html, raw, initials, isExternal, extLink } from "./dom.js";
 import { PUBLIC_SITE } from "../config.js";
+import { SIGNUPS_FROZEN } from "../signups.js";
 
 /**
  * `mock` is one of:
@@ -72,7 +73,7 @@ export function nav(user, golfer, active, mock = false) {
           ${raw(
             example
               ? html`<span class="pill example-pill">Example</span>
-                  <a class="btn btn-sm btn-ghost" href="#/signup">Create account</a>
+                  ${raw(SIGNUPS_FROZEN ? "" : `<a class="btn btn-sm btn-ghost" href="#/signup">Create account</a>`)}
                   <a class="btn btn-sm" href="#/login">Sign in</a>`
               : account
               ? html`<button class="btn btn-sm btn-ghost" data-action="account-signout">
@@ -86,7 +87,7 @@ export function nav(user, golfer, active, mock = false) {
               ? html`<button class="btn btn-sm btn-ghost" data-action="signout">
                     Sign out (${initials(golfer?.name ?? user.email)})
                   </button>`
-              : html`<a class="btn btn-sm btn-ghost" href="#/signup">Create account</a>
+              : html`${raw(SIGNUPS_FROZEN ? "" : `<a class="btn btn-sm btn-ghost" href="#/signup">Create account</a>`)}
                   <a class="btn btn-sm" href="#/login">Sign in</a>`
           )}
           <!-- On every screen, signed in or not: a parent deciding whether to

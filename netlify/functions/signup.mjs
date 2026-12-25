@@ -57,13 +57,18 @@ function clientIp(req) {
   return ip.trim() || null;
 }
 
+import { signupsFrozen } from "../../js/signups.js";
+
 export default async function handler(req) {
   if (req.method === "OPTIONS") return preflight();
-  if (req.method === "GET") return json(200, { open: process.env.SIGNUPS_ENABLED === "true" });
+  const frozen = signupsFrozen(process.env);
+  if (req.method === "GET") return json(200, { open: !frozen && process.env.SIGNUPS_ENABLED === "true" });
   if (req.method !== "POST") return json(405, { error: "Method not allowed" });
   if (process.env.SIGNUPS_ENABLED !== "true") {
     return json(403, { error: "Sign-ups are not open yet." });
   }
+  // Paused for now (js/signups.js): sign-in still works.
+  if (frozen) return json(403, { error: "New accounts are paused right now. Existing families can still sign in." });
 
   const body = (await readJson(req)) || {};
   const email = String(body.email || "").trim().toLowerCase();

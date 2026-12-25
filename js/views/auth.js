@@ -9,6 +9,7 @@
 import { html, raw, formData } from "../lib/dom.js";
 import { findMyPage, AUTH_NOTICE_KEY, RESET_KEY } from "../lib/mypage.js";
 import { saveAccount } from "../data/account.js";
+import { SIGNUPS_FROZEN } from "../signups.js";
 
 /** A one-time message left by the confirmation-email link (main.js). */
 function takeNotice() {
@@ -51,7 +52,7 @@ export function authView() {
           </button>
         </form>
 
-        <a class="btn btn-ghost btn-block" href="#/signup">Create account</a>
+        ${raw(SIGNUPS_FROZEN ? "" : `<a class="btn btn-ghost btn-block" href="#/signup">Create account</a>`)}
 
         <p class="auth-switch center">Coaches do not need an account.</p>
       </div>

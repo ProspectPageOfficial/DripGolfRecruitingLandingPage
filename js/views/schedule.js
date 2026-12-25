@@ -16,6 +16,7 @@
 import { html, raw, escapeHtml } from "../lib/dom.js";
 import { TOURS, tourById, STATE_NAMES, filterEvents, linkTours, homeState, TIERS, eventTier, registration } from "../data/event-sources.js";
 import { ownerFetch } from "../data/account.js";
+import { SIGNUPS_FROZEN } from "../signups.js";
 
 const PAGE = 30;
 const STATES = Object.entries(STATE_NAMES)
@@ -117,7 +118,7 @@ function rowHtml(e, added, example) {
   const reg = registration(e, today());
   const status = reg.state ? `<span class="reg reg-${reg.state}">${escapeHtml(REG_LABELS[reg.state])}${reg.note ? ` · ${escapeHtml(reg.note)}` : ""}</span>` : "";
   const action = example
-    ? `<a class="btn btn-sm" href="#/signup">Add to schedule</a>`
+    ? `<a class="btn btn-sm" href="${SIGNUPS_FROZEN ? "#/login" : "#/signup"}">Add to schedule</a>`
     : added
       ? `<button type="button" class="btn btn-sm btn-ghost sched-added" data-remove="${escapeHtml(added._id)}" aria-pressed="true" title="Remove from your schedule">✓ Added</button>`
       : `<button type="button" class="btn btn-sm" data-add="${escapeHtml(e.id)}">Add to schedule</button>`;

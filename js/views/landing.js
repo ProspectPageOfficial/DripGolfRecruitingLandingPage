@@ -7,6 +7,7 @@ import { html, raw } from "../lib/dom.js";
 import { sitePreview } from "../lib/thumbs.js";
 import { colleges } from "../data/colleges.js";
 import { PUBLIC_SITE } from "../config.js";
+import { SIGNUPS_FROZEN } from "../signups.js";
 
 /**
  * Each step is a screenshot of this app run for "Ava Reed", a made-up golfer
@@ -66,7 +67,7 @@ const ticketHalf = (t) => html`
       ${raw(t.was ? html`<s>${t.was}</s>` : "")}${t.price}${raw(t.cadence ? html`<small>${` ${t.cadence}`}</small>` : "")}
     </div>
     <div class="plan-upfront">${raw([].concat(t.upfront).map((line) => html`<span>${line}</span>`).join(""))}</div>
-    <a class="btn btn-lg btn-block ${t.featured ? "btn-cream" : ""}" href="#/signup">${t.cta} &rarr;</a>
+    ${raw(SIGNUPS_FROZEN ? "" : html`<a class="btn btn-lg btn-block ${t.featured ? "btn-cream" : ""}" href="#/signup">${t.cta} &rarr;</a>`)}
   </div>
 `;
 

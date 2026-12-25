@@ -9,6 +9,7 @@
  * A hub, not a destination. Every panel ends in a link somewhere more useful.
  */
 import { html, raw, extLink } from "../lib/dom.js";
+import { SIGNUPS_FROZEN } from "../signups.js";
 import { empty, tierPill, rankVersus, coachCard, rosterIsEstimate, teamRankFor } from "../lib/components.js";
 import { schoolLogo, sitePreview } from "../lib/thumbs.js";
 import {
@@ -109,7 +110,7 @@ export const exampleBanner = (profile, what = "dashboard") => html`
       real ${what}, shown so you can see how it works. You’re not signed in,
       and nothing here belongs to you.
     </span>
-    <a class="btn btn-sm" href="#/signup">Create your own &rarr;</a>
+    ${raw(SIGNUPS_FROZEN ? "" : `<a class="btn btn-sm" href="#/signup">Create your own &rarr;</a>`)}
   </div>
 `;
 

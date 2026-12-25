@@ -11,6 +11,7 @@
 import { buildGolfer } from "./data/golfer.js";
 import { fetchLiveProfile, normalizeLive } from "./data/live.js";
 import { PUBLIC_SITE } from "./config.js";
+import { SIGNUPS_FROZEN } from "./signups.js";
 import { page } from "./lib/shell.js";
 import { html, raw } from "./lib/dom.js";
 import { empty } from "./lib/components.js";
@@ -71,7 +72,8 @@ const ROUTES = [
   { path: /^\/login$/,     key: "login",     render: () => authView() },
   { path: /^\/forgot$/,    key: "forgot",    render: () => forgotView() },
   { path: /^\/reset-password$/, key: "reset", render: () => resetView() },
-  { path: /^\/signup$/,    key: "signup",    render: () => signupView() },
+  // While new accounts are paused (js/signups.js) the survey is not shown.
+  { path: /^\/signup$/,    key: "signup",    render: () => (SIGNUPS_FROZEN ? signupsPausedView() : signupView()) },
 
   // The sign-up demo's mock dashboard. Signed out on purpose -- no account was
   // made -- so it is guarded by "finished the survey" instead of by auth.
@@ -128,6 +130,18 @@ const ROUTES = [
 // ---------------------------------------------------------------------------
 // Render pipeline
 // ---------------------------------------------------------------------------
+
+/** #/signup while new accounts are paused: a short note and the way to sign in. */
+const signupsPausedView = () => html`
+  <div class="container auth-wrap">
+    <div class="card auth-card stack">
+      <span class="eyebrow">New accounts</span>
+      <h1 class="serif" style="font-size:1.9rem">New accounts are paused for now.</h1>
+      <p class="muted">We're not taking new sign-ups at the moment. Families who already have an account can sign in as usual.</p>
+      <a class="btn btn-block" href="#/login">Sign in</a>
+      <a class="btn btn-ghost btn-block" href="#/example">See a live example</a>
+    </div>
+  </div>`;
 
 async function router() {
   const hash = location.hash.replace(/^#/, "") || "/";
@@ -218,7 +232,7 @@ function bindFor(key, ctx = {}) {
   if (key === "forgot") bindForgot(root);
   if (key === "reset") bindReset(root);
 
-  if (key === "signup") {
+  if (key === "signup" && !SIGNUPS_FROZEN) {
     bindSignup(root, {
       onDone: () => {
         location.hash = "#/welcome";

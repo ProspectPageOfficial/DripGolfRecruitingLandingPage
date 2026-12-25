@@ -7,6 +7,7 @@
  * quietly describing a model that no longer exists.
  */
 import { html, raw } from "../lib/dom.js";
+import { SIGNUPS_FROZEN } from "../signups.js";
 import { WEIGHTS, TIERS, ACADEMIC_GATE } from "../lib/fit.js";
 
 const pct = (n) => `${Math.round(n * 100)}%`;
@@ -223,9 +224,9 @@ export const faqView = () => html`
     `).join(""))}
 
     <div class="card faq-cta">
-      <p><b>Still have a question?</b> See a real golfer's page or start your own.</p>
+      <p><b>Still have a question?</b> See a real golfer's page${SIGNUPS_FROZEN ? "" : " or start your own"}.</p>
       <div class="row">
-        <a class="btn btn-sm" href="#/signup">Get started &rarr;</a>
+        ${raw(SIGNUPS_FROZEN ? "" : `<a class="btn btn-sm" href="#/signup">Get started &rarr;</a>`)}
         <a class="btn btn-sm btn-ghost" href="#/example">See a live example</a>
       </div>
     </div>

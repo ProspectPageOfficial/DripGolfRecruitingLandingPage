@@ -17,6 +17,7 @@ import { authView, forgotView, resetView } from "../js/views/auth.js";
 import { RESET_KEY } from "../js/lib/mypage.js";
 import { signupView, mockGolfer, mockPagePanel, mockBanner } from "../js/views/signup.js";
 import { nav } from "../js/lib/shell.js";
+import { SIGNUPS_FROZEN } from "../js/signups.js";
 import { provenanceView } from "../js/views/provenance.js";
 import { faqView } from "../js/views/faq.js";
 import { termsView, privacyView } from "../js/views/legal.js";
@@ -45,7 +46,8 @@ export const viewCases = [
     name: "the live example keeps the visitor signed out and says it is an example",
     run: (assert) => {
       const bar = nav(null, { name: "Luke Thomas Selzer" }, "example", { example: true });
-      assert.ok(bar.includes('href="#/login"') && bar.includes('href="#/signup"'), "example nav must offer Sign in and Create account");
+      assert.ok(bar.includes('href="#/login"'), "example nav must offer Sign in");
+      assert.equal(bar.includes('href="#/signup"'), !SIGNUPS_FROZEN, "Create account shows only while sign-ups are open");
       assert.ok(!bar.includes("Sign out"), "example nav must not look signed in");
       assert.ok(landing().includes('href="#/example"'), "landing card links to the example");
     },
@@ -86,8 +88,16 @@ export const viewCases = [
     run: (assert) => rendersFine(assert, "authView", () => authView()),
   },
   {
-    name: "sign-in page links to the sign-up survey",
-    run: (assert) => assert.ok(authView().includes('href="#/signup"'), "Create account link missing"),
+    name: "sign-in page links to the sign-up survey only while sign-ups are open",
+    run: (assert) => {
+      assert.equal(authView().includes('href="#/signup"'), !SIGNUPS_FROZEN, "Create account link follows js/signups.js");
+      assert.ok(authView().includes('id="auth-form"') || authView().includes("Sign in"), "sign-in stays");
+      if (SIGNUPS_FROZEN) {
+        for (const view of [nav(null, null, "home"), landing(), authView()]) {
+          assert.ok(!view.includes('href="#/signup"'), "no way into sign-up while paused");
+        }
+      }
+    },
   },
   {
     name: "sign-in page offers Forgot password, which asks for an email",

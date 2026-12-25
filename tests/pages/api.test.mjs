@@ -35,6 +35,8 @@ const db = devDb(DB_FILE);
 const outbox = () => JSON.parse(readFileSync(DB_FILE, "utf8")).outbox || [];
 setDbForTests(db);
 process.env.SIGNUPS_ENABLED = "true";
+// Sign-ups are paused in js/signups.js; these tests make accounts, so unpause the server.
+process.env.SIGNUPS_FROZEN = "false";
 // No trips to the real Drip Golf Tour site from tests (see _lib/tour-sync.mjs).
 process.env.TOUR_SYNC = "off";
 
