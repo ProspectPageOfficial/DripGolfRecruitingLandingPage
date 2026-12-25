@@ -47,8 +47,8 @@ function safeUrl(input) {
   }
 }
 
-/** "ajga:2027001" -- a source and an id, nothing else. */
-const cleanEventId = (v) => (/^[a-z]{2,12}:\d{1,12}[a-z]?$/.test(String(v ?? "")) ? String(v) : "");
+/** "ajga:2027001", "apjgt:jekyll-island-junior-open-2027-01-02" -- a source and an id, nothing else. */
+const cleanEventId = (v) => (/^[a-z]{2,12}:[a-z0-9-]{1,120}$/.test(String(v ?? "")) ? String(v) : "");
 
 // Sanitize incoming input to a known shape. Keeps the blob schema
 // predictable even if a malicious caller throws junk at us.

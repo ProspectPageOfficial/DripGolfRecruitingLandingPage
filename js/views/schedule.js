@@ -70,7 +70,7 @@ export const scheduleSection = (profile, { example = false } = {}) => {
       </label>
       <label class="sched-national">
         <input type="checkbox" id="sched-national" checked>
-        <span>Include national tours (AJGA, HJGT, Drip Golf Tour)</span>
+        <span>Include national tours (AJGA, APJGT, Drip Golf Tour)</span>
       </label>
     </div>
 
@@ -88,11 +88,11 @@ export const scheduleSection = (profile, { example = false } = {}) => {
 /** The tier key: what each tier means. Shared with nothing else on purpose -- the golfer page has its own copy. */
 export const tierKey = () => html`
   <details class="tier-key">
-    <summary>Tier key: what the tiers mean</summary>
+    <summary>Explanation of Tiers</summary>
     <dl>
       ${raw(TIERS.map((t) => `<div class="tier-key-row"><dt><span class="tier-badge tier-${t.tier}">${t.label}</span></dt><dd>${escapeHtml(t.text)}</dd></div>`).join(""))}
     </dl>
-    <p class="muted">Tiers are worked out from each tour's schedule: how many rounds it plays and whether it awards AJGA stars.</p>
+    <p class="muted">Tiers are worked out from each tour's schedule: how many rounds it plays, whether it awards AJGA stars, and whether entry is by invitation or qualifying.</p>
   </details>`;
 
 const REG_LABELS = { open: "Registration open", soon: "Registration soon", closed: "Registration closed", full: "Full", waitlist: "Waitlist" };
@@ -131,7 +131,7 @@ function rowHtml(e, added, example) {
       </div>
       <div class="sched-actions">
         ${action}
-        ${e.url ? `<a class="sched-details${reg.state === "open" ? " is-register" : ""}" href="${escapeHtml(e.url)}" target="_blank" rel="noopener noreferrer"
+        ${e.url ? `<a class="sched-details${reg.state === "open" ? " is-register" : ""}" href="${escapeHtml(reg.state === "open" && e.registerUrl ? e.registerUrl : e.url)}" target="_blank" rel="noopener noreferrer"
             title="Opens ${escapeHtml(tourLabel(e.tour))}'s own page for this event">${reg.state === "open" ? `Register on ${escapeHtml(tourLabel(e.tour))}` : "Event page"} ↗</a>` : ""}
       </div>
     </div>`;

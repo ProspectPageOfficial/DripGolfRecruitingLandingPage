@@ -12,7 +12,7 @@ import { join } from "node:path";
 
 import {
   parseDripSchedule, parseAjgaSchedule, ajgaPageKey, parseShotstatJson, parseShotstatHtml,
-  parseUsKidsIndex, parseUsKidsTour, yearlessRange, filterEvents, homeState, linkTours, upcomingOnly, TOURS, eventTier, TIERS, registration,
+  parseUsKidsIndex, parseUsKidsTour, yearlessRange, parseApjgtPage, apjgtTotal, parseFjtSchedule, labelRange, filterEvents, homeState, linkTours, upcomingOnly, TOURS, eventTier, TIERS, registration,
 } from "../../js/data/event-sources.js";
 import { runEvents, nightTasks } from "../../netlify/functions/_lib/event-jobs.mjs";
 import { setDbForTests } from "../../netlify/functions/_lib/db.mjs";
@@ -85,6 +85,16 @@ const USKIDS_TOUR = `<h1 class="title">Piedmont Triad, NC Local Tour</h1><table>
 <td class="views-field views-field-php event-reg-date"> <span data-value="17986608001807556000">Jan 20 - Apr 7</span></td></tr>
 <tr class="odd"><td class="views-field views-field-title"><a href="/tournaments/local/find-tournament/518808/the-valley">The Valley Golf Course (Tour Championship)</a></td>
 <td class="views-field views-field-field-event-date"><span class="friendly-date"> May 24, 2027</span></td></tr></table>`;
+
+const APJGT_PAGE = `<span class="ap-sched-count ap-num" aria-live="polite">3<!-- --> tournament<!-- -->s</span>
+<article class="ap-sched-ev ap-sched-nothumb ap-sched-featured"><div class="ap-sched-date ap-num"><span class="sr-only">Jan 2-3, 2027</span><span aria-hidden="true"><span class="m">JAN</span><span class="d">2-3</span></span></div><div class="ap-sched-main"><div class="ap-chips"><span class="ap-badge ap-badge-type">Open Series</span><span class="ap-badge ap-badge-open"><span class="ap-dot" aria-hidden="true"></span>Registration open</span></div><a class="ap-sched-name" href="/tournaments/jekyll-island-junior-open-2027-01-02">APJGT Inaugural Open at Jekyll Island</a><span class="ap-meta">Jekyll Island Golf Club, Jekyll Island, GA<!-- -->. <span data-testid="event-format-f6">36 holes, 2 days</span></span><span class="ap-sched-season" data-testid="season-label-f6">2027 Spring<!-- --> season</span><div class="ap-chips"></div><div class="ap-sched-ranked"><span>Ranked by</span><span class="ap-sched-rank" title="Ranked by JGS" data-testid="ranking-badge-jgs">JGS</span></div></div><div class="ap-sched-closes" data-testid="reg-closes-f6" data-state="open"><span class="ap-sched-closes-lab">Registration closes</span><time class="ap-sched-closes-pill ap-num" dateTime="2026-12-25" aria-label="Dec 25, 2026 at 11:59 PM EST">DEC 25, 2026</time></div><div class="ap-sched-acts"><a class="ap-btn ap-btn-reg ap-btn-sm" href="/portal/register/f6d592ff-fbec-4cc1-baa7-8eeec532a159">Register</a></div></article>
+<article class="ap-sched-ev ap-sched-nothumb"><div class="ap-sched-date ap-num"><span class="sr-only">Feb 13-15, 2027</span></div><div class="ap-sched-main"><div class="ap-chips"><span class="ap-badge ap-badge-type">Elite Series</span><span class="ap-badge ap-badge-open"><span class="ap-dot" aria-hidden="true"></span>Registration open</span></div><a class="ap-sched-name" href="/tournaments/54-hole-fort-myers-junior-open-2027-02-13">The 54 Royal Showcase</a><span class="ap-meta">Cape Royal Golf Club, Cape Coral, FL<!-- -->. <span data-testid="event-format-0c">54 holes, 3 days</span></span><span class="ap-sched-season">2027 Spring<!-- --> season</span><div class="ap-sched-ranked"><span>Ranked by</span><span class="ap-sched-rank" title="Ranked by AJGA" data-testid="ranking-badge-ajga">AJGA</span></div></div><div class="ap-sched-closes" data-state="open"><time class="ap-sched-closes-pill ap-num" dateTime="2027-02-03">FEB 3, 2027</time></div></article>
+<article class="ap-sched-ev ap-sched-nothumb ap-sched-featured"><div class="ap-sched-date ap-num"><span class="sr-only">Jan 2-3, 2027</span></div><div class="ap-sched-main"><div class="ap-chips"><span class="ap-badge ap-badge-type">Open Series</span><span class="ap-badge ap-badge-full">Registration closed</span></div><a class="ap-sched-name" href="/tournaments/champions-gate-junior-open-2027-01-02">APJGT Inaugural Open at ChampionsGate</a><span class="ap-meta">International Course, Omni Champions Gate Golf Resort, ChampionsGate, FL<!-- -->. <span data-testid="event-format-53">36 holes, 2 days</span></span><span class="ap-sched-season">2027 Spring<!-- --> season</span></div><div class="ap-sched-closes ap-sched-closes-done" data-testid="reg-closes-53" data-state="closed"><span class="ap-sched-closes-lab">Registration</span><span class="ap-sched-closes-pill">Closed</span></div><div class="ap-sched-acts"><a class="ap-btn ap-btn-sm" href="/tournaments/champions-gate-junior-open-2027-01-02">View event</a></div></article>`;
+
+const FJT_PAGE = `<div class="striped-rows"> <div class="row"> <div class="col-12 col-md-3 striped-row-div"> <h5>Jan 9-10</h5> Entries Close: December 2, 2026 </div> <div class="col-12 col-md-7 striped-row-div"> <h5 class="enterlistTitle"><a href="/Tournament/Details/ad8b019c-f383-4c29-aacc-ce5be86dcc02">FJT Skyview Open (16-18)</a></h5> Skyview at Terra Vista, Hernando, FL <div class="tournament-options-menu"> <a class="icon-teetimes" href="/Tournament/Pairings/ad8b019c-f383-4c29-aacc-ce5be86dcc02">Tee Times &amp; Info</a> &nbsp; </div> </div> <div class="col-12 col-md-2 striped-row-div d-md-flex justify-content-md-end" style="align-items: center;"> <a class="btn btn-primary btn-lg min-w-btn" href="/Tournament/Details/ad8b019c-f383-4c29-aacc-ce5be86dcc02" style="margin-top: 0;">Enter Late</a> </div> </div>
+<div class="row"> <div class="col-12 col-md-3 striped-row-div"> <h5>Jan 23-24</h5> Entries Close: January 6, 2027 </div> <div class="col-12 col-md-7 striped-row-div"> <h5 class="enterlistTitle"><a href="/Tournament/Details/873d7b3a-1ec4-4896-9103-5d3cdc23e9df">FJT Bobby Jones Open (13-15)</a></h5> Bobby Jones Golf Club - Sarasota, FL <div class="tournament-options-menu"> </div> </div> <div class="col-12 col-md-2 striped-row-div"> <a class="btn btn-primary btn-lg min-w-btn" href="/Tournament/Details/873d7b3a-1ec4-4896-9103-5d3cdc23e9df">Enter</a> </div> </div>
+<div class="row"> <div class="col-12 col-md-3 striped-row-div"> <h5>Feb 20-21</h5> Entries Close: January 13, 2027 </div> <div class="col-12 col-md-7 striped-row-div"> <h5 class="enterlistTitle"><a href="/Tournament/Details/11111111-2222-3333-4444-555555555555">FJT Exempt Only Championship</a></h5> Innisbrook, Palm Harbor, FL <div class="tournament-options-menu"> </div> </div> </div>
+</div>`;
 
 /* ----------------------------------------------------------------- readers */
 
@@ -159,9 +169,12 @@ test("tiers follow the key: rounds, AJGA stars, invitationals", () => {
   assert.equal(eventTier(ev({ end: "2027-03-07", stars: true })), 3, "36 holes with AJGA stars");
   assert.equal(eventTier(ev({ end: "2027-03-08", stars: true })), 4, "54 holes with stars");
   assert.equal(eventTier(ev({ end: "2027-03-08", name: "Carolina Crown Invitational" })), 4);
-  assert.equal(eventTier(ev({ end: "2027-03-08" })), 3, "54 holes, open, no stars");
+  assert.equal(eventTier(ev({ end: "2027-03-08" })), 2, "54 holes, open, no stars: competitive, no stars");
+  assert.equal(eventTier(ev({ end: "2027-03-07", kind: "Invitational" })), 4, "36-hole invitational: entry by invitation");
+  assert.equal(eventTier(ev({ end: "2027-03-07", status: "Qualifying Players Only" })), 4, "entry by qualifying");
+  assert.equal(eventTier(ev({ end: "2027-03-07", holes: 18 })), 1, "holes, when given, beat days");
   assert.equal(eventTier({ tour: "ajga", kind: "Qualifier", name: "Qualifier - X", start: "2027-03-11", end: "2027-03-11" }), 1);
-  assert.equal(eventTier({ tour: "ajga", kind: "Preview", name: "X", start: "2027-03-19", end: "2027-03-21" }), 3);
+  assert.equal(eventTier({ tour: "ajga", kind: "Preview", name: "X", start: "2027-03-19", end: "2027-03-21" }), 4, "AJGA entry is by PBE or qualifying");
   assert.equal(eventTier({ tour: "ajga", kind: "Invitational", name: "X", start: "2027-01-08", end: "2027-01-11" }), 4);
   assert.equal(TIERS.length, 4);
   assert.equal(parseShotstatJson({ Upcoming: [{ ...HJGT_JSON.Upcoming[0], RankedBy: [{ RankingAbbreviation: "AJGA" }] }] }, "hjgt", "https://x.test")[0].stars, true);
@@ -187,6 +200,37 @@ test("registration status from what each tour shows", () => {
   assert.deepEqual(registration({ regStart: "2026-12-01", regEnd: "2027-01-05" }, "2026-12-23"), { state: "open", note: "Closes Jan 5" });
   const list = [{ id: "a", status: "Open" }, { id: "b", status: "Full" }];
   assert.deepEqual(filterEvents(list, { openOnly: true, today: "2026-12-23" }).map((e) => e.id), ["a"]);
+});
+
+test("APJGT: dates, course and town, holes, AJGA stars, registration and register link", () => {
+  const [a, b, c] = parseApjgtPage(APJGT_PAGE);
+  assert.equal(apjgtTotal(APJGT_PAGE), 3);
+  assert.deepEqual(
+    [a.id, a.start, a.end, a.course, a.city, a.state, a.holes, a.kind, a.status, a.stars],
+    ["apjgt:jekyll-island-junior-open-2027-01-02", "2027-01-02", "2027-01-03", "Jekyll Island Golf Club", "Jekyll Island", "GA", 36, "Open Series", "Closes 12/25/2026", false]);
+  assert.equal(a.url, "https://apjgt.com/tournaments/jekyll-island-junior-open-2027-01-02");
+  assert.equal(a.registerUrl, "https://apjgt.com/portal/register/f6d592ff-fbec-4cc1-baa7-8eeec532a159");
+  assert.equal(b.stars, true);
+  assert.equal(b.holes, 54);
+  assert.equal(eventTier(b), 4, "54 holes with AJGA stars");
+  assert.equal(eventTier(a), 2, "36 holes, no stars");
+  assert.equal(c.status, "Registration Closed");
+  assert.equal(c.course, "International Course, Omni Champions Gate Golf Resort");
+  assert.equal(c.city, "ChampionsGate");
+  assert.equal(c.registerUrl, undefined);
+  assert.deepEqual(labelRange("Jan 30-Feb 1, 2027"), { start: "2027-01-30", end: "2027-02-01" });
+  assert.deepEqual(labelRange("Dec 30-Jan 2, 2027"), { start: "2026-12-30", end: "2027-01-02" });
+});
+
+test("Florida Junior Tour (FSGA): dates in the page's year, entry status, course and town", () => {
+  const [a, b, c] = parseFjtSchedule(FJT_PAGE, 2027, "2026-12-25");
+  assert.deepEqual([a.id, a.start, a.end, a.course, a.city, a.state, a.status],
+    ["fjt:ad8b019c-f383-4c29-aacc-ce5be86dcc02", "2027-01-09", "2027-01-10", "Skyview at Terra Vista", "Hernando", "FL", "Open (late entry)"]);
+  assert.deepEqual(registration(a, "2026-12-25"), { state: "open", note: "Late entry" });
+  assert.deepEqual([b.course, b.city, b.status], ["Bobby Jones Golf Club", "Sarasota", "Closes 1/6/2027"]);
+  assert.equal(registration(c, "2026-12-25").state, "soon", "no Enter button yet");
+  assert.equal(eventTier(c), 4, "exempt-only entry is a qualification process");
+  assert.equal(eventTier(a), 2);
 });
 
 /* ---------------------------------------------------------------- filters */
@@ -251,7 +295,8 @@ function fakeSite(overrides = {}) {
   const asked = [];
   const fetchPage = async (url) => {
     asked.push(url);
-    if (url.includes("tournaments.hjgt.org/Tournament/GetScheduleJson")) return JSON.stringify(HJGT_JSON);
+    if (url === "https://apjgt.com/tournaments") return APJGT_PAGE;
+    if (url === "https://www.fsga.org/TournamentCategory/EnterList/0eca5fff-9b07-45ad-87cd-d7bbc566424a?year=2027") return FJT_PAGE;
     if (url in pages) { if (pages[url] instanceof Error) throw pages[url]; return pages[url]; }
     return "<html></html>";
   };
@@ -271,7 +316,7 @@ test("the nightly job reads every tour, spans runs, and saves the schedule", asy
   assert.ok(summary.events > 0, JSON.stringify(summary));
   const saved = await db.getTourState("events");
   const ids = saved.events.map((e) => e.id);
-  for (const id of ["dgt:33542", "ajga:2027001", "ajga:2027100", "ajga:2027200", "ajga:2027090q", "ajga:2027090", "hjgt:33022", "tjgt:33745", "uskids:518807"]) {
+  for (const id of ["dgt:33542", "ajga:2027001", "ajga:2027100", "ajga:2027200", "ajga:2027090q", "ajga:2027090", "apjgt:54-hole-fort-myers-junior-open-2027-02-13", "fjt:873d7b3a-1ec4-4896-9103-5d3cdc23e9df", "tjgt:33745", "uskids:518807"]) {
     assert.ok(ids.includes(id), `${id} saved`);
   }
   assert.ok(!ids.includes("uskids:518800"), "played events are not saved");

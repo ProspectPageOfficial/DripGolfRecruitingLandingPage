@@ -6,8 +6,9 @@
  *
  *   dgt     dripgolftour.com/schedule (one page)
  *   ajga    ajga.org/schedule/<year>, this year and next, page by page
- *   hjgt,   the Shotstat tour sites: HJGT through its JSON feed,
- *   tjgt    TJGT from the rows in its schedule page
+ *   apjgt   apjgt.com/tournaments, page by page (took over from HJGT in 2027)
+ *   tjgt    the Shotstat site: rows in its schedule page
+ *   fjt     the FSGA's Florida Junior Tour list, this year and next
  *   tjgt
  *   uskids  every U.S. Kids Golf local tour listed on the season pages,
  *           then each tour's own page
@@ -28,6 +29,7 @@ import {
   SHOTSTAT, shotstatJsonUrl, shotstatPageUrl, ajgaScheduleUrl, DGT_SCHEDULE, USKIDS_ORIGIN, USKIDS_INDEXES,
   parseDripSchedule, parseAjgaSchedule, ajgaPageKey, parseShotstatJson, parseShotstatHtml,
   parseUsKidsIndex, parseUsKidsTour, upcomingOnly,
+  apjgtPageUrl, parseApjgtPage, apjgtTotal, fjtScheduleUrl, parseFjtSchedule,
 } from "../../../js/data/event-sources.js";
 import { page as fetchTourPage } from "../drip-golf.mjs";
 import { RUN_BUDGET_MS, easternDate } from "./tour-jobs.mjs";
@@ -35,9 +37,10 @@ import { RUN_BUDGET_MS, easternDate } from "./tour-jobs.mjs";
 const CONCURRENCY = 4;
 const MAX_AJGA_PAGES = 40;
 const MAX_USKIDS_TOURS = 400;
-const SOURCES = ["dgt", "ajga", "hjgt", "tjgt", "uskids"];
+const SOURCES = ["dgt", "ajga", "apjgt", "tjgt", "fjt", "uskids"];
 /** Bump when the readers change: a night already read starts over with the new code. */
-const RUN_VERSION = 2;
+const RUN_VERSION = 3;
+const MAX_APJGT_PAGES = 12;
 
 /** The first tasks of a night. */
 export function nightTasks(today) {
@@ -45,7 +48,9 @@ export function nightTasks(today) {
   return [
     { kind: "dgt" },
     { kind: "ajga", year, n: 1 }, { kind: "ajga", year: year + 1, n: 1 },
-    { kind: "shotstat", tour: "hjgt" }, { kind: "shotstat", tour: "tjgt" },
+    { kind: "apjgt", n: 1 },
+    { kind: "shotstat", tour: "tjgt" },
+    { kind: "fjt", year }, { kind: "fjt", year: year + 1 },
     ...USKIDS_INDEXES.map((url) => ({ kind: "uskids-index", url })),
   ];
 }
@@ -68,6 +73,18 @@ async function runTask(task, { fetchPage, today, known }) {
     const more = rows && key && task.n < MAX_AJGA_PAGES && (fresh.length || !events.length) ? [{ ...task, key, n: task.n + 1 }] : [];
     return { events: fresh, more };
   }
+
+  if (task.kind === "apjgt") {
+    const html = await fetchPage(apjgtPageUrl(task.n));
+    const events = parseApjgtPage(html);
+    const fresh = events.filter((e) => !known.has(e.id));
+    const total = apjgtTotal(html);
+    const more = fresh.length && task.n < MAX_APJGT_PAGES && (!total || known.size + fresh.length < total)
+      ? [{ kind: "apjgt", n: task.n + 1 }] : [];
+    return { events: fresh, more };
+  }
+
+  if (task.kind === "fjt") return { events: parseFjtSchedule(await fetchPage(fjtScheduleUrl(task.year)), task.year, today) };
 
   if (task.kind === "shotstat") {
     const site = SHOTSTAT[task.tour];

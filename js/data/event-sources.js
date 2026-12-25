@@ -31,16 +31,21 @@ const search = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`
 export const TOURS = Object.freeze([
   // ---- National and multi-state (schedules read automatically) ----
   { id: "ajga",   name: "AJGA",                          states: [], source: "ajga",   url: "https://www.ajga.org/schedule" },
-  { id: "hjgt",   name: "Hurricane Junior Golf Tour",    short: "HJGT", states: [], source: "shotstat", url: "https://tournaments.hjgt.org/tournament" },
+  // Arnold Palmer Junior Golf Tour: takes over from the Hurricane Junior Golf Tour from 2027.
+  { id: "apjgt",  name: "Arnold Palmer Junior Golf Tour", short: "APJGT", states: [], source: "apjgt", url: "https://apjgt.com/tournaments" },
   { id: "dgt",    name: "Drip Golf Tour",                short: "DGT",  states: [], source: "dgt",    url: "https://www.dripgolftour.com/schedule" },
   { id: "uskids", name: "U.S. Kids Golf Local Tours",    states: [], source: "uskids", url: "https://tournaments.uskidsgolf.com/tournaments/local" },
   { id: "tjgt",   name: "Texas Junior Golf Tour",        short: "TJGT", states: ["TX"], source: "shotstat", url: "https://tournaments.tjgt.com/tournament" },
+  { id: "fjt",    name: "Florida Junior Tour (FJT)",     short: "FJT",  states: ["FL"], source: "fjt", url: "https://www.fsga.org/TournamentCategory/EnterList/0eca5fff-9b07-45ad-87cd-d7bbc566424a" },
 
   // ---- National and multi-state (link to the tour's schedule) ----
+  { id: "uskids-teen-series", name: "U.S. Kids Golf Teen Series",       states: [], url: "https://tournaments.uskidsgolf.com/tournaments/teen-series" },
   { id: "uskids-regionals", name: "U.S. Kids Golf Regionals",            states: [], url: "https://tournaments.uskidsgolf.com/tournaments/regionals" },
-  { id: "uskids-world",     name: "U.S. Kids Golf World Championships",  states: [], url: "https://tournaments.uskidsgolf.com/tournaments/world" },
-  { id: "uskids-teen",      name: "U.S. Kids Golf Teen World Championship", states: [], url: "https://tournaments.uskidsgolf.com/tournaments/world-teen" },
-  { id: "golfweek",         name: "Golfweek Junior Tour",                states: [], url: "https://www.gwjuniortour.com" },
+  { id: "uskids-world",     name: "U.S. Kids Golf World Championship",   states: [], url: "https://tournaments.uskidsgolf.com/tournaments/world/find-tournament/517536/world-championship-2026" },
+  { id: "uskids-teen",      name: "U.S. Kids Golf Teen World Championship", states: [], url: "https://tournaments.uskidsgolf.com/tournaments/world-teen/find-tournament/517597/world-teen-championship-2026" },
+  { id: "golfweek",         name: "Golfweek Junior Tour",                states: [], url: "https://www.golfweekjuniortour.com" },
+  { id: "fcg",              name: "Future Champions Golf (FCG)",         states: [], url: "https://www.futurechampionsgolf.com" },
+  { id: "sjgt",             name: "Southeastern Junior Golf Tour (SJGT)", states: ["GA", "AL", "FL", "SC", "TN"], url: "https://sjgt.bluegolf.com/bluegolf/sjgt27/schedule/index.htm" },
   { id: "uajt",             name: "Under Armour Junior Tour",            states: [], url: "https://uagolftour.sportngin.com/" },
 
   // ---- Tennessee ----
@@ -57,7 +62,7 @@ export const TOURS = Object.freeze([
   { id: "cga",   name: "Carolinas Golf Association (CGA)", states: ["NC", "SC"], url: "https://www.carolinasgolf.org/tournaments" },
   { id: "cpga",  name: "Carolinas PGA Junior Golf", states: ["NC", "SC"], url: "https://carolinas.pga.com/youth/" },
   { id: "winternational", name: "Winternational Junior Series at Pinehurst", states: ["NC"], url: search("Winternational Junior Series Pinehurst schedule") },
-  { id: "scjga", name: "South Carolina Junior Golf Association (SCJGA)", states: ["SC"], url: search("South Carolina Junior Golf Association SCJGA schedule") },
+  { id: "scjga", name: "South Carolina Junior Golf Association (SCJGA)", states: ["SC"], url: "https://www.scjga.org" },
   { id: "lowcountry", name: "Lowcountry Junior Golf Tour", states: ["SC"], url: search("Lowcountry Junior Golf Tour schedule") },
 
   // ---- Maryland ----
@@ -71,14 +76,25 @@ export const TOURS = Object.freeze([
   { id: "toledo", name: "Toledo Junior Golf Association", states: ["OH"], verify: true, url: search("Toledo Junior Golf Association schedule") },
 
   // ---- Florida ----
-  { id: "fjt",   name: "Florida Junior Tour (FJT)", states: ["FL"], url: "https://fsga.org/JuniorProgram/Details/85" },
+  { id: "fsga",  name: "Florida State Golf Association (FSGA)", states: ["FL"], url: "https://www.fsga.org" },
   { id: "sfpga", name: "South Florida PGA Junior Tour", states: ["FL"], url: search("South Florida PGA Junior Tour schedule") },
   { id: "nfjgf", name: "North Florida Junior Golf Foundation", states: ["FL"], url: search("North Florida Junior Golf Tour schedule") },
 
   // ---- Texas ----
   { id: "ljt",   name: "Legends Junior Tour (LJT)", states: ["TX"], url: "https://txga.org/ljt-landing/" },
-  { id: "ntpga", name: "Northern Texas PGA Junior Tour", states: ["TX"], url: search("Northern Texas PGA Junior Tour schedule") },
+  { id: "ntpga", name: "Northern Texas PGA Junior Tour", states: ["TX"], url: "https://juniorgolfnavigator.ai/tours/ntpga-junior-tour" },
   { id: "stpga", name: "Southern Texas PGA Junior Tour", states: ["TX"], url: search("Southern Texas PGA Junior Tour schedule") },
+
+  // ---- Georgia ----
+  { id: "gapga",  name: "Georgia PGA Junior Tour", states: ["GA"], url: "https://gapgajr.bluegolf.com/bluegolf/gapgajr27/schedule/index.htm" },
+  { id: "gsga",   name: "Georgia State Golf Association Junior Tour", states: ["GA"], url: "https://www.gsga.org/junior-tour" },
+
+  // ---- California ----
+  { id: "cjg",    name: "California Junior Golf", states: ["CA"], url: "https://www.calijuniorgolf.com" },
+  { id: "jganc",  name: "Junior Golf Association of Northern California (JGANC)", states: ["CA"], url: "https://juniorgolfnavigator.ai/tours/jganc" },
+
+  // ---- Arizona ----
+  { id: "jgaa",   name: "Junior Golf Association of Arizona (JGAA)", states: ["AZ"], url: "https://jgaa.org/" },
 
   // ---- Pennsylvania ----
   { id: "ppga",    name: "Philadelphia PGA Junior Tour", states: ["PA"], url: search("Philadelphia PGA Junior Tour schedule") },
@@ -92,9 +108,8 @@ export const TOURS = Object.freeze([
 
 export const tourById = (id) => TOURS.find((t) => t.id === id) || null;
 
-/** Shotstat-run tour sites: one reader for both. `tourId` uses its JSON feed. */
+/** Shotstat-run tour sites (TJGT). `tourId` would use the JSON feed. */
 export const SHOTSTAT = Object.freeze({
-  hjgt:  { origin: "https://tournaments.hjgt.org",  tourId: 183 },
   tjgt:  { origin: "https://tournaments.tjgt.com" },
 });
 export const shotstatJsonUrl = ({ origin, tourId }) =>
@@ -106,6 +121,12 @@ export const ajgaScheduleUrl = (year, pageKey = "", n = 1) =>
   `${AJGA_ORIGIN}/schedule/${year}${pageKey && n > 1 ? `?${encodeURIComponent(pageKey)}=${n}` : ""}`;
 
 export const DGT_SCHEDULE = "https://www.dripgolftour.com/schedule";
+
+export const APJGT_ORIGIN = "https://apjgt.com";
+export const apjgtPageUrl = (n = 1) => `${APJGT_ORIGIN}/tournaments${n > 1 ? `?page=${n}` : ""}`;
+
+export const FSGA_ORIGIN = "https://www.fsga.org";
+export const fjtScheduleUrl = (year) => `${FSGA_ORIGIN}/TournamentCategory/EnterList/0eca5fff-9b07-45ad-87cd-d7bbc566424a?year=${year}`;
 
 export const USKIDS_ORIGIN = "https://tournaments.uskidsgolf.com";
 export const USKIDS_INDEXES = Object.freeze(["us-winter-local-tours", "us-spring-local-tours", "us-fall-local-tours"]
@@ -292,6 +313,97 @@ export function parseShotstatHtml(page, tour, origin, today) {
   return out;
 }
 
+/* ----------------------------------------------------- Arnold Palmer (APJGT) */
+
+/** "Jan 2-3, 2027", "Jan 30-Feb 1, 2027" or "Mar 27, 2027" -> { start, end }. */
+export function labelRange(label) {
+  const m = text(label).match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:\s*[-–]\s*(?:([A-Za-z]{3,9})\.?\s+)?(\d{1,2}))?,\s*(\d{4})/);
+  if (!m || !monthNo(m[1])) return null;
+  const y = Number(m[5]); const sm = monthNo(m[1]); const em = m[3] ? monthNo(m[3]) : sm;
+  if (!em) return null;
+  return { start: iso(em < sm ? y - 1 : y, sm, m[2]), end: iso(y, em, m[4] || m[2]) };
+}
+
+/** One page of apjgt.com/tournaments (50 events a page, ?page=2...). */
+export function parseApjgtPage(page) {
+  const out = [];
+  for (const art of String(page).split(/<article class="ap-sched-ev/).slice(1)) {
+    const body = art.split("</article>")[0];
+    const link = body.match(/class="ap-sched-name" href="(\/tournaments\/([a-z0-9-]{1,120}))"[^>]*>([\s\S]*?)<\/a>/);
+    const when = labelRange(body.match(/class="sr-only">([^<]*)</)?.[1]);
+    if (!link || !when) continue;
+    const meta = text(body.match(/class="ap-meta">([\s\S]*?)<\/span>\s*<span class="ap-sched-season/)?.[1]
+      || body.match(/class="ap-meta">([\s\S]*?)<\/span><\/span>/)?.[1]);
+    // "Jekyll Island Golf Club, Jekyll Island, GA. 36 holes, 2 days"
+    const holes = Number(meta.match(/(\d{1,2})\s*holes/i)?.[1]) || 0;
+    const where = meta.replace(/\.\s*\d{1,2}\s*holes[\s\S]*$/i, "").trim();
+    const parts = where.split(/\s*,\s*/);
+    const pl = parts.length >= 3 ? place(parts.slice(-2).join(", ")) : place(where);
+    const regState = body.match(/class="ap-sched-closes[^"]*"[^>]*data-state="([a-z_]+)"/)?.[1] || "";
+    // The tour's own registration page (sign-in there) when registration is open.
+    const register = body.match(/class="ap-btn ap-btn-reg[^"]*" href="(\/portal\/register\/[0-9a-f-]{36})"/i)?.[1];
+    const regDay = body.match(/class="ap-sched-closes-pill[^"]*"[^>]*dateTime="(\d{4}-\d{2}-\d{2})"/i)?.[1] || "";
+    // The registration badge: "Registration open", "Registration closed", "Full"...
+    const badge = text(body.match(/class="ap-badge ap-badge-(?!type|college)[a-z-]+"[^>]*>((?:<span[^>]*><\/span>)?[^<]*)/)?.[1]);
+    const mdY = (d) => (d ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(0, 4)}` : "");
+    const status = /full/i.test(badge) ? "Full"
+      : /wait/i.test(badge) ? "Waitlist"
+      : regState === "open" ? (regDay ? `Closes ${mdY(regDay)}` : "Open")
+      : regState === "opens" ? (regDay ? `Opens ${mdY(regDay)}` : "Not open yet")
+      : regState === "closed" ? "Registration Closed" : badge;
+    out.push({
+      id: `apjgt:${link[2]}`, tour: "apjgt", name: text(link[3]), ...when,
+      course: parts.length >= 3 ? parts.slice(0, -2).join(", ") : "",
+      ...pl,
+      url: absUrl(link[1], APJGT_ORIGIN),
+      kind: text(body.match(/class="ap-badge ap-badge-type">([^<]*)</)?.[1]),
+      status, ...(holes && { holes }),
+      ...(register && { registerUrl: absUrl(register, APJGT_ORIGIN) }),
+      stars: /data-testid="ranking-badge-ajga"/.test(body),
+    });
+  }
+  return out;
+}
+
+/** apjgt.com shows how many events there are in all ("114 tournaments"). */
+export const apjgtTotal = (page) => Number(String(page).match(/class="ap-sched-count[^"]*"[^>]*>(\d{1,4})/)?.[1]) || 0;
+
+/* ------------------------------------------------- Florida Junior Tour (FSGA) */
+
+/** The FSGA's FJT "Enter a Tournament" list for one year. */
+export function parseFjtSchedule(page, year, today = "") {
+  const out = [];
+  const list = String(page).split('<div class="striped-rows">')[1] || "";
+  for (const row of list.split('<div class="row">').slice(1)) {
+    const link = row.match(/class="enterlistTitle"><a href="(\/Tournament\/Details\/([0-9a-f-]{36}))">([\s\S]*?)<\/a>/i);
+    const dates = row.match(/<h5>\s*([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:\s*[-–]\s*(?:([A-Za-z]{3,9})\.?\s+)?(\d{1,2}))?\s*<\/h5>/);
+    if (!link || !dates || !monthNo(dates[1])) continue;
+    const sm = monthNo(dates[1]); const em = dates[3] ? monthNo(dates[3]) : sm;
+    const start = iso(year, sm, dates[2]);
+    const end = iso(em < sm ? year + 1 : year, em, dates[4] || dates[2]);
+    const closes = row.match(/Entries Close:\s*([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/);
+    const closeDay = closes && monthNo(closes[1]) ? iso(closes[3], monthNo(closes[1]), closes[2]) : "";
+    const button = text(row.match(/min-w-btn"[^>]*>([^<]*)</)?.[1]);
+    const status = /^enter/i.test(button)
+      ? (/late/i.test(button) ? "Open (late entry)" : closeDay ? `Closes ${Number(closeDay.slice(5, 7))}/${Number(closeDay.slice(8, 10))}/${closeDay.slice(0, 4)}` : "Open")
+      : closeDay && today && closeDay < today ? "Registration Closed" : "Not open yet";
+    // "Skyview at Terra Vista, Hernando, FL" or "Bobby Jones Golf Club - Sarasota, FL"
+    const where = text(row.match(/<\/h5>\s*([^<]*?)\s*<div class="tournament-options-menu"/)?.[1])
+      .replace(/\s+-\s+([^,]+),\s*([A-Z]{2})$/, ", $1, $2");
+    const parts = where.split(/\s*,\s*/);
+    const name = text(link[3]);
+    out.push({
+      id: `fjt:${link[2]}`, tour: "fjt", name, start, end,
+      course: parts.length >= 3 ? parts.slice(0, -2).join(", ") : "",
+      ...place(parts.slice(-2).join(", ")),
+      url: absUrl(link[1], FSGA_ORIGIN),
+      kind: /exempt only/i.test(name) ? "Exempt only" : /\(\d{1,2}-\d{1,2}\)/.test(name) ? "Open" : "",
+      status,
+    });
+  }
+  return out;
+}
+
 /* ----------------------------------------------------------- U.S. Kids Golf */
 
 /** A season's "find a local tour" page -> [{ url, name, state }]. */
@@ -368,6 +480,8 @@ export function registration(e, today = "") {
   if (/full/.test(low)) return { state: "full", note: "" };
   if (/wait/.test(low)) return { state: "waitlist", note: "" };
   if (/closed|qualifying players only|invitation only/.test(low)) return { state: "closed", note: "" };
+  if (/not open yet/.test(low)) return { state: "soon", note: "" };
+  if (/^open \(late entry\)$/.test(low)) return { state: "open", note: "Late entry" };
   if (/^opens?\b/.test(low) && low !== "open") return { state: "soon", note: `Opens ${shortDay(s.replace(/^opens?\s*/i, ""))}` };
   if (/^closes?\b/.test(low)) return { state: "open", note: `Closes ${shortDay(s.replace(/^closes?\s*/i, ""))}` };
   if (low === "open" || /registration open|register now/.test(low) || e.regOpen === true) return { state: "open", note: "" };
@@ -381,10 +495,10 @@ export function registration(e, today = "") {
  * The tiering key families see on the dashboard and when adding an event.
  */
 export const TIERS = Object.freeze([
-  { tier: 1, label: "Tier One",   text: "Single Day 9 or 18-hole event" },
-  { tier: 2, label: "Tier Two",   text: "36-Hole Event without AJGA Stars or Pending Star Approval" },
-  { tier: 3, label: "Tier Three", text: "36-Hole Event with AJGA Stars Already Awarded, More Competitive Fields" },
-  { tier: 4, label: "Tier Four",  text: "Elite Events-54 Holes, AJGA Stars, Typically Invitationals" },
+  { tier: 1, label: "Tier One",   text: "Single Day 9 or 18 Hole 1-day Event. Events can be qualifiers for larger event or developmental programs" },
+  { tier: 2, label: "Tier Two",   text: "36 Hole Events with Competitive Fields with No AJGA Stars awarded or Stars are Pending (Recommended That You Check the Current Field Size Before Registering)" },
+  { tier: 3, label: "Tier Three", text: "36 Hole Events with Highly Competitive Fields. AJGA Stars have already been awarded" },
+  { tier: 4, label: "Tier Four",  text: "Elite 36- or 54-Hole events featuring elite national competition. Entrance into these events is through invitation or a qualification process" },
 ]);
 
 const daysLong = (e) => {
@@ -393,29 +507,32 @@ const daysLong = (e) => {
   return Math.round((Date.parse(`${end}T12:00:00Z`) - Date.parse(`${e.start}T12:00:00Z`)) / 86_400_000) + 1;
 };
 
+/** Rounds: from the holes when the tour gives them (APJGT), else one round a day. */
+const roundsOf = (e) => (Number(e?.holes) >= 9 ? Math.max(1, Math.round(Number(e.holes) / 18)) : daysLong(e));
+
+/** Entry by invitation or by qualifying, as the event's name or type says. */
+const ELITE_ENTRY = /invitational|invitation only|by invitation|tournament of champions|qualifying players only|exempt only|national championship/i;
+
 /**
- * An event's tier, worked out from what its tour publishes: how many days
- * it runs (one round a day), whether the AJGA ranks it (awards stars), and
- * whether it is an invitational. 0 when there is not enough to tell.
+ * An event's tier, worked out from what its tour publishes: how many rounds
+ * it plays, whether the AJGA ranks it (awards stars), and whether entry is by
+ * invitation or qualifying. 0 when there is not enough to tell.
  *
- *   AJGA's own events: Qualifier 1, Preview 3, Open / Invitational /
- *   Junior All-Star 4 (54 holes, stars).
- *   Everyone else: 1 day -> 1; 2 days -> 3 with AJGA stars, else 2;
- *   3+ days -> 4 with stars or as an invitational, else 3.
+ *   AJGA's own events: Qualifier 1 (a qualifier for a larger event);
+ *   everything else 4 (elite national fields, entry by Performance Based
+ *   Entry or qualifying).
+ *   Everyone else: 1 round -> 1; invitation / qualifying entry -> 4;
+ *   54 holes with AJGA stars -> 4; 36 holes with stars -> 3; otherwise 2.
  */
 export function eventTier(e) {
   if (!e) return 0;
-  if (e.tour === "ajga") {
-    if (/qualifier/i.test(e.kind || e.name)) return 1;
-    if (/preview/i.test(e.kind || "")) return 3;
-    return 4;
-  }
-  const days = daysLong(e);
-  if (!days) return 0;
-  if (days === 1) return 1;
-  const invitational = /invitational|invitation only|tournament of champions/i.test(`${e.name} ${e.kind}`);
-  if (days === 2) return e.stars ? 3 : 2;
-  return e.stars || invitational ? 4 : 3;
+  if (e.tour === "ajga") return /qualifier/i.test(`${e.kind} ${e.name}`) ? 1 : 4;
+  const rounds = roundsOf(e);
+  if (!rounds) return 0;
+  if (rounds === 1) return 1;
+  if (ELITE_ENTRY.test(`${e.name} ${e.kind || ""} ${e.status || ""}`)) return 4;
+  if (e.stars) return rounds >= 3 ? 4 : 3;
+  return 2;
 }
 
 /* ------------------------------------------------------------ for the page */
