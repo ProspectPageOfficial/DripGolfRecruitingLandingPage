@@ -12,7 +12,7 @@
  * SIGNUPS_FROZEN environment variable, when set to "true" or "false",
  * overrides this for the server only -- the buttons follow this file.)
  */
-export const SIGNUPS_FROZEN = true;
+export const SIGNUPS_FROZEN = false;
 
 /** The server's view: the environment variable wins when it is set. */
 export const signupsFrozen = (env = {}) =>

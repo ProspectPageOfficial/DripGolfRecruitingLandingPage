@@ -22,7 +22,7 @@ who must confirm that at sign-up.
 |---|---|
 | Accounts, golfer pages, page editing, resume | Built |
 | College Best Fit | Built. Roster ranks are estimates, see [below](#where-the-data-comes-from) |
-| Real sign-ups | Off unless `SIGNUPS_ENABLED=true` is set in Netlify; paused regardless while `SIGNUPS_FROZEN` in `js/signups.js` is true (set it to false to reopen) |
+| Real sign-ups | Off unless `SIGNUPS_ENABLED=true` is set in Netlify; can be paused with `SIGNUPS_FROZEN` in `js/signups.js` (true hides every Create account button and refuses new accounts) |
 | Payments | **Not built.** The checkout step is a mockup |
 | Buying a custom domain | **Not built.** The domain step is a mockup |
 | Serving a golfer on their own domain | The API supports it (`golfers.domain`); the domain itself is set up by hand |
